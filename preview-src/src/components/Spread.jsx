@@ -23,8 +23,8 @@ function usePlacePhotos(p) {
         const used = new Set();
         const main = pickBy(list, p.photoPick?.main, used);
         const sign = p.photoPick?.sign ? pickBy(list, p.photoPick.sign, used) : null;
-        const rest = list.filter(ph => !used.has(ph.name));
-        setState({ status: main ? 'ok' : 'none', set: { main, sign, extra: rest.slice(0, 2) } });
+        const extra = [pickBy(list, p.photoPick?.extra?.[0], used), pickBy(list, p.photoPick?.extra?.[1], used)].filter(Boolean);
+        setState({ status: main ? 'ok' : 'none', set: { main, sign, extra } });
       }).catch(() => alive && setState({ status: 'error', set: null }));
     }, { rootMargin: '400px 0px' });
     io.observe(ref.current);

@@ -43,10 +43,14 @@ export function loadPhotoList(gpid) {
 
 export const photoSrc = (ph, w = 1000) => `https://places.googleapis.com/v1/${ph.name}/media?maxWidthPx=${w}&key=${GOOGLE_KEY}`;
 
-// 撮影者名で写真を選ぶ（見つからなければ、まだ使っていない写真を先頭から）
-export function pickBy(list, names, used = new Set()) {
-  for (const n of [].concat(names || [])) {
-    const f = list.find(ph => !used.has(ph.name) && ph.authors.some(a => a.name === n));
+// 写真を選ぶ：{ i: 番号, a: 撮影者名 } の両方が合う写真を優先。順番が変わっていたら撮影者名で探し、
+// それもなければ、まだ使っていない写真を先頭から使う。
+export function pickBy(list, wants, used = new Set()) {
+  for (const w of [].concat(wants || [])) {
+    const want = typeof w === 'string' ? { a: w } : w;
+    const at = want.i != null ? list[want.i] : null;
+    if (at && !used.has(at.name) && (!want.a || at.authors.some(x => x.name === want.a))) { used.add(at.name); return at; }
+    const f = want.a && list.find(ph => !used.has(ph.name) && ph.authors.some(x => x.name === want.a));
     if (f) { used.add(f.name); return f; }
   }
   const f = list.find(ph => !used.has(ph.name));

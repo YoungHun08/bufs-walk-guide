@@ -129,7 +129,7 @@ export function Postcard({ onClose, onMapWalk, reduce }) {
               {list.length ? list.map((p, i) => <span key={p.id} className="inline-block">{p.postcard.ja}{i < list.length - 1 && <span className="mx-2 text-blue">→</span>}</span>) : '場所がまだありません'}
             </h2>
             <p lang="ko" className="ko text-muted text-[14px] mt-1">{list.length ? chain(list, 'ko') : '아직 담은 곳이 없어요'}</p>
-            <ol ref={grid} className="mt-6 grid gap-x-3 gap-y-4 grid-cols-2 sm:grid-cols-3">
+            <ol ref={grid} className={`mt-6 grid gap-x-4 gap-y-4 grid-cols-2 ${list.length > 2 ? 'sm:grid-cols-3' : 'sm:max-w-[520px]'}`}>
               {list.map((p, i) => (
                 <Stamp key={p.id} p={p} i={i} n={list.length} onMove={(id, d) => { capture(); move(id, d); }} onRemove={id => { capture(); remove(id); }} />
               ))}

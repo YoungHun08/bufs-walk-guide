@@ -13,7 +13,7 @@ function useCoverPhoto() {
   const [ph, setPh] = useState(null);
   const [err, setErr] = useState(false);
   useEffect(() => {
-    loadPhotoList(COVER_PHOTO.gpid).then(list => setPh(pickBy(list, COVER_PHOTO.author))).catch(() => setErr(true));
+    loadPhotoList(COVER_PHOTO.gpid).then(list => setPh(pickBy(list, COVER_PHOTO.want))).catch(() => setErr(true));
   }, []);
   return [ph, err];
 }
@@ -34,7 +34,7 @@ function CoverFront({ ph, err }) {
         <span aria-hidden className="absolute inset-0 bg-gradient-to-b from-ink via-transparent via-30% to-ink/70" />
         {ph && <figcaption className="absolute left-[6%] right-[6%] bottom-2"><Credit authors={ph.authors} dark /></figcaption>}
       </figure>
-      <div className="pt-[4%] border-t border-paper/25 flex items-end justify-between gap-3">
+      <div className="pt-[4%] pr-[17%] border-t border-paper/25 flex items-end justify-between gap-3">
         <span className="font-mincho font-extrabold text-[clamp(15px,1.5vw,20px)] leading-snug">看板をたよりに歩く
           <span lang="ko" className="ko block font-sans font-normal text-paper/60 text-[11px]">간판을 따라 걷기</span></span>
         <span className="text-[10px] text-paper/60 text-right leading-snug">表紙：구포촌국수 の看板<br /><span lang="ko" className="ko">표지: 구포촌국수 간판</span></span>

@@ -3,7 +3,7 @@
 //  - 位置（lat/lng）は Google マップで「店名＋住所」と「道路名住所」が同じ地点になることを確認したもの。
 //    Google の規約に合わせて、地図は Google マップで表示する。
 //  - 写真は Google マップの写真をその場で読み込み、撮影者名と Google のロゴを一緒に出す（保存はしない）。
-//    photoPick: 使いたい写真の撮影者名。見つからないときは先頭から順に使う。
+//    photoPick: 使いたい写真（Google が返す番号と撮影者名）。見つからないときは先頭から順に使う。
 //  - 価格・営業時間・所要時間は書かない。南山駅からの距離は「直線距離」と明記する。
 // =====================================================================
 
@@ -54,7 +54,7 @@ export const GUPOCHON = {
   addr: { ko: '부산 금정구 금샘로 490', ja: '釜山市金井区 クムセム路490（南山洞）' },
   src: { ja: '金井区文化観光「한눈에 보는 금정맛집」', ko: '금정구 문화관광 「한눈에 보는 금정맛집」' },
   gpid: 'ChIJ1VOwED-RaDURokmNRS_YTic',
-  photoPick: { main: ['류서목 (Always Smile)', 'MiNO'], sign: '김현국' },
+  photoPick: { main: [{ i: 1, a: '류서목 (Always Smile)' }], sign: [{ i: 0, a: '김현국' }] },
   lat: 35.266587, lng: 129.084734
 };
 
@@ -71,12 +71,12 @@ export const SELLAS = {
   addr: { ko: '부산 금정구 금샘로 538', ja: '釜山市金井区 クムセム路538（南山洞）' },
   src: { ja: '金井区文化観光「한눈에 보는 금정맛집」', ko: '금정구 문화관광 「한눈에 보는 금정맛집」' },
   gpid: 'ChIJ8yYOAlKRaDURu1nHICrVUP4',
-  photoPick: { main: ['LIMA LIMA', 'KI LEE'] },
+  photoPick: { main: [{ i: 7, a: 'Alisa Kek' }], extra: [{ i: 3, a: 'LIMA LIMA' }, { i: 0, a: 'KI LEE' }] },
   lat: 35.270337, lng: 129.085359
 };
 
 // 表紙の写真（구포촌국수 の看板）
-export const COVER_PHOTO = { gpid: GUPOCHON.gpid, author: 'Woong e', place: '구포촌국수' };
+export const COVER_PHOTO = { gpid: GUPOCHON.gpid, want: [{ i: 3, a: 'Woong e' }], place: '구포촌국수' };
 
 // ---- 地図だけに出すほかの場所（誌面は OK のあとでつくる）----
 const mini = (id, no, type, sign, reading, ja, ko, lat, lng) => ({ id, no, type, sign, reading, reason: { ja, ko }, lat, lng, later: true });
