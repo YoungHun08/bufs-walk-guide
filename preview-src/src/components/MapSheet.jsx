@@ -17,6 +17,7 @@ const STYLE = [
   { featureType: 'road.arterial', elementType: 'geometry', stylers: [{ color: '#fbf3df' }] },
   { featureType: 'road.highway', elementType: 'geometry', stylers: [{ color: '#f3dfb2' }] },
   { featureType: 'transit.line', elementType: 'geometry', stylers: [{ color: '#c9c1b2' }] },
+  { featureType: 'transit.station.bus', stylers: [{ visibility: 'off' }] },
   { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#cfdbe2' }] }
 ];
 
