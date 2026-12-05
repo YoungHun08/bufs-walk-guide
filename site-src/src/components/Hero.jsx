@@ -16,8 +16,8 @@ export default function Hero() {
         </h1>
         <p lang="ko" className="ko text-muted text-[clamp(15px,1.4vw,19px)] mt-2">부산외대에서, 잠깐 동네 한 바퀴</p>
         <p className="mt-5 text-[15px] leading-[1.9] max-w-[30em]">
-          釜山外国語大学のまわりにある食堂・カフェ・名所を、韓国語の看板といっしょに紹介します。
-          <span lang="ko" className="ko block text-muted text-[12.5px] leading-[1.7] mt-1">부산외국어대학교 주변의 식당·카페·명소를 한글 간판과 함께 소개해요.</span>
+          釜山外国語大学のまわりにある食堂・カフェ・名所を、地図と韓国語の看板といっしょに紹介します。
+          <span lang="ko" className="ko block text-muted text-[12.5px] leading-[1.7] mt-1">부산외국어대학교 주변의 식당·카페·명소를 지도, 한글 간판과 함께 소개해요.</span>
         </p>
         <div className="mt-7">
           <button type="button" onClick={() => go('student')} className="inline-flex items-center gap-3 rounded-full bg-ink text-paper pl-6 pr-5 min-h-[56px] hover:bg-blue transition-colors">
@@ -27,7 +27,7 @@ export default function Hero() {
         </div>
         {/* 目次 */}
         <ol className="mt-10 border-t-2 border-ink max-w-[30em]">
-          {[{ id: 'student', ja: '留学生の行きつけ', ko: '유학생 단골집', n: '1か所 · 1곳' }, ...SECTIONS.map(s => ({ ...s, n: '3か所 · 3곳' })), { id: 'map', ja: '地図', ko: '지도', n: '' }].map((s, i) => (
+          {[{ id: 'student', ja: '留学生の行きつけ', ko: '유학생 단골집', n: '1か所 · 1곳' }, ...SECTIONS.map(s => ({ ...s, n: '3か所 · 3곳' })), { id: 'map', ja: '全体の地図', ko: '전체 지도', n: '' }].map((s, i) => (
             <li key={s.id} className="border-b border-rule">
               <a href={`#${s.id}`} onClick={e => { e.preventDefault(); go(s.id); }} className="flex items-baseline gap-4 py-3 hover:text-blue">
                 <span className="font-mincho font-extrabold text-[15px] w-6">{String(i + 1).padStart(2, '0')}</span>

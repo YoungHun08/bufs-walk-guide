@@ -1,9 +1,8 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
+import { useEffect, useRef, useState } from 'react';
 import Bi from './Bi.jsx';
-import Photo from './Photo.jsx';
-import { IconSign, IconExt } from './Icons.jsx';
-import { PLACES, SECTIONS, STUDENT_PICK, gmapSearch } from '../data.js';
+import LazyMap from './LazyMap.jsx';
+import { IconExt } from './Icons.jsx';
+import { ALL, PLACES, SECTIONS, STUDENT_PICK, gmapSearch } from '../data.js';
 
 // スクロールで見えたら、ふわっと出す（動きを減らす設定ではそのまま表示）
 function Reveal({ children, reduce }) {
@@ -32,58 +31,22 @@ function MapLink({ p }) {
   );
 }
 
-// 구포촌국수：料理の写真 ⇄ 看板の写真（同じ枠の中で切り替え）
-function SignToggleMedia({ p, reduce }) {
-  const [sign, setSign] = useState(false);
-  const signRef = useRef(null);
-  const first = useRef(true);
-  useLayoutEffect(() => {
-    const el = signRef.current; if (!el) return;
-    const to = sign ? 'inset(0% 0% 0% 0%)' : 'inset(0% 0% 0% 100%)';
-    if (first.current || reduce) { gsap.set(el, { clipPath: to }); first.current = false; return; }
-    gsap.to(el, { clipPath: to, duration: .75, ease: 'power3.inOut' });
-  }, [sign, reduce]);
-  return (
-    <div className="relative aspect-[4/5] md:aspect-[4/3]">
-      <Photo src={p.photos.main} shot={p.shots.main} className="absolute inset-0" />
-      <div ref={signRef} className="absolute inset-0" style={{ clipPath: 'inset(0% 0% 0% 100%)' }} aria-hidden={!sign}>
-        <Photo src={p.photos.sign} shot={p.shots.sign} className="absolute inset-0" />
-      </div>
-      <button type="button" onClick={() => setSign(!sign)} aria-pressed={sign}
-        className="absolute left-3 top-3 inline-flex items-center gap-2 rounded-full bg-paper/95 backdrop-blur pl-3 pr-4 min-h-[48px] shadow-paper hover:bg-white">
-        <IconSign className="w-5 h-5" />
-        <Bi ja={sign ? '料理を見る' : '看板を見る'} ko={sign ? '음식 보기' : '간판 보기'} className="text-[14px] font-bold leading-tight text-left" />
-      </button>
-    </div>
-  );
-}
-
-// 셀라스：見開き（左＝パン / 右＝空間）
-function TwoPageMedia({ p }) {
-  return (
-    <div className="relative grid grid-cols-2 bg-paper2 shadow-paper aspect-[4/3]">
-      <span aria-hidden className="pointer-events-none absolute inset-y-0 left-1/2 w-10 -translate-x-1/2 z-10 bg-gradient-to-r from-transparent via-ink/15 to-transparent" />
-      <div className="relative border-r border-rule">
-        <Photo src={p.photos.sub} shot={p.shots.sub} className="absolute inset-0" />
-        <span className="absolute left-3 top-3 text-[11px] font-bold bg-paper/90 px-2 py-0.5">パン <span lang="ko" className="ko font-normal text-muted">빵</span></span>
-      </div>
-      <div className="relative">
-        <Photo src={p.photos.main} shot={p.shots.main} className="absolute inset-0" />
-        <span className="absolute left-3 top-3 text-[11px] font-bold bg-paper/90 px-2 py-0.5">空間 <span lang="ko" className="ko font-normal text-muted">공간</span></span>
-      </div>
-    </div>
-  );
-}
-
-// 1か所 = 雑誌の1見開き。写真の左右を交互にする
-function Spread({ p, no, label, flip, reduce }) {
-  const media = p.id === 'gupochon' ? <SignToggleMedia p={p} reduce={reduce} />
-    : p.id === 'sellas' ? <TwoPageMedia p={p} />
-    : <div className="relative aspect-[4/3]"><Photo src={p.photos.main} shot={p.shots.main} className="absolute inset-0" /></div>;
+// 1か所 = 雑誌の1見開き。片側が地図（ピンと説明つき）、もう片側が文章。左右を交互にする
+function Spread({ p, label, flip, reduce }) {
+  const no = ALL.indexOf(p) + 1;
+  const noPin = p.lat == null;
   return (
     <Reveal reduce={reduce}>
       <article id={`place-${p.id}`} className="grid md:grid-cols-12 gap-6 md:gap-10 scroll-mt-28">
-        <div className={`md:col-span-7 ${flip ? 'md:order-2' : ''}`}>{media}</div>
+        <div className={`md:col-span-7 ${flip ? 'md:order-2' : ''}`}>
+          <LazyMap className="aspect-[4/5] sm:aspect-[4/3] md:aspect-auto md:h-full md:min-h-[520px]"
+            places={ALL} focusId={p.id}
+            note={noPin && (<>
+              <b>お店の位置は確認中です</b>
+              <span lang="ko" className="ko block text-muted">가게 위치를 확인하고 있어요</span>
+              <span className="block text-muted mt-1">Googleマップで南山駅の近くに見つからなかったため、ピンは立てていません。</span>
+            </>)} />
+        </div>
         <div className="md:col-span-5 flex flex-col gap-5">
           <div className="flex items-center justify-between gap-3">
             <Pick student={p.pick === 'student'} />
@@ -125,19 +88,18 @@ function SectionHead({ n, ja, ko, en }) {
 }
 
 export default function Places({ reduce }) {
-  let no = 0;
   return (
     <div className="mx-auto max-w-[1360px] px-4 md:px-8">
       <section id="student" className="scroll-mt-28 pb-24 md:pb-32">
         <SectionHead n="01" ja="留学生の行きつけ" ko="유학생 단골집" en="STUDENT PICK" />
-        <Spread p={STUDENT_PICK} no={++no} label={{ ja: '食べる', ko: '맛집' }} reduce={reduce} />
+        <Spread p={STUDENT_PICK} label={{ ja: '食べる', ko: '맛집' }} reduce={reduce} />
       </section>
       {SECTIONS.map((s, si) => (
         <section key={s.id} id={s.id} className="scroll-mt-28 pb-24 md:pb-32">
           <SectionHead n={String(si + 2).padStart(2, '0')} ja={s.ja} ko={s.ko} en={s.en} />
           <div className="flex flex-col gap-20 md:gap-28">
             {PLACES.filter(p => p.type === s.id).map((p, i) => (
-              <Spread key={p.id} p={p} no={++no} label={s} flip={i % 2 === 1} reduce={reduce} />
+              <Spread key={p.id} p={p} label={s} flip={i % 2 === 1} reduce={reduce} />
             ))}
           </div>
         </section>

@@ -1,11 +1,12 @@
 // =====================================================================
 // 場所データ（紹介サイト）
 //  - pick: 'student' = 留学生のおすすめ / 'editor' = 制作者のおすすめ（公式情報で確認）
-//  - photos: 試作用のイラスト（すべて差し替え対象）。本番は実際に撮った写真に置き換える。
-//  - lat / lng: 道路名住所と地図検索の結果が一致したときだけ入れる。null のあいだは地図にピンを立てない。
+//  - lat / lng: Google マップで「店名＋住所」と「道路名住所だけ」をそれぞれ検索し、
+//    2つの位置が一致した（差 40m 以内）場所だけ入れる。2026年12月5日に確認。
+//    null のあいだは地図にピンを立てない（헬로우 삼겹살は南山駅の近くで見つからなかった）。
+//  - 金井山は範囲が広いので、Google マップの「금정산국립공원」の位置を代表地点にしている。
 //  - 価格・営業時間・移動時間は書かない（確認できた情報だけ）。
 // =====================================================================
-const ill = name => `./illust/${name}.svg`;
 const GJ = { ja: '金井区文化観光「한눈에 보는 금정맛집」', ko: '금정구 문화관광 「한눈에 보는 금정맛집」' };
 
 export const STUDENT_PICK = {
@@ -19,8 +20,6 @@ export const STUDENT_PICK = {
   addr: null,
   where: { ja: '南山駅のあたり（住所は確認中）', ko: '남산역 주변 (주소 확인 중)' },
   src: { ja: '日本人留学生へのインタビュー', ko: '일본인 유학생 인터뷰' },
-  photos: { main: ill('samgyeopsal') },
-  shots: { main: '写真：焼き台のサムギョプサル（人が写らないように）' },
   gq: '헬로우 삼겹살 남산역',
   lat: null, lng: null
 };
@@ -37,9 +36,7 @@ export const PLACES = [
     },
     addr: { ko: '부산 금정구 금샘로 490 (남산동)', ja: '釜山市金井区 クムセム路490（南山洞）' },
     src: GJ,
-    photos: { main: ill('food-gupochon'), sign: ill('sign-gupochon') },
-    shots: { main: '写真：ククスの器を斜め上から', sign: '写真：お店の看板を正面から' },
-    lat: null, lng: null
+    lat: 35.266587, lng: 129.084734
   },
   {
     id: 'hwangga', type: 'food', pick: 'editor',
@@ -51,9 +48,7 @@ export const PLACES = [
     },
     addr: { ko: '부산 금정구 금샘로 560 (남산동)', ja: '釜山市金井区 クムセム路560（南山洞）' },
     src: GJ,
-    photos: { main: ill('food-chueotang') },
-    shots: { main: '写真：チュオタンの器' },
-    lat: null, lng: null
+    lat: 35.272288, lng: 129.085297
   },
   {
     id: 'neuru', type: 'food', pick: 'editor',
@@ -65,9 +60,7 @@ export const PLACES = [
     },
     addr: { ko: '부산 금정구 금샘로 478', ja: '釜山市金井区 クムセム路478' },
     src: { ja: '韓国観光公社「대한민국 구석구석」、お店の公式サイト', ko: "한국관광공사 '대한민국 구석구석', 매장 공식 홈페이지" },
-    photos: { main: ill('food-neuru') },
-    shots: { main: '写真：韓定食のお膳を真上から' },
-    lat: null, lng: null
+    lat: 35.265663, lng: 129.085641
   },
   // ---------- カフェ ----------
   {
@@ -80,9 +73,7 @@ export const PLACES = [
     },
     addr: { ko: '부산 금정구 금샘로 538 (남산동)', ja: '釜山市金井区 クムセム路538（南山洞）' },
     src: GJ,
-    photos: { main: ill('sellas-space'), sub: ill('food-sellas') },
-    shots: { main: '写真：店内の空間を広く（縦長）', sub: '写真：クロワッサン' },
-    lat: null, lng: null
+    lat: 35.270337, lng: 129.085359
   },
   {
     id: 'coffeemoms', type: 'cafe', pick: 'editor',
@@ -94,9 +85,7 @@ export const PLACES = [
     },
     addr: { ko: '부산 금정구 금샘로 403 (구서동)', ja: '釜山市金井区 クムセム路403（久瑞洞）' },
     src: GJ,
-    photos: { main: ill('cafe-coffeemoms') },
-    shots: { main: '写真：カップと焙煎機' },
-    lat: null, lng: null
+    lat: 35.259038, lng: 129.083891
   },
   {
     id: 'sagye', type: 'cafe', pick: 'editor',
@@ -108,9 +97,7 @@ export const PLACES = [
     },
     addr: { ko: '부산 금정구 금샘로 379 (구서동)', ja: '釜山市金井区 クムセム路379（久瑞洞）' },
     src: GJ,
-    photos: { main: ill('cafe-sagye') },
-    shots: { main: '写真：塩パンと石まんじゅう' },
-    lat: null, lng: null
+    lat: 35.257037, lng: 129.084328
   },
   // ---------- 名所 ----------
   {
@@ -123,9 +110,7 @@ export const PLACES = [
     },
     addr: { ko: '부산 금정구 금샘로485번길 65 (남산동)', ja: '釜山市金井区 クムセム路485番ギル65（南山洞）' },
     src: { ja: '釜山外国語大学の紹介（メトロ新聞 2023年12月）', ko: '부산외국어대학교 소개 (메트로신문 2023년 12월)' },
-    photos: { main: ill('spot-bufs') },
-    shots: { main: '写真：芝生広場と朝の空' },
-    lat: null, lng: null
+    lat: 35.267387, lng: 129.078766
   },
   {
     id: 'yosan', type: 'spot', pick: 'editor',
@@ -137,9 +122,7 @@ export const PLACES = [
     },
     addr: { ko: '부산 금정구 팔송로 60-6 (남산동)', ja: '釜山市金井区 パルソン路60-6（南山洞）' },
     src: { ja: '金井区文化観光「요산김정한문학관 및 생가」', ko: '금정구 문화관광 「요산김정한문학관 및 생가」' },
-    photos: { main: ill('spot-yosan') },
-    shots: { main: '写真：ヨサン文学路の壁画' },
-    lat: null, lng: null
+    lat: 35.272413, lng: 129.085859
   },
   {
     id: 'geumjeongsan', type: 'spot', pick: 'editor',
@@ -150,11 +133,9 @@ export const PLACES = [
       ko: '부산외대 캠퍼스는 금정산 비탈에 있어요. 금정산은 2025년에 한국의 24번째 국립공원이 되었고, 광역시 안에 있는 첫 국립공원이에요. 산에 갈 때는 편한 신발과 물을 챙기세요.'
     },
     addr: { ko: '부산 금정구 일대', ja: '釜山市金井区一帯' },
-    gq: '금정산국립공원',
+    gq: '금정산국립공원', approx: true,
     src: { ja: '釜山広域市（2025年11月）、Wikipedia', ko: '부산광역시 (2025년 11월), 위키백과' },
-    photos: { main: ill('spot-geumjeongsan') },
-    shots: { main: '写真：キャンパスから見た金井山' },
-    lat: null, lng: null
+    lat: 35.278087, lng: 129.054047
   }
 ];
 

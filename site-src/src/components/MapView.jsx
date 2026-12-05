@@ -1,11 +1,53 @@
-import { useEffect, useState } from 'react';
-import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
+import { useEffect, useRef, useState } from 'react';
+import { MapContainer, TileLayer, Marker, Popup, ZoomControl, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { STATION } from '../data.js';
+import { ALL, STATION } from '../data.js';
 
-const dot = (html, cls) => L.divIcon({ className: '', html: `<span class="${cls}">${html}</span>`, iconSize: [34, 34], iconAnchor: [17, 17] });
-const stationIcon = dot('駅', 'grid place-items-center w-[34px] h-[34px] rounded-full bg-ink text-white text-[13px] font-bold border-2 border-white shadow');
+// ピンの番号はサイト全体で共通（No.01 = 헬로우 삼겹살 …）
+const numberOf = p => ALL.indexOf(p) + 1;
+
+const pinIcon = (n, active) => L.divIcon({
+  className: '',
+  html: `<span class="yd-pin ${active ? 'is-active' : ''}">${String(n).padStart(2, '0')}</span>`,
+  iconSize: [36, 44], iconAnchor: [18, 44], popupAnchor: [0, -40]
+});
+const stationIcon = L.divIcon({ className: '', html: '<span class="yd-station">駅</span>', iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -14] });
+
+function PopupBody({ p, full }) {
+  return (
+    <div className="yd-pop">
+      <p className="yd-pop-no">No.{String(numberOf(p)).padStart(2, '0')}{p.pick === 'student' ? ' · 留学生のおすすめ' : ''}</p>
+      <p lang="ko" className="yd-pop-sign">{p.sign}</p>
+      <p className="yd-pop-read">{p.reading}</p>
+      <p className="yd-pop-title">{p.title.ja}<span lang="ko">{p.title.ko}</span></p>
+      {full && <p className="yd-pop-body">{p.body.ja}<span lang="ko">{p.body.ko}</span></p>}
+      {p.addr && <p lang="ko" className="yd-pop-addr">{p.addr.ko}</p>}
+      {p.approx && <p className="yd-pop-addr">地図の位置は代表地点です · 대표 지점</p>}
+      {full && <a className="yd-pop-link" href={`#place-${p.id}`}>この場所のページへ ›<span lang="ko">페이지로 이동</span></a>}
+    </div>
+  );
+}
+
+// 地図の範囲を決める。
+//  - 1か所のページ：その場所のピンを横の中央・少し下に置き、上に説明が開く余白をつくる（南山駅もなるべく入る縮尺）
+//  - 全体の地図：すべてのピンと南山駅が入るように
+function Fit({ points, focus }) {
+  const map = useMap();
+  useEffect(() => {
+    const b = L.latLngBounds(points);
+    if (focus) {
+      const size = map.getSize();
+      const z = Math.min(17, map.getBoundsZoom(b, false, L.point(120, 300)));
+      const pt = map.project([focus.lat, focus.lng], z).subtract([0, size.y * 0.24]);
+      map.setView(map.unproject(pt, z), z, { animate: false });
+    } else {
+      map.fitBounds(b, { padding: [40, 40], maxZoom: 17, animate: false });
+    }
+    setTimeout(() => map.invalidateSize(), 60);
+  }, [map]);
+  return null;
+}
 
 function TileWatch({ onFail }) {
   const map = useMap();
@@ -16,38 +58,51 @@ function TileWatch({ onFail }) {
     const e = () => { if (++errs >= 3 && !loaded) onFail(); };
     const ok = () => { loaded = true; };
     layer.on('tileerror', e); layer.on('tileload', ok);
-    const t = setTimeout(() => { if (!loaded) onFail(); }, 8000);
-    setTimeout(() => map.invalidateSize(), 50);
+    const t = setTimeout(() => { if (!loaded) onFail(); }, 9000);
     return () => { layer.off('tileerror', e); layer.off('tileload', ok); clearTimeout(t); };
   }, [map]);
   return null;
 }
 
-// 確認済みの座標がある場所だけピンを立てる
-export default function MapView({ places }) {
+function PlaceMarker({ p, active, open, full }) {
+  const ref = useRef(null);
+  useEffect(() => { if (open && ref.current) setTimeout(() => ref.current?.openPopup(), 120); }, [open]);
+  return (
+    <Marker ref={ref} position={[p.lat, p.lng]} icon={pinIcon(numberOf(p), active)} zIndexOffset={active ? 1000 : 0}>
+      <Popup maxWidth={260} minWidth={200} autoPan={full}><PopupBody p={p} full={full} /></Popup>
+    </Marker>
+  );
+}
+
+/**
+ * places: ピンを立てる場所。focusId: そのページの場所（ピンを強調し、説明を最初から開く）
+ */
+export default function MapView({ places, focusId = null, full = false }) {
   const [failed, setFailed] = useState(false);
-  const pins = places.filter(p => p.lat != null && p.lng != null);
+  const pins = places.filter(p => p.lat != null);
+  const focus = pins.find(p => p.id === focusId);
+  const points = [[STATION.lat, STATION.lng], ...(focus ? [[focus.lat, focus.lng]] : pins.map(p => [p.lat, p.lng]))];
+  const touch = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
   return (
     <div className="relative w-full h-full">
-      <MapContainer center={[STATION.lat, STATION.lng]} zoom={16} scrollWheelZoom={false} className="w-full h-full">
-        <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' maxZoom={19} />
+      <MapContainer center={[STATION.lat, STATION.lng]} zoom={16} scrollWheelZoom={false} dragging={!touch} tap={false}
+        zoomControl={false} className="w-full h-full">
+        <ZoomControl position="bottomright" />
+        <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" maxZoom={19}
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' />
+        <Fit points={points} focus={focus} />
         <Marker position={[STATION.lat, STATION.lng]} icon={stationIcon}>
           <Popup><b>{STATION.name.ja}</b><br /><span lang="ko">{STATION.name.ko}</span></Popup>
         </Marker>
-        {pins.map((p, i) => (
-          <Marker key={p.id} position={[p.lat, p.lng]} icon={dot(String(i + 1), 'grid place-items-center w-[34px] h-[34px] rounded-full bg-blue text-white text-[13px] font-bold border-2 border-white shadow')}>
-            <Popup><b lang="ko">{p.sign}</b><br />{p.reading}</Popup>
-          </Marker>
+        {pins.map(p => (
+          <PlaceMarker key={p.id} p={p} active={p.id === focusId} open={p.id === focusId} full={full} />
         ))}
         <TileWatch onFail={() => setFailed(true)} />
       </MapContainer>
       {failed && (
-        <div className="absolute inset-0 z-[500] bg-paper2/95 grid place-items-center p-6 text-center">
-          <div>
-            <p className="font-bold text-[15px]">地図の画像を読み込めませんでした</p>
-            <p lang="ko" className="ko text-muted text-[12px]">지도 이미지를 불러오지 못했어요</p>
-            <p className="text-[12px] text-muted mt-2">この環境では OpenStreetMap に接続できない場合があります。右の「地図で見る」から Google マップで確認できます。</p>
-          </div>
+        <div className="absolute inset-x-0 bottom-0 z-[500] bg-paper/95 border-t border-rule p-3 text-center text-[12px]">
+          <b>地図の画像を読み込めませんでした</b> <span lang="ko" className="ko text-muted">지도 이미지를 불러오지 못했어요</span>
+          <span className="block text-muted">ピンと説明は表示されています。「Googleマップで見る」からも確認できます。</span>
         </div>
       )}
     </div>
