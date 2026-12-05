@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice"><rect width="800" height="600" fill="#e9e2d4"/><rect width="800" height="600" fill="#e9e2d4"/>
+<rect x="60" y="150" width="680" height="200" rx="10" fill="#f7f3ea" stroke="#1b1a17" stroke-width="10"/>
+<text x="400" y="290" font-family="sans-serif" font-weight="800" font-size="130" fill="#1b1a17" text-anchor="middle">구포촌국수</text>
+<rect x="120" y="350" width="560" height="250" fill="#d8cfbf"/>
+<rect x="160" y="390" width="200" height="210" fill="#bfb4a2"/><rect x="420" y="390" width="220" height="140" fill="#f2e3c2"/>
+</svg>

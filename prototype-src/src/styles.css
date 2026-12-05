@@ -1,0 +1,25 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* 紙の質感：ごく細かいノイズ（画像ファイルを使わず CSS だけ） */
+body {
+  font-family: "Zen Kaku Gothic New", "Noto Sans JP", sans-serif;
+  background-color: #f3eee4;
+  background-image: radial-gradient(rgba(27, 26, 23, .035) 1px, transparent 1px);
+  background-size: 3px 3px;
+  -webkit-font-smoothing: antialiased;
+}
+:focus-visible { outline: 2px solid #1f4fd6; outline-offset: 3px; }
+.ko { font-family: "Noto Sans KR", sans-serif; word-break: keep-all; }
+[lang="ko"] { word-break: keep-all; }
+
+/* 差し替え用の画像：少し紙になじませる */
+.placeholder-img { filter: saturate(.7) contrast(.96); }
+
+/* 地図（Leaflet）の文字 */
+.leaflet-container { font-family: "Zen Kaku Gothic New", "Noto Sans KR", sans-serif; background: #e8e2d6; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
