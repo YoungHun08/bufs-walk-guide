@@ -30,7 +30,7 @@ function htmlMarkerClass(g) {
       this.div.className = 'yd-gm-marker';
       this.div.addEventListener('click', e => { e.stopPropagation(); onClick(); });
     }
-    set(html) { this.div.innerHTML = html; }
+    setHtml(html) { this.div.innerHTML = html; } // ※ set() は Google マップ内部で使う名前なので使わない
     onAdd() { this.getPanes().overlayMouseTarget.appendChild(this.div); }
     draw() {
       const p = this.getProjection()?.fromLatLngToDivPixel(this.pos);
@@ -81,7 +81,7 @@ export default function MapSheet({ mode, onClose, onGoto, reduce }) {
         markers[p.id] = m;
       });
       const station = new Marker(new g.LatLng(STATION.lat, STATION.lng), () => {});
-      station.set('<span class="yd-station">駅</span>');
+      station.setHtml('<span class="yd-station">駅</span>');
       station.setMap(map);
       st.current = { g, map, info, markers };
       info.addListener('closeclick', () => setSelected(null));
@@ -99,7 +99,7 @@ export default function MapSheet({ mode, onClose, onGoto, reduce }) {
       const show = visible(p) || p.id === selected;
       if (show && !m.getMap()) m.setMap(map);
       if (!show && m.getMap()) m.setMap(null);
-      m.set(pinHtml(p, { active: p.id === selected, order: filter === 'walk' ? walk.indexOf(p.id) + 1 || null : null }));
+      m.setHtml(pinHtml(p, { active: p.id === selected, order: filter === 'walk' ? walk.indexOf(p.id) + 1 || null : null }));
       m.div.style.zIndex = p.id === selected ? 10 : 1;
     });
     if (selected) {
