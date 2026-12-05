@@ -2,13 +2,18 @@ import { GOOGLE_KEY } from './config.js';
 
 // ---------- Google マップ（Maps JavaScript API）を必要なときだけ読み込む ----------
 let mapsPromise = null;
+// キーの設定やアクセス元が原因で Google マップが使えないとき、Google はこの関数を呼ぶ
+let authFailed = false;
+const authListeners = new Set();
+window.gm_authFailure = () => { authFailed = true; authListeners.forEach(f => f()); };
+export const onMapsAuthFailure = f => { if (authFailed) f(); authListeners.add(f); return () => authListeners.delete(f); };
+
 export function loadMaps() {
   if (window.google?.maps?.Map) return Promise.resolve(window.google.maps);
   if (!mapsPromise) {
     mapsPromise = new Promise((resolve, reject) => {
       const cb = '__ydMapsReady';
       window[cb] = () => resolve(window.google.maps);
-      window.gm_authFailure = () => reject(new Error('auth'));
       const s = document.createElement('script');
       s.src = `https://maps.googleapis.com/maps/api/js?key=${GOOGLE_KEY}&v=weekly&language=ja&region=KR&callback=${cb}&loading=async`;
       s.async = true;

@@ -3,7 +3,7 @@ import gsap from 'gsap';
 import Bi from './Bi.jsx';
 import { IconBack, IconExt } from './Icons.jsx';
 import { ALL, STATION, KIND, kindIcon, noOf, byId, routeUrl } from '../data.js';
-import { loadMaps } from '../google.js';
+import { loadMaps, onMapsAuthFailure } from '../google.js';
 import { useWalk } from '../walk.jsx';
 
 // 地図の色を紙の誌面に合わせて落ち着かせる（Google マップの「スタイル」機能）
@@ -67,6 +67,7 @@ export default function MapSheet({ mode, onClose, onGoto, reduce }) {
     window.addEventListener('keydown', k);
     if (!reduce) gsap.from(sheet.current, { y: 40, opacity: 0, duration: 0.35, ease: 'power2.out' });
     let alive = true;
+    const off = onMapsAuthFailure(() => alive && setStatus('auth'));
     loadMaps().then(g => {
       if (!alive) return;
       const map = new g.Map(box.current, {
@@ -88,7 +89,7 @@ export default function MapSheet({ mode, onClose, onGoto, reduce }) {
       info.addListener('closeclick', () => setSelected(null));
       setStatus('ok');
     }).catch(() => alive && setStatus('error'));
-    return () => { alive = false; window.removeEventListener('keydown', k); };
+    return () => { alive = false; off(); window.removeEventListener('keydown', k); };
   }, []);
 
   // ピンの表示・強調を更新し、選んだ場所の説明を開く
@@ -182,7 +183,14 @@ export default function MapSheet({ mode, onClose, onGoto, reduce }) {
         {/* 地図（Google マップのロゴと出典は地図の下端に出る。下のボタンとは重ならない） */}
         <div className="relative flex-1 min-h-0">
           <div ref={box} className="absolute inset-0" />
-          {status !== 'ok' && (
+          {status === 'auth' && (
+            <div className="absolute inset-0 z-20 grid place-items-center text-center p-6 text-[13px] text-muted bg-paper">
+              <span><b className="text-ink">このページでは Google マップを表示できません</b><span lang="ko" className="ko block">이 페이지에서는 구글 지도를 표시할 수 없어요</span>
+                <span className="block mt-2 text-[11px]">地図は younghun08.github.io のページでだけ表示されます。いま開いているアドレス：{location.origin}</span>
+                <span lang="ko" className="ko block text-[11px]">지도는 younghun08.github.io 주소에서만 표시돼요. 지금 주소: {location.origin}</span></span>
+            </div>
+          )}
+          {status !== 'ok' && status !== 'auth' && (
             <div className="absolute inset-0 grid place-items-center text-center p-6 text-[13px] text-muted">
               {status === 'error'
                 ? <span><b className="text-ink">Google マップを読み込めませんでした</b><span lang="ko" className="ko block">구글 지도를 불러오지 못했어요</span><span className="block mt-1 text-[11px]">API キーに Maps JavaScript API が追加されているか確認してください。</span></span>
