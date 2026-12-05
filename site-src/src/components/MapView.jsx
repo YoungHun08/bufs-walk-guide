@@ -36,6 +36,19 @@ function Legend() {
 
 const stationIcon = L.divIcon({ className: '', html: '<span class="yd-station">駅</span>', iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -14] });
 
+// Leaflet の説明枠はクリックが外へ伝わらないようにしているので、React の onClick が届かない。
+// そのためボタンには直接（ネイティブの）クリックを付ける。
+function PhotoButton({ onPress }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current; if (!el) return;
+    const h = e => { e.preventDefault(); onPress(); };
+    el.addEventListener('click', h);
+    return () => el.removeEventListener('click', h);
+  }, [onPress]);
+  return <button ref={ref} type="button" className="yd-pop-photobtn">写真を見る<span lang="ko">사진 보기 · Google マップ</span></button>;
+}
+
 // Google マップの写真（ピンを押したときに読み込む。最初から開いている説明では「写真を見る」ボタン）
 function PhotoStrip({ p, auto, onSize }) {
   const [state, setState] = useState(auto ? 'loading' : 'idle');
@@ -53,9 +66,7 @@ function PhotoStrip({ p, auto, onSize }) {
   }, [state, p.gpid]);
   useEffect(() => { onSize?.(); }, [state]);
   if (!p.gpid) return null;
-  if (state === 'idle') return (
-    <button type="button" className="yd-pop-photobtn" onClick={start}>写真を見る<span lang="ko">사진 보기 · Google マップ</span></button>
-  );
+  if (state === 'idle') return <PhotoButton onPress={start} />;
   if (state === 'loading') return <p className="yd-pop-photomsg">写真を読み込み中… <span lang="ko">사진 불러오는 중</span></p>;
   if (state === 'error') return <p className="yd-pop-photomsg">写真を読み込めませんでした <span lang="ko">사진을 불러오지 못했어요</span></p>;
   if (state === 'none') return <p className="yd-pop-photomsg">写真がありません <span lang="ko">사진이 없어요</span></p>;
