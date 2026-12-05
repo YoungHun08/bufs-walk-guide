@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice"><rect width="800" height="600" fill="#bfe3f5"/>
+<rect width="800" height="600" fill="#cfe7f3"/>
+<rect x="0" y="420" width="800" height="180" fill="#c9bfb0"/>
+<rect x="40" y="250" width="300" height="190" fill="#f3efe7"/>
+<circle cx="80" cy="320" r="18" fill="#ff6b2c"/><circle cx="135" cy="360" r="24" fill="#ffd23f"/><circle cx="190" cy="320" r="30" fill="#4caf6e"/><circle cx="245" cy="360" r="18" fill="#1f6fb2"/><circle cx="300" cy="320" r="24" fill="#ff4fa3"/>
+<path d="M60 400 q40 -40 80 0 t80 0 t80 0" stroke="#0f4c81" stroke-width="8" fill="none"/>
+<path d="M430 300 L600 210 L770 300Z" fill="#4a4a4a"/><path d="M420 300 Q600 270 780 300" stroke="#4a4a4a" stroke-width="16" fill="none"/>
+<rect x="460" y="300" width="280" height="140" fill="#f6efe2"/>
+<rect x="520" y="340" width="60" height="100" fill="#8a5a3b"/><rect x="620" y="340" width="80" height="50" fill="#d9c9a8"/>
+<rect x="455" y="430" width="290" height="14" fill="#7a6a5a"/>
+</svg>
