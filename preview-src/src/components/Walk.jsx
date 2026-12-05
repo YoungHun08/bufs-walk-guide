@@ -1,0 +1,165 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { Flip } from 'gsap/Flip';
+import Bi from './Bi.jsx';
+import Credit from './Credit.jsx';
+import { IconLeft, IconRight, IconX, IconMap, IconExt, IconStamp } from './Icons.jsx';
+import { byId, noOf, routeUrl, KIND, kindIcon } from '../data.js';
+import { loadPhotoList, photoSrc, pickBy } from '../google.js';
+import { useWalk } from '../walk.jsx';
+
+gsap.registerPlugin(Flip);
+
+const chain = (list, key) => list.map(p => p.postcard[key]).join(' → ');
+
+// ================= 画面下のトレイ =================
+export function WalkTray({ onOpen, hidden }) {
+  const { walk, trayTarget, pulse } = useWalk();
+  const box = useRef(null);
+  const list = walk.map(byId).filter(Boolean);
+  const show = list.length > 0 && !hidden;
+  useEffect(() => {
+    gsap.to(box.current, { y: show ? 0 : 140, duration: 0.45, ease: show ? 'back.out(1.4)' : 'power2.in' });
+  }, [show]);
+  useEffect(() => {
+    if (pulse && trayTarget.current) gsap.fromTo(trayTarget.current, { scale: 1.35, rotate: -8 }, { scale: 1, rotate: 0, duration: 0.5, ease: 'elastic.out(1,0.5)' });
+  }, [pulse]);
+  return (
+    <div ref={box} data-tray aria-hidden={!show} className="fixed z-40 inset-x-0 bottom-0 pointer-events-none" style={{ transform: 'translateY(140px)' }}>
+      <div className="mx-auto max-w-[920px] px-3 pb-3">
+        <div className="pointer-events-auto flex items-center gap-3 bg-ink text-paper rounded-2xl shadow-paper p-2.5 pl-3">
+          <span ref={trayTarget} className="relative shrink-0 w-12 h-12 rounded-lg bg-paper text-ink grid place-items-center">
+            <IconStamp className="w-6 h-6" />
+            <b className="absolute -top-1.5 -right-1.5 min-w-[22px] h-[22px] px-1 rounded-full bg-blue text-white text-[12px] grid place-items-center">{list.length}</b>
+          </span>
+          <button type="button" onClick={onOpen} className="flex-1 min-w-0 text-left min-h-[48px]">
+            <span className="block text-[14px] font-bold leading-tight">私の散歩 · {list.length}か所<span lang="ko" className="ko font-normal text-paper/60 text-[11px] ml-2">내 산책 · {list.length}곳</span></span>
+            <span className="block text-[11px] text-paper/70 truncate">{chain(list, 'ja')}</span>
+          </button>
+          <button type="button" onClick={onOpen} className="shrink-0 inline-flex items-center gap-2 rounded-full bg-blue px-4 min-h-[48px] hover:bg-blue-dark">
+            <Bi ja="はがきを見る" ko="엽서 보기" className="text-[13px] font-bold leading-tight text-left" subClass="text-[10px] text-white/70" />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 切手に入れる写真（Google マップの写真。なければ撮影予定の枠）
+function useStampPhoto(p) {
+  const [ph, setPh] = useState(null);
+  useEffect(() => {
+    if (!p.gpid) return;
+    loadPhotoList(p.gpid).then(list => setPh(pickBy(list, p.photoPick?.main))).catch(() => {});
+  }, [p.id]);
+  return ph;
+}
+
+function Stamp({ p, i, n, onMove, onRemove }) {
+  const ph = useStampPhoto(p);
+  return (
+    <li data-flip-id={p.id} className="yd-stamp-wrap list-none">
+      <div className="yd-stamp relative">
+        {i > 0 && <span aria-hidden className="yd-arrow absolute -left-[13px] top-[30%] z-10 w-6 h-6 rounded-full bg-blue text-white grid place-items-center text-[12px] font-bold">→</span>}
+        <div className="yd-stamp-in">
+        <div className="relative aspect-[4/5] overflow-hidden bg-paper2">
+          {ph ? <img src={photoSrc(ph, 1100)} alt="" className="absolute inset-0 w-full h-full object-cover" />
+            : <span className="absolute inset-0 grid place-items-center text-center text-[10px] text-muted bg-[repeating-linear-gradient(135deg,#ebe4d6_0_8px,#e5ddcd_8px_16px)] p-2">写真は撮影予定<br /><span lang="ko" className="ko">촬영 예정</span></span>}
+          <span className="absolute left-1.5 top-1.5 w-7 h-7 rounded-full bg-blue text-white grid place-items-center text-[13px] font-bold shadow">{i + 1}</span>
+          <span className="absolute right-1.5 top-1.5 w-6 h-6 rounded-full grid place-items-center" style={{ background: KIND[p.type].color }} dangerouslySetInnerHTML={{ __html: kindIcon(p.type, 13) }} />
+        </div>
+        <p className="mt-2 text-[13px] font-bold leading-snug">{p.postcard.ja}<span lang="ko" className="ko block font-normal text-[11px] text-muted">{p.postcard.ko}</span></p>
+        <p lang="ko" className="ko font-extrabold text-[18px] leading-tight mt-1">{p.sign}</p>
+        {ph && <Credit authors={ph.authors} className="mt-1" />}
+        </div>
+      </div>
+      <div className="mt-2 flex items-center justify-center gap-1">
+        <button type="button" onClick={() => onMove(p.id, -1)} disabled={i === 0} aria-label={`${p.sign}を前へ`} className="w-11 h-11 grid place-items-center rounded-full border border-ink/15 disabled:opacity-25 hover:border-ink"><IconLeft className="w-4 h-4" /></button>
+        <button type="button" onClick={() => onMove(p.id, 1)} disabled={i === n - 1} aria-label={`${p.sign}を後ろへ`} className="w-11 h-11 grid place-items-center rounded-full border border-ink/15 disabled:opacity-25 hover:border-ink"><IconRight className="w-4 h-4" /></button>
+        <button type="button" onClick={() => onRemove(p.id)} aria-label={`${p.sign}をはがきから外す`} className="w-11 h-11 grid place-items-center rounded-full border border-ink/15 hover:border-ink"><IconX className="w-4 h-4" /></button>
+      </div>
+    </li>
+  );
+}
+
+// ================= はがき（ここが発表で見せる場面）=================
+export function Postcard({ onClose, onMapWalk, reduce }) {
+  const { walk, move, remove } = useWalk();
+  const list = walk.map(byId).filter(Boolean);
+  const root = useRef(null), card = useRef(null), grid = useRef(null), mark = useRef(null);
+  const flip = useRef(null);
+  const today = new Date();
+  const date = `${today.getFullYear()}.${String(today.getMonth() + 1).padStart(2, '0')}.${String(today.getDate()).padStart(2, '0')}`;
+
+  // 開いた瞬間：はがきが出て → 選んだ場所が下から 1 枚ずつ切手として貼られ → 消印が押される
+  useLayoutEffect(() => {
+    const k = e => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', k);
+    card.current?.focus();
+    if (!reduce) {
+      const stamps = grid.current ? grid.current.querySelectorAll('.yd-stamp') : [];
+      const arrows = grid.current ? grid.current.querySelectorAll('.yd-arrow') : [];
+      const tl = gsap.timeline();
+      tl.from(root.current, { opacity: 0, duration: 0.25 })
+        .from(card.current, { y: 80, rotate: -4, opacity: 0, duration: 0.55, ease: 'power3.out' }, 0)
+        .from(stamps, { y: 320, scale: 0.35, rotate: i => (i % 2 ? 18 : -18), opacity: 0, duration: 0.7, ease: 'back.out(1.6)', stagger: 0.28 }, 0.35)
+        .from(arrows, { scaleX: 0, transformOrigin: 'left center', duration: 0.3, stagger: 0.28 }, 0.75)
+        .fromTo(mark.current, { scale: 2.6, opacity: 0, rotate: -40 }, { scale: 1, opacity: 0.9, rotate: -14, duration: 0.35, ease: 'power4.in' }, '>-0.05')
+        .to(card.current, { x: 3, duration: 0.05, yoyo: true, repeat: 3 }, '>');
+    }
+    return () => window.removeEventListener('keydown', k);
+  }, []);
+
+  // 並べ替え・削除はなめらかに
+  const capture = () => { if (!reduce && grid.current) flip.current = Flip.getState(grid.current.querySelectorAll('.yd-stamp-wrap')); };
+  useLayoutEffect(() => {
+    if (flip.current) { Flip.from(flip.current, { duration: 0.45, ease: 'power2.inOut', absolute: true, onLeave: els => gsap.to(els, { opacity: 0, scale: 0.6, duration: 0.3 }) }); flip.current = null; }
+  }, [walk]);
+
+  return (
+    <div ref={root} className="fixed inset-0 z-50 bg-ink/60 backdrop-blur-sm flex items-end md:items-center justify-center md:p-6" onClick={onClose}>
+      <div ref={card} tabIndex={-1} role="dialog" aria-modal="true" aria-label="私の散歩のはがき" onClick={e => e.stopPropagation()}
+        className="yd-postcard relative w-full md:max-w-[1000px] max-h-[94vh] overflow-y-auto bg-[#fbf8f1] outline-none rounded-t-2xl md:rounded-none">
+        <button type="button" onClick={onClose} aria-label="閉じる" className="absolute right-3 top-3 z-20 w-12 h-12 grid place-items-center rounded-full bg-paper hover:bg-paper2"><IconX className="w-5 h-5" /></button>
+        <div className="grid md:grid-cols-[1fr_1px_300px]">
+          {/* 写真の面 */}
+          <div className="p-5 md:p-8">
+            <p className="text-[12px] font-bold tracking-[.2em] text-blue">POSTCARD · 寄り道<span lang="ko" className="ko block tracking-normal font-normal text-muted text-[11px]">나의 산책 엽서</span></p>
+            <h2 className="font-mincho font-extrabold text-[clamp(20px,2.6vw,30px)] leading-snug mt-2 pr-12">
+              {list.length ? list.map((p, i) => <span key={p.id} className="inline-block">{p.postcard.ja}{i < list.length - 1 && <span className="mx-2 text-blue">→</span>}</span>) : '場所がまだありません'}
+            </h2>
+            <p lang="ko" className="ko text-muted text-[14px] mt-1">{list.length ? chain(list, 'ko') : '아직 담은 곳이 없어요'}</p>
+            <ol ref={grid} className="mt-6 grid gap-x-3 gap-y-4 grid-cols-2 sm:grid-cols-3">
+              {list.map((p, i) => (
+                <Stamp key={p.id} p={p} i={i} n={list.length} onMove={(id, d) => { capture(); move(id, d); }} onRemove={id => { capture(); remove(id); }} />
+              ))}
+            </ol>
+          </div>
+          <div className="hidden md:block bg-rule" />
+          {/* 宛名の面 */}
+          <div className="relative p-5 md:p-8 border-t md:border-t-0 border-rule flex flex-col gap-4">
+            <div ref={mark} className="yd-postmark self-end" aria-hidden>
+              <span>寄り道</span><b>{date}</b><span>BUFS · 南山洞</span>
+            </div>
+            <div className="text-[13px] leading-relaxed">
+              <p className="font-bold">番号は「選んだ順」です</p>
+              <p className="text-muted">実際に歩く道順や近さとは関係ありません。所要時間はこのサイトでは出していません。</p>
+              <p lang="ko" className="ko text-muted text-[12px] mt-1">번호는 ‘고른 순서’예요. 실제로 걷는 길 순서와는 관계없고, 걸리는 시간은 표시하지 않아요.</p>
+            </div>
+            <div className="mt-auto flex flex-col gap-2">
+              <button type="button" onClick={onMapWalk} disabled={!list.length} className="inline-flex items-center justify-center gap-2 rounded-full bg-ink text-paper min-h-[52px] px-5 hover:bg-blue disabled:opacity-40">
+                <IconMap className="w-5 h-5" /><Bi ja="選んだ場所を地図で見る" ko="고른 곳 지도에서 보기" className="text-[14px] font-bold leading-tight text-left" subClass="text-[10px] text-paper/70" />
+              </button>
+              {list.length > 0 && (
+                <a href={routeUrl(list)} target="_blank" rel="noopener" className="inline-flex items-center justify-center gap-2 rounded-full border border-ink/25 min-h-[52px] px-5 hover:border-ink">
+                  <Bi ja="実際の道順はGoogleマップで" ko="실제 길 안내는 구글 지도에서" className="text-[13px] font-bold leading-tight text-left" subClass="text-[10px]" /><IconExt className="w-4 h-4" />
+                </a>
+              )}
+              <p className="text-[11px] text-muted">選んだ順にピンを結んだ道ではありません。<span lang="ko" className="ko block">고른 순서대로 이은 길이 아니에요.</span></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

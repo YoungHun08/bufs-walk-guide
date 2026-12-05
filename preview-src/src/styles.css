@@ -1,0 +1,57 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  font-family: "Zen Kaku Gothic New", "Noto Sans JP", sans-serif;
+  background-color: #f3eee4;
+  background-image: radial-gradient(rgba(27, 26, 23, .035) 1px, transparent 1px);
+  background-size: 3px 3px;
+  -webkit-font-smoothing: antialiased;
+}
+:focus-visible { outline: 2px solid #1f4fd6; outline-offset: 3px; }
+.ko, [lang="ko"] { font-family: "Noto Sans KR", sans-serif; word-break: keep-all; }
+
+/* 表紙の右下の折り返し */
+.yd-corner { clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+
+/* 地図から戻ったカードを一瞬光らせる */
+.yd-flash { animation: yd-flash 1.4s ease-out; }
+@keyframes yd-flash { 0% { box-shadow: 0 0 0 0 rgba(31,79,214,.0); } 15% { box-shadow: 0 0 0 6px rgba(31,79,214,.55); } 100% { box-shadow: 0 0 0 18px rgba(31,79,214,0); } }
+
+/* 「行きたい」で飛んでいく小さなカード */
+.yd-fly { position: fixed; z-index: 70; width: 68px; height: 84px; background: #fbf8f1; padding: 4px; box-shadow: 0 10px 24px rgba(27,26,23,.35); pointer-events: none; }
+.yd-fly img, .yd-fly span { display: block; width: 100%; height: 100%; object-fit: cover; background: repeating-linear-gradient(135deg,#ebe4d6 0 6px,#e5ddcd 6px 12px); }
+
+/* はがき：切手のギザギザ */
+.yd-postcard { box-shadow: 0 30px 80px -20px rgba(0,0,0,.5); }
+.yd-stamp { padding: 6px; background: radial-gradient(circle at 6px 6px, transparent 3.6px, #fff 4.2px) -6px -6px / 12px 12px; filter: drop-shadow(0 2px 4px rgba(27,26,23,.2)); }
+.yd-stamp-in { background: #fff; padding: 6px 6px 8px; }
+.yd-postmark { width: 128px; height: 128px; border: 3px solid #1f4fd6; border-radius: 50%; color: #1f4fd6; display: grid; place-content: center; text-align: center; font: 700 11px/1.5 "Zen Kaku Gothic New", sans-serif; transform: rotate(-14deg); opacity: .9; outline: 1.5px solid #1f4fd6; outline-offset: -10px; }
+.yd-postmark b { font: 800 16px/1.3 "Shippori Mincho B1", serif; letter-spacing: .04em; }
+
+/* Google マップの上のピン */
+.yd-gm-marker { position: absolute; transform: translate(-50%, -100%); cursor: pointer; }
+.yd-pin { position: relative; display: grid; place-items: center; border-radius: 999px; background: var(--c); border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.35); margin-bottom: 10px; }
+.yd-pin::after { content: ""; position: absolute; left: 50%; bottom: -10px; width: 2px; height: 9px; background: var(--c); transform: translateX(-50%); }
+.yd-pin b { position: absolute; top: -7px; right: -9px; min-width: 20px; height: 16px; padding: 0 3px; border-radius: 999px; background: #1b1a17; color: #fff; border: 1.5px solid #fff; font: 700 9px/13px "Zen Kaku Gothic New", sans-serif; text-align: center; }
+.yd-pin i { position: absolute; bottom: -6px; left: -10px; width: 20px; height: 20px; border-radius: 999px; background: #1f4fd6; color: #fff; border: 1.5px solid #fff; font: 700 11px/17px "Zen Kaku Gothic New", sans-serif; font-style: normal; text-align: center; }
+.yd-pin.is-active { border-width: 3px; box-shadow: 0 0 0 3px #1f4fd6, 0 4px 10px rgba(0,0,0,.35); }
+.yd-pin.is-active b { background: #1f4fd6; }
+.yd-station { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 6px; background: #fff; color: #1b1a17; border: 2px solid #1b1a17; font: 800 13px/1 "Zen Kaku Gothic New", sans-serif; transform: translateY(15px); }
+
+/* 地図の説明（Google マップの InfoWindow の中身） */
+.yd-pop p { margin: 0; }
+.yd-pop-no { font: 700 11px/1.4 "Zen Kaku Gothic New", sans-serif; color: #1f4fd6; }
+.yd-pop-sign { font: 800 22px/1.15 "Noto Sans KR", sans-serif; color: #1b1a17; margin-top: 2px !important; }
+.yd-pop-read { font: 700 11px/1.4 "Zen Kaku Gothic New", sans-serif; color: #6b665c; }
+.yd-pop-title { font: 800 14px/1.45 "Shippori Mincho B1", serif; color: #1b1a17; margin-top: 6px !important; }
+.yd-pop-title span, .yd-pop-go span { display: block; font: 400 11px/1.5 "Noto Sans KR", sans-serif; color: #6b665c; word-break: keep-all; }
+.yd-pop-go { display: block; width: 100%; margin-top: 10px; padding: 9px 12px; border-radius: 999px; border: 1px solid #1b1a17; background: #1b1a17; color: #f3eee4; font: 700 13px/1.3 "Zen Kaku Gothic New", sans-serif; text-align: left; cursor: pointer; }
+.yd-pop-go span { color: rgba(243,238,228,.7); }
+.yd-pop-go:disabled { background: transparent; color: #6b665c; border-color: #d9d0bf; cursor: default; }
+.yd-pop-go:disabled span { color: #6b665c; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
