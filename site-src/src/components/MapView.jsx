@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, ZoomControl, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { ALL, STATION } from '../data.js';
+import { ALL, STATION, gmapSearch } from '../data.js';
+import { loadPhotos } from '../googlePhotos.js';
 
 // ピンの番号はサイト全体で共通（No.01 = 헬로우 삼겹살 …）
 const numberOf = p => ALL.indexOf(p) + 1;
@@ -14,7 +15,45 @@ const pinIcon = (n, active) => L.divIcon({
 });
 const stationIcon = L.divIcon({ className: '', html: '<span class="yd-station">駅</span>', iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -14] });
 
-function PopupBody({ p, full }) {
+// Google マップの写真（ピンを押したときに読み込む。最初から開いている説明では「写真を見る」ボタン）
+function PhotoStrip({ p, auto, onSize }) {
+  const [state, setState] = useState(auto ? 'loading' : 'idle');
+  const [photos, setPhotos] = useState([]);
+  const start = () => setState('loading');
+  useEffect(() => {
+    if (auto && state === 'idle') setState('loading');
+  }, [auto]);
+  useEffect(() => {
+    if (state !== 'loading') return;
+    let alive = true;
+    loadPhotos(p.gpid).then(ph => { if (alive) { setPhotos(ph); setState(ph.length ? 'done' : 'none'); } })
+      .catch(() => alive && setState('error'));
+    return () => { alive = false; };
+  }, [state, p.gpid]);
+  useEffect(() => { onSize?.(); }, [state]);
+  if (!p.gpid) return null;
+  if (state === 'idle') return (
+    <button type="button" className="yd-pop-photobtn" onClick={start}>写真を見る<span lang="ko">사진 보기 · Google マップ</span></button>
+  );
+  if (state === 'loading') return <p className="yd-pop-photomsg">写真を読み込み中… <span lang="ko">사진 불러오는 중</span></p>;
+  if (state === 'error') return <p className="yd-pop-photomsg">写真を読み込めませんでした <span lang="ko">사진을 불러오지 못했어요</span></p>;
+  if (state === 'none') return <p className="yd-pop-photomsg">写真がありません <span lang="ko">사진이 없어요</span></p>;
+  const names = [...new Map(photos.flatMap(ph => ph.authors).map(a => [a.name, a])).values()];
+  return (
+    <div className="yd-pop-photos">
+      <div className="yd-pop-strip">
+        {photos.map((ph, i) => <img key={i} src={ph.src} alt="" loading="lazy" onLoad={onSize} />)}
+      </div>
+      <p className="yd-pop-credit">
+        写真: {names.map((a, i) => <span key={a.name}>{i ? ', ' : ''}{a.uri ? <a href={a.uri} target="_blank" rel="noopener">{a.name}</a> : a.name}</span>)}
+        <span className="yd-pop-g"> · Google マップ</span>
+      </p>
+      <a className="yd-pop-more" href={gmapSearch(p)} target="_blank" rel="noopener">Googleマップでもっと見る ›<span lang="ko">구글 지도에서 더 보기</span></a>
+    </div>
+  );
+}
+
+function PopupBody({ p, full, auto, onSize }) {
   return (
     <div className="yd-pop">
       <p className="yd-pop-no">No.{String(numberOf(p)).padStart(2, '0')}{p.pick === 'student' ? ' · 留学生のおすすめ' : ''}</p>
@@ -24,6 +63,7 @@ function PopupBody({ p, full }) {
       {full && <p className="yd-pop-body">{p.body.ja}<span lang="ko">{p.body.ko}</span></p>}
       {p.addr && <p lang="ko" className="yd-pop-addr">{p.addr.ko}</p>}
       {p.approx && <p className="yd-pop-addr">地図の位置は代表地点です · 대표 지점</p>}
+      <PhotoStrip p={p} auto={auto} onSize={onSize} />
       {full && <a className="yd-pop-link" href={`#place-${p.id}`}>この場所のページへ ›<span lang="ko">페이지로 이동</span></a>}
     </div>
   );
@@ -66,10 +106,16 @@ function TileWatch({ onFail }) {
 
 function PlaceMarker({ p, active, open, full }) {
   const ref = useRef(null);
+  const popRef = useRef(null);
+  const [clicked, setClicked] = useState(false); // 人がピンを押したら写真を自動で読み込む
   useEffect(() => { if (open && ref.current) setTimeout(() => ref.current?.openPopup(), 120); }, [open]);
+  const resize = () => setTimeout(() => { const pp = popRef.current; if (!pp || !pp._map) return; pp.update(); pp._adjustPan?.(); }, 0);
   return (
-    <Marker ref={ref} position={[p.lat, p.lng]} icon={pinIcon(numberOf(p), active)} zIndexOffset={active ? 1000 : 0}>
-      <Popup maxWidth={260} minWidth={200} autoPan={full}><PopupBody p={p} full={full} /></Popup>
+    <Marker ref={ref} position={[p.lat, p.lng]} icon={pinIcon(numberOf(p), active)} zIndexOffset={active ? 1000 : 0}
+      eventHandlers={{ click: () => setClicked(true) }}>
+      <Popup ref={popRef} maxWidth={280} minWidth={220} autoPan>
+        <PopupBody p={p} full={full} auto={clicked} onSize={resize} />
+      </Popup>
     </Marker>
   );
 }

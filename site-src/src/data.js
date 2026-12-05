@@ -4,6 +4,7 @@
 //  - lat / lng: Google マップで「店名＋住所」と「道路名住所だけ」をそれぞれ検索し、
 //    2つの位置が一致した（差 40m 以内）場所だけ入れる。2026年12月5日に確認。
 //    null のあいだは地図にピンを立てない（헬로우 삼겹살は南山駅の近くで見つからなかった）。
+//  - gpid: Google マップの場所ID。ピンを押したときに Google マップの写真を出すのに使う。
 //  - 金井山は範囲が広いので、Google マップの「금정산국립공원」の位置を代表地点にしている。
 //  - 価格・営業時間・移動時間は書かない（確認できた情報だけ）。
 // =====================================================================
@@ -36,7 +37,7 @@ export const PLACES = [
     },
     addr: { ko: '부산 금정구 금샘로 490 (남산동)', ja: '釜山市金井区 クムセム路490（南山洞）' },
     src: GJ,
-    lat: 35.266587, lng: 129.084734
+    gpid: 'ChIJ1VOwED-RaDURokmNRS_YTic', lat: 35.266587, lng: 129.084734
   },
   {
     id: 'hwangga', type: 'food', pick: 'editor',
@@ -48,7 +49,7 @@ export const PLACES = [
     },
     addr: { ko: '부산 금정구 금샘로 560 (남산동)', ja: '釜山市金井区 クムセム路560（南山洞）' },
     src: GJ,
-    lat: 35.272288, lng: 129.085297
+    gpid: 'ChIJ-wmJKgCRaDURf7vz-S0Em8g', lat: 35.272288, lng: 129.085297
   },
   {
     id: 'neuru', type: 'food', pick: 'editor',
@@ -60,7 +61,7 @@ export const PLACES = [
     },
     addr: { ko: '부산 금정구 금샘로 478', ja: '釜山市金井区 クムセム路478' },
     src: { ja: '韓国観光公社「대한민국 구석구석」、お店の公式サイト', ko: "한국관광공사 '대한민국 구석구석', 매장 공식 홈페이지" },
-    lat: 35.265663, lng: 129.085641
+    gpid: 'ChIJg1juKT-RaDURZsIsqdjqKmk', lat: 35.265663, lng: 129.085641
   },
   // ---------- カフェ ----------
   {
@@ -73,7 +74,7 @@ export const PLACES = [
     },
     addr: { ko: '부산 금정구 금샘로 538 (남산동)', ja: '釜山市金井区 クムセム路538（南山洞）' },
     src: GJ,
-    lat: 35.270337, lng: 129.085359
+    gpid: 'ChIJ8yYOAlKRaDURu1nHICrVUP4', lat: 35.270337, lng: 129.085359
   },
   {
     id: 'coffeemoms', type: 'cafe', pick: 'editor',
@@ -85,7 +86,7 @@ export const PLACES = [
     },
     addr: { ko: '부산 금정구 금샘로 403 (구서동)', ja: '釜山市金井区 クムセム路403（久瑞洞）' },
     src: GJ,
-    lat: 35.259038, lng: 129.083891
+    gpid: 'ChIJzf4jfzqRaDURbbPha-xAClg', lat: 35.259038, lng: 129.083891
   },
   {
     id: 'sagye', type: 'cafe', pick: 'editor',
@@ -97,7 +98,7 @@ export const PLACES = [
     },
     addr: { ko: '부산 금정구 금샘로 379 (구서동)', ja: '釜山市金井区 クムセム路379（久瑞洞）' },
     src: GJ,
-    lat: 35.257037, lng: 129.084328
+    gpid: 'ChIJ4SoAj-eRaDURI0tQg6S1Mas', lat: 35.257037, lng: 129.084328
   },
   // ---------- 名所 ----------
   {
@@ -110,7 +111,7 @@ export const PLACES = [
     },
     addr: { ko: '부산 금정구 금샘로485번길 65 (남산동)', ja: '釜山市金井区 クムセム路485番ギル65（南山洞）' },
     src: { ja: '釜山外国語大学の紹介（メトロ新聞 2023年12月）', ko: '부산외국어대학교 소개 (메트로신문 2023년 12월)' },
-    lat: 35.267387, lng: 129.078766
+    gpid: 'ChIJ9SDOYEr5IBURJUMErOuy4-s', lat: 35.267387, lng: 129.078766
   },
   {
     id: 'yosan', type: 'spot', pick: 'editor',
@@ -122,7 +123,7 @@ export const PLACES = [
     },
     addr: { ko: '부산 금정구 팔송로 60-6 (남산동)', ja: '釜山市金井区 パルソン路60-6（南山洞）' },
     src: { ja: '金井区文化観光「요산김정한문학관 및 생가」', ko: '금정구 문화관광 「요산김정한문학관 및 생가」' },
-    lat: 35.272413, lng: 129.085859
+    gpid: 'ChIJmZS4kzuRaDURDdLdhbMl2Dg', lat: 35.272413, lng: 129.085859
   },
   {
     id: 'geumjeongsan', type: 'spot', pick: 'editor',
@@ -135,7 +136,7 @@ export const PLACES = [
     addr: { ko: '부산 금정구 일대', ja: '釜山市金井区一帯' },
     gq: '금정산국립공원', approx: true,
     src: { ja: '釜山広域市（2025年11月）、Wikipedia', ko: '부산광역시 (2025년 11월), 위키백과' },
-    lat: 35.278087, lng: 129.054047
+    gpid: 'ChIJWyOTUgCXaDURIVSd8zW81uk', lat: 35.278087, lng: 129.054047
   }
 ];
 

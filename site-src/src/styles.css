@@ -42,3 +42,14 @@ body {
 .yd-pop-body{font:400 12px/1.6 "Zen Kaku Gothic New",sans-serif;color:#1b1a17;margin-top:6px!important}
 .yd-pop-addr{font:400 11px/1.5 "Noto Sans KR",sans-serif;color:#6b665c;margin-top:6px!important;padding-top:6px;border-top:1px solid #d9d0bf}
 .yd-pop-link{display:inline-block;margin-top:8px;font:700 12px/1.3 "Zen Kaku Gothic New",sans-serif;color:#1f4fd6!important}
+.yd-pop-photobtn{display:block;width:100%;margin-top:8px;padding:8px 10px;border:1px solid rgba(27,26,23,.25);border-radius:999px;background:#fff;font:700 12px/1.3 "Zen Kaku Gothic New",sans-serif;color:#1b1a17;cursor:pointer;text-align:center}
+.yd-pop-photobtn:hover{border-color:#1b1a17}
+.yd-pop-photobtn span{display:block;font:400 10px/1.4 "Noto Sans KR",sans-serif;color:#6b665c}
+.yd-pop-photomsg{font:400 11px/1.5 "Zen Kaku Gothic New",sans-serif;color:#6b665c;margin-top:8px!important}
+.yd-pop-photos{margin-top:8px}
+.yd-pop-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.yd-pop-strip img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:2px;background:#ebe4d6;display:block}
+.yd-pop-credit{font:400 10px/1.5 "Noto Sans KR",sans-serif;color:#6b665c;margin-top:4px!important}
+.yd-pop-credit a{color:#6b665c!important;text-decoration:underline}
+.yd-pop-more{display:inline-block;margin-top:6px;font:700 11px/1.3 "Zen Kaku Gothic New",sans-serif;color:#1f4fd6!important}
+.yd-pop-more span{display:block;font:400 10px/1.4 "Noto Sans KR",sans-serif;color:#6b665c}
