@@ -36,13 +36,13 @@ function Legend() {
 
 const stationIcon = L.divIcon({ className: '', html: '<span class="yd-station">駅</span>', iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -14] });
 
-// Leaflet の説明枠はクリックが外へ伝わらないようにしているので、React の onClick が届かない。
-// そのためボタンには直接（ネイティブの）クリックを付ける。
+// 押したボタンがすぐ消えると、Leaflet がそのクリックを「地図をクリックした」と判断して説明を閉じてしまう。
+// そのためクリックが地図へ伝わらないように止め、表示の切り替えは少しあとに行う。
 function PhotoButton({ onPress }) {
   const ref = useRef(null);
   useEffect(() => {
     const el = ref.current; if (!el) return;
-    const h = e => { e.preventDefault(); onPress(); };
+    const h = e => { e.preventDefault(); e.stopPropagation(); setTimeout(onPress, 0); };
     el.addEventListener('click', h);
     return () => el.removeEventListener('click', h);
   }, [onPress]);
