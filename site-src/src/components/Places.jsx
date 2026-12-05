@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import Bi from './Bi.jsx';
 import LazyMap from './LazyMap.jsx';
 import { IconExt } from './Icons.jsx';
-import { ALL, PLACES, SECTIONS, STUDENT_PICK, gmapSearch } from '../data.js';
+import { ALL, PLACES, SECTIONS, STUDENT_PICK, KIND, kindIcon, gmapSearch } from '../data.js';
 
 // スクロールで見えたら、ふわっと出す（動きを減らす設定ではそのまま表示）
 function Reveal({ children, reduce }) {
@@ -50,7 +50,9 @@ function Spread({ p, label, flip, reduce }) {
         <div className="md:col-span-5 flex flex-col gap-5">
           <div className="flex items-center justify-between gap-3">
             <Pick student={p.pick === 'student'} />
-            <span className="text-[12px] text-muted font-bold">No.{String(no).padStart(2, '0')} · {label.ja} <span lang="ko" className="ko font-normal">{label.ko}</span></span>
+            <span className="inline-flex items-center gap-1.5 text-[12px] text-muted font-bold">
+              <span className="w-5 h-5 rounded-full grid place-items-center" style={{ background: KIND[p.type].color }} dangerouslySetInnerHTML={{ __html: kindIcon(p.type, 12) }} />
+              No.{String(no).padStart(2, '0')} · {label.ja} <span lang="ko" className="ko font-normal">{label.ko}</span></span>
           </div>
           <div>
             <p lang="ko" className="ko font-extrabold leading-none text-[clamp(32px,4vw,56px)] tracking-tight">{p.sign}</p>

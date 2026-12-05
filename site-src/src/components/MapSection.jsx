@@ -1,7 +1,7 @@
 import Bi from './Bi.jsx';
 import LazyMap from './LazyMap.jsx';
 import { IconExt } from './Icons.jsx';
-import { ALL, SECTIONS, gmapSearch } from '../data.js';
+import { ALL, SECTIONS, KIND, kindIcon, gmapSearch } from '../data.js';
 
 // 全体の地図：10か所のピン。ピンを押すと説明が出る
 export default function MapSection() {
@@ -35,7 +35,8 @@ export default function MapSection() {
                 {listOf(g).map(p => (
                   <li key={p.id} className="flex items-center justify-between gap-3 border-b border-rule py-2.5">
                     <a href={`#place-${p.id}`} className="min-w-0 flex items-center gap-3 hover:text-blue">
-                      <span className={`shrink-0 w-7 h-7 rounded-full grid place-items-center text-[11px] font-bold ${p.lat != null ? 'bg-ink text-paper' : 'border border-dashed border-ink/40 text-muted'}`}>{String(ALL.indexOf(p) + 1).padStart(2, '0')}</span>
+                      <span className="relative shrink-0 w-8 h-8 rounded-full grid place-items-center" style={p.lat != null ? { background: KIND[p.type].color } : { background: KIND[p.type].color, opacity: .45 }}
+                        dangerouslySetInnerHTML={{ __html: kindIcon(p.type, 16) + `<b class="yd-badge">${String(ALL.indexOf(p) + 1).padStart(2, '0')}</b>` }} />
                       <span className="min-w-0">
                         <span lang="ko" className="ko block font-extrabold text-[16px] truncate">{p.sign}</span>
                         <span className="block text-[11px] text-muted truncate">{p.lat != null ? p.title.ja : '位置は確認中 · 위치 확인 중'}</span>

@@ -2,17 +2,38 @@ import { useEffect, useRef, useState } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, ZoomControl, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { ALL, STATION, gmapSearch } from '../data.js';
+import { ALL, STATION, KIND, kindIcon, gmapSearch } from '../data.js';
 import { loadPhotos } from '../googlePhotos.js';
 
 // ピンの番号はサイト全体で共通（No.01 = 헬로우 삼겹살 …）
 const numberOf = p => ALL.indexOf(p) + 1;
 
-const pinIcon = (n, active) => L.divIcon({
-  className: '',
-  html: `<span class="yd-pin ${active ? 'is-active' : ''}">${String(n).padStart(2, '0')}</span>`,
-  iconSize: [36, 44], iconAnchor: [18, 44], popupAnchor: [0, -40]
-});
+// ピン：種類の色＋アイコン、右上に番号。そのページの場所は大きく、青い輪で囲む
+const pinIcon = (p, active) => {
+  const n = String(numberOf(p)).padStart(2, '0');
+  const size = active ? 46 : 36;
+  return L.divIcon({
+    className: '',
+    html: `<span class="yd-pin ${active ? 'is-active' : ''}" style="--c:${KIND[p.type].color};width:${size}px;height:${size}px">${kindIcon(p.type, active ? 22 : 18)}<b>${n}</b></span>`,
+    iconSize: [size, size + 10], iconAnchor: [size / 2, size + 10], popupAnchor: [0, -size - 6]
+  });
+};
+
+// 凡例
+function Legend() {
+  return (
+    <div className="absolute left-2 bottom-2 z-[450] flex flex-wrap gap-x-3 gap-y-1 bg-paper/95 shadow-paper px-2.5 py-1.5 text-[11px] font-bold pointer-events-none">
+      {Object.entries(KIND).map(([k, v]) => (
+        <span key={k} className="inline-flex items-center gap-1">
+          <span className="w-4 h-4 rounded-full grid place-items-center" style={{ background: v.color }} dangerouslySetInnerHTML={{ __html: kindIcon(k, 11) }} />
+          {v.ja}<span lang="ko" className="ko font-normal text-muted text-[10px]">{v.ko}</span>
+        </span>
+      ))}
+      <span className="inline-flex items-center gap-1"><span className="w-4 h-4 rounded-[3px] border-2 border-ink bg-white grid place-items-center text-[8px] leading-none">駅</span>南山駅<span lang="ko" className="ko font-normal text-muted text-[10px]">남산역</span></span>
+    </div>
+  );
+}
+
 const stationIcon = L.divIcon({ className: '', html: '<span class="yd-station">駅</span>', iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -14] });
 
 // Google マップの写真（ピンを押したときに読み込む。最初から開いている説明では「写真を見る」ボタン）
@@ -111,7 +132,7 @@ function PlaceMarker({ p, active, open, full }) {
   useEffect(() => { if (open && ref.current) setTimeout(() => ref.current?.openPopup(), 120); }, [open]);
   const resize = () => setTimeout(() => { const pp = popRef.current; if (!pp || !pp._map) return; pp.update(); pp._adjustPan?.(); }, 0);
   return (
-    <Marker ref={ref} position={[p.lat, p.lng]} icon={pinIcon(numberOf(p), active)} zIndexOffset={active ? 1000 : 0}
+    <Marker ref={ref} position={[p.lat, p.lng]} icon={pinIcon(p, active)} zIndexOffset={active ? 1000 : 0}
       eventHandlers={{ click: () => setClicked(true) }}>
       <Popup ref={popRef} maxWidth={280} minWidth={220} autoPan>
         <PopupBody p={p} full={full} auto={clicked} onSize={resize} />
@@ -145,6 +166,7 @@ export default function MapView({ places, focusId = null, full = false }) {
         ))}
         <TileWatch onFail={() => setFailed(true)} />
       </MapContainer>
+      <Legend />
       {failed && (
         <div className="absolute inset-x-0 bottom-0 z-[500] bg-paper/95 border-t border-rule p-3 text-center text-[12px]">
           <b>地図の画像を読み込めませんでした</b> <span lang="ko" className="ko text-muted">지도 이미지를 불러오지 못했어요</span>

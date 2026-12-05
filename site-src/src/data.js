@@ -143,6 +143,15 @@ export const PLACES = [
 export const ALL = [STUDENT_PICK, ...PLACES];
 export const byId = id => ALL.find(p => p.id === id);
 
+// 種類ごとの色とアイコン（地図のピン・凡例・一覧で共通）
+export const KIND = {
+  food: { color: '#c2410c', ja: '食べる', ko: '맛집', icon: '<path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M13 3l-2 7M18 4l-4 6"/>' },
+  cafe: { color: '#7c4a1e', ja: 'カフェ', ko: '카페', icon: '<path d="M5 9h11v4a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M9 3.5v2.5M12 3.5v2.5"/>' },
+  spot: { color: '#15803d', ja: '名所', ko: '명소', icon: '<path d="M3 19l6-10 4 6 2.5-3.5L21 19z"/>' }
+};
+export const kindIcon = (type, size = 18) =>
+  `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${KIND[type].icon}</svg>`;
+
 export const SECTIONS = [
   { id: 'food', ja: '食べる', ko: '맛집', en: 'EAT' },
   { id: 'cafe', ja: 'カフェ', ko: '카페', en: 'CAFE' },
