@@ -42,9 +42,9 @@ export default function MapSection() {
                         <span className="block text-[11px] text-muted truncate">{p.lat != null ? p.title.ja : '位置は確認中 · 위치 확인 중'}</span>
                       </span>
                     </a>
-                    <a href={gmapSearch(p)} target="_blank" rel="noopener" aria-label={`${p.sign}をGoogleマップで見る`}
+                    <a href={gmapSearch(p)} target="_blank" rel="noopener" aria-label={`${p.sign}を${p.mapLink ? 'カカオマップ' : 'Googleマップ'}で見る`}
                       className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-ink/25 px-3 min-h-[44px] hover:border-ink">
-                      <Bi ja="Googleマップ" ko="구글 지도" className="text-[11px] font-bold leading-tight" subClass="text-[9px]" />
+                      <Bi ja={p.mapLink ? 'カカオマップ' : 'Googleマップ'} ko={p.mapLink ? '카카오맵' : '구글 지도'} className="text-[11px] font-bold leading-tight" subClass="text-[9px]" />
                       <IconExt className="w-3.5 h-3.5" />
                     </a>
                   </li>

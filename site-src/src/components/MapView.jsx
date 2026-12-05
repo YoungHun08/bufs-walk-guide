@@ -65,7 +65,9 @@ function PhotoStrip({ p, auto, onSize }) {
     return () => { alive = false; };
   }, [state, p.gpid]);
   useEffect(() => { onSize?.(); }, [state]);
-  if (!p.gpid) return null;
+  if (!p.gpid) return p.mapLink ? (
+    <a className="yd-pop-more" href={p.mapLink.url} target="_blank" rel="noopener">写真は{p.mapLink.ja.replace('で見る', '')}で見る ›<span lang="ko">사진은 {p.mapLink.ko.replace('에서 보기', '')}에서</span></a>
+  ) : null;
   if (state === 'idle') return <PhotoButton onPress={start} />;
   if (state === 'loading') return <p className="yd-pop-photomsg">写真を読み込み中… <span lang="ko">사진 불러오는 중</span></p>;
   if (state === 'error') return <p className="yd-pop-photomsg">写真を読み込めませんでした <span lang="ko">사진을 불러오지 못했어요</span></p>;

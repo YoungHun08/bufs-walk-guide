@@ -25,7 +25,7 @@ function MapLink({ p }) {
   return (
     <a href={gmapSearch(p)} target="_blank" rel="noopener"
       className="inline-flex items-center justify-center gap-2 rounded-full border border-ink/25 bg-paper px-5 min-h-[52px] hover:border-ink w-full sm:w-auto">
-      <Bi ja="Googleマップで見る" ko="구글 지도에서 보기" className="text-[14px] font-bold leading-tight text-left" subClass="text-[10px]" />
+      <Bi ja={p.mapLink ? p.mapLink.ja : 'Googleマップで見る'} ko={p.mapLink ? p.mapLink.ko : '구글 지도에서 보기'} className="text-[14px] font-bold leading-tight text-left" subClass="text-[10px]" />
       <IconExt className="w-4 h-4" />
     </a>
   );

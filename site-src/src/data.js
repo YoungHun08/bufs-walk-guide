@@ -3,7 +3,8 @@
 //  - pick: 'student' = 留学生のおすすめ / 'editor' = 制作者のおすすめ（公式情報で確認）
 //  - lat / lng: Google マップで「店名＋住所」と「道路名住所だけ」をそれぞれ検索し、
 //    2つの位置が一致した（差 40m 以内）場所だけ入れる。2026年12月5日に確認。
-//    null のあいだは地図にピンを立てない（헬로우 삼겹살は南山駅の近くで見つからなかった）。
+//    헬로우 삼겹살は Google マップに無いので、カカオマップの住所（남산로 17 = 남산동 112-26）を
+//    Google で調べ、2つの住所が同じ地点になることを確かめた。
 //  - gpid: Google マップの場所ID。ピンを押したときに Google マップの写真を出すのに使う。
 //  - 金井山は範囲が広いので、Google マップの「금정산국립공원」の位置を代表地点にしている。
 //  - 価格・営業時間・移動時間は書かない（確認できた情報だけ）。
@@ -18,11 +19,11 @@ export const STUDENT_PICK = {
     ja: 'インタビューした日本人留学生が、大学の近くでいちばん好きだと話してくれたお店。何度も通ううちに、サービスもたくさんしてもらったそうです。',
     ko: '인터뷰한 일본인 유학생이 학교 근처에서 가장 좋아한다고 말해 준 가게. 여러 번 가다 보니 서비스도 많이 받았다고 해요.'
   },
-  addr: null,
-  where: { ja: '南山駅のあたり（住所は確認中）', ko: '남산역 주변 (주소 확인 중)' },
-  src: { ja: '日本人留学生へのインタビュー', ko: '일본인 유학생 인터뷰' },
-  gq: '헬로우 삼겹살 남산역',
-  lat: null, lng: null
+  addr: { ko: '부산 금정구 남산로 17 1층 (남산동)', ja: '釜山市金井区 ナムサン路17 1階（南山洞）' },
+  src: { ja: '日本人留学生へのインタビュー（住所：カカオマップ「헬로우삼겹살 남산점」）', ko: '일본인 유학생 인터뷰 (주소: 카카오맵 「헬로우삼겹살 남산점」)' },
+  // Google マップには載っていないので、地図のリンクはカカオマップにする
+  mapLink: { url: 'https://place.map.kakao.com/1762054216', ja: 'カカオマップで見る', ko: '카카오맵에서 보기' },
+  lat: 35.266804, lng: 129.090354
 };
 
 export const PLACES = [
@@ -161,4 +162,4 @@ export const SECTIONS = [
 // 南山駅（Wikipedia の座標）。お店ではない目印として地図に出す。
 export const STATION = { lat: 35.265384, lng: 129.092494, name: { ja: '南山駅（地下鉄1号線）', ko: '남산역 (지하철 1호선)' } };
 
-export const gmapSearch = p => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(p.gq || (p.addr ? `${p.sign} ${p.addr.ko}` : p.sign));
+export const gmapSearch = p => p.mapLink ? p.mapLink.url : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(p.gq || (p.addr ? `${p.sign} ${p.addr.ko}` : p.sign));
