@@ -27,8 +27,8 @@ body {
 .yd-postcard { box-shadow: 0 30px 80px -20px rgba(0,0,0,.5); }
 .yd-stamp { padding: 6px; background: radial-gradient(circle at 6px 6px, transparent 3.6px, #fff 4.2px) -6px -6px / 12px 12px; filter: drop-shadow(0 2px 4px rgba(27,26,23,.2)); }
 .yd-stamp-in { background: #fff; padding: 6px 6px 8px; }
-.yd-postmark { width: 128px; height: 128px; border: 3px solid #1f4fd6; border-radius: 50%; color: #1f4fd6; display: grid; place-content: center; text-align: center; font: 700 11px/1.5 "Zen Kaku Gothic New", sans-serif; transform: rotate(-14deg); opacity: .9; outline: 1.5px solid #1f4fd6; outline-offset: -10px; }
-.yd-postmark b { font: 800 16px/1.3 "Shippori Mincho B1", serif; letter-spacing: .04em; }
+.yd-postmark { width: 96px; height: 96px; border: 3px solid #1f4fd6; border-radius: 50%; color: #1f4fd6; display: grid; place-content: center; text-align: center; font: 700 11px/1.5 "Zen Kaku Gothic New", sans-serif; transform: rotate(-14deg); opacity: .9; outline: 1.5px solid #1f4fd6; outline-offset: -10px; }
+.yd-postmark b { font: 800 13px/1.3 "Shippori Mincho B1", serif; letter-spacing: .04em; }
 
 /* Google マップの上のピン */
 .yd-gm-marker { position: absolute; transform: translate(-50%, -100%); cursor: pointer; }
@@ -55,3 +55,5 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+@media (min-width: 768px) { .yd-postmark { width: 128px; height: 128px; } .yd-postmark b { font-size: 16px; } }
+.yd-postmark { font-size: 10px; background: rgba(251,248,241,.35); }

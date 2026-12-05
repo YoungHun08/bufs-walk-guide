@@ -33,8 +33,8 @@ export function WalkTray({ onOpen, hidden }) {
             <b className="absolute -top-1.5 -right-1.5 min-w-[22px] h-[22px] px-1 rounded-full bg-blue text-white text-[12px] grid place-items-center">{list.length}</b>
           </span>
           <button type="button" onClick={onOpen} className="flex-1 min-w-0 text-left min-h-[48px]">
-            <span className="block text-[14px] font-bold leading-tight">私の散歩 · {list.length}か所<span lang="ko" className="ko font-normal text-paper/60 text-[11px] ml-2">내 산책 · {list.length}곳</span></span>
-            <span className="block text-[11px] text-paper/70 truncate">{chain(list, 'ja')}</span>
+            <span className="block text-[14px] font-bold leading-tight">私の散歩 · {list.length}か所</span>
+            <span className="block text-[11px] text-paper/70 truncate"><span lang="ko" className="ko">내 산책 {list.length}곳</span> · {chain(list, 'ja')}</span>
           </button>
           <button type="button" onClick={onOpen} className="shrink-0 inline-flex items-center gap-2 rounded-full bg-blue px-4 min-h-[48px] hover:bg-blue-dark">
             <Bi ja="はがきを見る" ko="엽서 보기" className="text-[13px] font-bold leading-tight text-left" subClass="text-[10px] text-white/70" />
@@ -120,6 +120,10 @@ export function Postcard({ onClose, onMapWalk, reduce }) {
     <div ref={root} className="fixed inset-0 z-50 bg-ink/60 backdrop-blur-sm flex items-end md:items-center justify-center md:p-6" onClick={onClose}>
       <div ref={card} tabIndex={-1} role="dialog" aria-modal="true" aria-label="私の散歩のはがき" onClick={e => e.stopPropagation()}
         className="yd-postcard relative w-full md:max-w-[1000px] max-h-[94vh] overflow-y-auto bg-[#fbf8f1] outline-none rounded-t-2xl md:rounded-none">
+        {/* 消印：スマホでも見えるよう、切手の右上にかかる位置に押す */}
+        <div ref={mark} className="yd-postmark absolute z-10 right-3 top-[132px] md:right-[96px] md:top-8 pointer-events-none" aria-hidden>
+          <span>寄り道</span><b>{date}</b><span>BUFS · 南山洞</span>
+        </div>
         <button type="button" onClick={onClose} aria-label="閉じる" className="absolute right-3 top-3 z-20 w-12 h-12 grid place-items-center rounded-full bg-paper hover:bg-paper2"><IconX className="w-5 h-5" /></button>
         <div className="grid md:grid-cols-[1fr_1px_300px]">
           {/* 写真の面 */}
@@ -137,10 +141,7 @@ export function Postcard({ onClose, onMapWalk, reduce }) {
           </div>
           <div className="hidden md:block bg-rule" />
           {/* 宛名の面 */}
-          <div className="relative p-5 md:p-8 border-t md:border-t-0 border-rule flex flex-col gap-4">
-            <div ref={mark} className="yd-postmark self-end" aria-hidden>
-              <span>寄り道</span><b>{date}</b><span>BUFS · 南山洞</span>
-            </div>
+          <div className="relative p-5 md:p-8 md:pt-44 border-t md:border-t-0 border-rule flex flex-col gap-4">
             <div className="text-[13px] leading-relaxed">
               <p className="font-bold">番号は「選んだ順」です</p>
               <p className="text-muted">実際に歩く道順や近さとは関係ありません。所要時間はこのサイトでは出していません。</p>
