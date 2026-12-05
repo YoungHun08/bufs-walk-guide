@@ -36,7 +36,8 @@
 <section class="hero" id="home">
   <div class="bento">
     <div class="b-main rv">
-      <span class="ph" data-src="images/26-bufs.jpg" data-ill="spot-bufs"></span>
+      <div class="aurora" aria-hidden="true"></div>
+      <div class="sign-cloud" id="sign-cloud" aria-hidden="true"></div>
       <div class="b-main-in">
         <span class="eyebrow"><span class="dot"></span><span class="bi"><span class="ja">釜山外国語大学のまわりガイド</span><span class="ko">부산외국어대학교 주변 가이드</span></span></span>
         <h1 class="bi"><span class="ja"><span class="ib">釜山外大から、</span><span class="ib">歩いて行こう。</span></span><span class="ko">부산외대에서, 걸어가자.</span></h1>
@@ -48,17 +49,17 @@
       </div>
     </div>
     <a class="b-card food rv d1" href="#guide" data-jump="food">
-      <span class="ph" data-src="images/20-gupochon.jpg" data-ill="food-gupochon"></span>
+      <span class="b-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 7c0-2 2-2 2-4M13 7c0-2 2-2 2-4"/></svg></span>
       <span class="b-label"><span class="b-count">3<small class="only-ja">か所</small><small class="only-ko">곳</small></span><span class="bi b-title"><span class="ja">おなかがすいた</span><span class="ko">배고파</span></span><span class="bi b-sub"><span class="ja">麺・スープ・韓定食</span><span class="ko">국수·추어탕·한정식</span></span></span>
       <span class="b-go" aria-hidden="true">→</span>
     </a>
     <a class="b-card cafe rv d2" href="#guide" data-jump="cafe">
-      <span class="ph" data-src="images/25-sagye.jpg" data-ill="cafe-sagye"></span>
+      <span class="b-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 11h2a2 2 0 0 1 0 4h-2"/><path d="M8 3v3M12 3v3"/></svg></span>
       <span class="b-label"><span class="b-count">3<small class="only-ja">か所</small><small class="only-ko">곳</small></span><span class="bi b-title"><span class="ja">ひと休みしたい</span><span class="ko">잠깐 쉬고 싶어</span></span><span class="bi b-sub"><span class="ja">パン・コーヒー・おみやげ</span><span class="ko">빵·커피·기념 과자</span></span></span>
       <span class="b-go" aria-hidden="true">→</span>
     </a>
     <a class="b-card spot rv d3" href="#guide" data-jump="spot">
-      <span class="ph" data-src="images/27-yosan.jpg" data-ill="spot-yosan"></span>
+      <span class="b-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20l6-11 4 7 3-4 5 8z"/><circle cx="17" cy="6" r="2"/></svg></span>
       <span class="b-label"><span class="b-count">3<small class="only-ja">か所</small><small class="only-ko">곳</small></span><span class="bi b-title"><span class="ja">ちょっと歩きたい</span><span class="ko">조금 걷고 싶어</span></span><span class="bi b-sub"><span class="ja">朝日・文学・国立公園</span><span class="ko">일출·문학·국립공원</span></span></span>
       <span class="b-go" aria-hidden="true">→</span>
     </a>
@@ -70,7 +71,7 @@
   <div class="sec">
     <div class="sec-head rv">
       <h2 class="disp bi"><span class="ja"><span><span class="ib">大学のまわりの</span><span class="ib">9か所</span></span></span><span class="ko"><span>학교 주변 9곳</span></span></h2>
-      <p class="bi"><span class="ja">どこも金井区・韓国観光公社・お店や大学の公式の情報で確かめた場所です。看板の表記（ハングル）を現地で見比べてみてください。</span><span class="ko">모두 금정구·한국관광공사·가게나 학교의 공식 정보로 확인한 곳이에요. 현장에서 간판 한글과 비교해 보세요.</span></p>
+      <p class="bi"><span class="ja">どこも金井区・韓国観光公社・お店や大学の公式の情報で確かめた場所です。大きく書いたハングルが、現地の看板の目印です。</span><span class="ko">모두 금정구·한국관광공사·가게나 학교의 공식 정보로 확인한 곳이에요. 크게 적힌 한글이 현장 간판의 표시예요.</span></p>
     </div>
     <div class="filters rv" role="group" aria-label="絞り込み">
       <button type="button" data-filter="all" aria-pressed="true"><span class="bi"><span class="ja">すべて</span><span class="ko">전체</span></span></button>
@@ -117,8 +118,8 @@
     <dd class="bi"><span class="ja">金井区文化観光（「한눈에 보는 금정맛집」「요산김정한문학관 및 생가」）、韓国観光公社「대한민국 구석구석」、お店の公式サイト、釜山外国語大学の紹介、釜山広域市の発表をもとにしています。各カードの下にも出典を書いています。価格・営業時間・徒歩時間は、確かめられた情報がないため書いていません。お出かけ前に最新の情報を確認してください。</span><span class="ko">금정구 문화관광, 한국관광공사 '대한민국 구석구석', 매장 공식 홈페이지, 부산외국어대학교 소개, 부산광역시 발표를 바탕으로 했습니다. 각 카드 아래에도 출처를 적었습니다. 가격·영업시간·도보 시간은 확인된 정보가 없어 넣지 않았습니다. 방문 전 최신 정보를 확인하세요.</span></dd>
     <dt class="bi"><span class="ja">地図</span><span class="ko">지도</span></dt>
     <dd class="bi"><span class="ja">地図データ © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>。地図の表示に Leaflet を使っています。ピンは、道路名住所と地図検索の結果が一致した場所だけに立てています。南山駅の位置は Wikipedia を参考にしました。</span><span class="ko">지도 데이터 © OpenStreetMap contributors. 지도 표시에 Leaflet을 사용했습니다. 핀은 도로명주소와 지도 검색 결과가 일치한 곳에만 표시합니다. 남산역 위치는 위키백과를 참고했습니다.</span></dd>
-    <dt class="bi"><span class="ja">写真</span><span class="ko">사진</span></dt>
-    <dd class="bi"><span class="ja">いまは撮影前のため、仮のイラストを表示しています。撮影：<span class="pending">撮影者名</span>　店舗の撮影・掲載の許可：<span class="pending">確認中</span></span><span class="ko">아직 촬영 전이라 임시 일러스트를 보여 주고 있습니다. 촬영: 촬영자 이름 · 가게 촬영·게재 허락: 확인 중</span></dd>
+    <dt class="bi"><span class="ja">デザイン</span><span class="ko">디자인</span></dt>
+    <dd class="bi"><span class="ja">写真は使わず、現地で見つけやすいように看板のハングル表記を大きく見せるデザインにしました。</span><span class="ko">사진 대신, 현장에서 찾기 쉽도록 간판 한글 표기를 크게 보여 주는 디자인으로 만들었습니다.</span></dd>
     <dt class="bi"><span class="ja">インタビュー</span><span class="ko">인터뷰</span></dt>
     <dd class="bi"><span class="ja">課題で行った留学生インタビューの要約は、別ファイルにまとめています。<a href="interview-summary.pdf">インタビュー要約（PDF）</a></span><span class="ko">과제로 진행한 유학생 인터뷰 요약은 별도 파일로 정리했습니다. 인터뷰 요약 PDF</span></dd>
     <dt class="bi"><span class="ja">制作</span><span class="ko">제작</span></dt>

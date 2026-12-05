@@ -38,19 +38,9 @@
   langBtns.forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
   setLang(store.get('bufs-lang') === 'ko' ? 'ko' : 'ja');
 
-  // ===== 3. 写真：images/ に写真があればそれを、なければ仮のイラストを表示 =====
-  const loadPhoto = ph => {
-    const img = new Image();
-    img.alt = '';
-    img.onload = () => { ph.textContent = ''; ph.appendChild(img); };
-    img.onerror = () => {
-      if (!ph.dataset.ill || img.dataset.fallback) return;
-      img.dataset.fallback = '1';
-      ph.classList.add('ill');
-      img.src = `images/illust/${ph.dataset.ill}.svg`;
-    };
-    img.src = ph.dataset.src;
-  };
+  // ===== 3. ヒーローに看板のハングルを浮かべる =====
+  const cloud = $('#sign-cloud');
+  if (cloud) cloud.innerHTML = window.PLACES.map((p, i) => `<span class="sc ${p.type}" style="--i:${i}" lang="ko">${esc(p.sign)}</span>`).join('');
 
   // ===== 4. カードを作る（ジャンルごとに見出しをつける） =====
   const list = $('#list');
@@ -70,11 +60,15 @@
       card.dataset.id = p.id;
       card.dataset.type = type;
       card.innerHTML = `
-        <div class="pc-photo"><span class="ph" data-src="${esc(p.photo)}" data-ill="${esc(p.ill)}"></span>
-          <div class="chips"><span class="chip ${type}">${IC[type]()}${bi(t.ja, t.ko)}</span></div></div>
+        <div class="pc-panel">
+          <div class="chips"><span class="chip ${type}">${IC[type]()}${bi(t.ja, t.ko)}</span></div>
+          <span class="pc-bg">${IC[type]()}</span>
+          <small>${bi('看板の表記', '간판 표기')}</small>
+          <strong lang="ko">${esc(p.sign)}</strong>
+          <em>${esc(p.reading)}</em>
+        </div>
         <div class="pc-body">
           <h4 class="reason bi" style="margin:0"><span class="ja">${esc(p.reason.ja)}</span><span class="ko">${esc(p.reason.ko)}</span></h4>
-          <div class="sign"><div><small>${bi('看板の表記', '간판 표기')}</small><strong lang="ko">${esc(p.sign)}</strong></div><em>${esc(p.reading)}</em></div>
           <p class="pc-desc bi" style="margin:0"><span class="ja">${esc(p.desc.ja)}</span><span class="ko">${esc(p.desc.ko)}</span></p>
           <div class="addr">${IC.pin()}<div><span lang="ko">${esc(p.addr.ko)}</span><div style="font-size:13px;color:var(--muted)">${esc(p.addr.ja)}</div></div></div>
           <div class="actions">
@@ -87,7 +81,6 @@
       list.appendChild(card);
     });
   });
-  $$('.ph[data-src]').forEach(loadPhoto);
 
   // ===== 5. 絞り込み（すべて／食堂／カフェ／名所） =====
   const markers = new Map();
