@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import gsap from 'gsap';
 import Bi from './Bi.jsx';
 import Credit from './Credit.jsx';
-import { InfoCard } from './Spread.jsx';
+import { InfoCard, Distances } from './Spread.jsx';
 import NoPhoto from './NoPhoto.jsx';
 import { IconRight, IconMap, IconHeartPlus, IconCheck, IconSign, IconX } from './Icons.jsx';
 import { ALL, KIND, kindIcon, noOf, straight, fmt } from '../data.js';
@@ -120,7 +120,7 @@ function MiniPlace({ p }) {
   return (
     <div className="flex flex-col gap-2">
       {/* 地図の下の Google 表記がつぶれない大きさに（スマホも PC も、横いっぱい） */}
-      <div className="relative w-full h-[112px] md:h-[132px] shrink-0 overflow-hidden rounded-md border border-ink/10"><NoPhoto p={p} bare mapOnly /></div>
+      <div className="relative w-full h-[112px] md:h-[108px] shrink-0 overflow-hidden rounded-md border border-ink/10"><NoPhoto p={p} bare mapOnly /></div>
       <p className="text-[12px] leading-snug text-ink/80">
         <b className="font-bold">南山駅から約{fmt(straight(p))}</b><span className="text-muted">（直線）</span>
         <span lang="ko" className="ko block text-muted text-[11px] mt-0.5">남산역에서 약 {fmt(straight(p))} (직선거리)</span>
@@ -171,7 +171,16 @@ function Card(props) {
           {/* 留学生の声は、インタビューした店だけ（スマホは文の中、PC は写真の上のメモ） */}
           {p.quote && (view ? <div className="md:hidden"><Voice p={p} /></div> : !voiceInPhoto && <Voice p={p} />)}
           {(voiceInPhoto || view) && <div className="mt-3 md:mt-5"><MiniPlace p={p} /></div>}
-          <div className="mt-4 md:mt-auto md:pt-5 flex gap-1.5">
+          {/* PC は場所が広いので、店の説明（出典のある文）を 3 行まで */}
+          {!voiceInPhoto && !view && p.lead && (
+            <p className="hidden md:block text-[13.5px] leading-[1.75] text-ink/80 mt-4">
+              <span className="line-clamp-3">{p.lead.ja}</span>
+              <span lang="ko" className="ko block text-[12px] text-muted mt-1 line-clamp-2">{p.lead.ko}</span></p>
+          )}
+          <div className="md:mt-auto md:pt-5">
+            {/* PC：南山駅・釜山外大からの直線距離 */}
+            {!voiceInPhoto && !view && <div className="hidden md:block mb-4 pt-4 border-t border-ink/10"><Distances p={p} compact /></div>}
+          <div className="mt-4 md:mt-0 flex gap-1.5">
             <button ref={btn} type="button" onClick={toggle} aria-pressed={inWalk}
               className={`flex-[1.4] min-w-0 min-h-[52px] inline-flex items-center justify-center gap-1.5 rounded-full px-3 whitespace-nowrap ${inWalk ? 'bg-ink text-paper' : 'bg-blue text-white hover:bg-blue-dark'}`}>
               {inWalk ? <IconCheck className="w-5 h-5" /> : <IconHeartPlus className="w-5 h-5" />}
@@ -183,6 +192,7 @@ function Card(props) {
             <button type="button" onClick={() => onMore(p)} className={light}>
               <Bi ja="くわしく" ko="자세히" className="text-[13px] font-bold leading-tight" subClass="text-[10px]" /><IconRight className="w-4 h-4 hidden sm:block" />
             </button>
+          </div>
           </div>
         </div>
       </div>
