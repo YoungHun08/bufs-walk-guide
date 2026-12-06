@@ -9,6 +9,3 @@ export const IconRight = p => <S {...p}><path d="M9 6l6 6-6 6" /></S>;
 export const IconExt = p => <S {...p}><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" /></S>;
 export const IconSign = p => <S {...p}><rect x="3" y="5" width="18" height="9" rx="1.5" /><path d="M8 14v6M16 14v6" /></S>;
 export const IconCard = p => <S {...p}><rect x="3" y="5" width="18" height="14" rx="1.5" /><path d="M14 9h4M14 12h4M6 9h5v6H6z" /></S>;
-export const IconStamp = p => <S {...p}><rect x="4" y="4" width="16" height="16" rx="1" strokeDasharray="2 2" /><path d="M8 15l3-4 2 2 3-4" /></S>;
-export const IconHeartPlus = p => <S {...p}><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 1-.2 1.9-.6 2.7" /><path d="M18 15v6M15 18h6" /></S>;
-export const IconBack = p => <S {...p}><path d="M10 6l-6 6 6 6" /><path d="M4 12h16" /></S>;
