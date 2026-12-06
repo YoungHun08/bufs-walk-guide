@@ -9,7 +9,8 @@ import { KIND, kindIcon } from '../data.js';
 //  - なければ、その場所を真ん中にした小さな Google マップ
 // 画面に入ってから読み込む。指でなぞっても動かない（カードのスワイプをじゃましない）。
 // bare：説明の札を出さない（はがきの切手など小さい枠）／ failed：写真を読み込めなかったときの代わり
-export default function NoPhoto({ p, small = false, bare = false, failed = false }) {
+// mapOnly：ロードビューがある場所でも地図を出す（小さな位置案内）
+export default function NoPhoto({ p, small = false, bare = false, failed = false, mapOnly = false }) {
   const box = useRef(null);
   const target = useRef(null);
   const [state, setState] = useState('idle'); // idle | ok | err
@@ -23,7 +24,7 @@ export default function NoPhoto({ p, small = false, bare = false, failed = false
       io.disconnect();
       const google = () => loadMaps().then(g => {
         if (!alive || !target.current) return;
-        if (p.sv && !failed) {
+        if (p.sv && !failed && !mapOnly) {
           new g.StreetViewPanorama(target.current, {
             pano: p.sv.pano, pov: { heading: p.sv.heading ?? 0, pitch: p.sv.pitch ?? 0 }, zoom: 0,
             disableDefaultUI: true, clickToGo: false, linksControl: false, scrollwheel: false,
@@ -39,7 +40,7 @@ export default function NoPhoto({ p, small = false, bare = false, failed = false
         }
         setState('ok');
       }).catch(() => alive && setState('err'));
-      if (p.kv && !failed) {
+      if (p.kv && !failed && !mapOnly) {
         loadKakao().then(k => {
           if (!alive || !target.current) return;
           const rv = new k.maps.Roadview(target.current);

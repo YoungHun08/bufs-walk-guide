@@ -88,12 +88,40 @@ function Voice({ p, big }) {
   );
 }
 
+// 写真の上に貼る「留学生の声」のメモ（雑誌の切り抜き風）
+function VoiceNote({ p }) {
+  return (
+    <figure className="absolute z-[6] left-6 bottom-12 m-0 max-w-[58%] pointer-events-none" style={{ transform: 'rotate(-1.2deg)' }}>
+      {/* マスキングテープ */}
+      <span aria-hidden className="absolute -top-3 left-8 w-24 h-6 bg-[#e9dcc0]/85 shadow-sm" style={{ transform: 'rotate(-4deg)' }} />
+      <div className="bg-paper shadow-[0_10px_30px_-8px_rgba(0,0,0,.45)] px-6 pt-6 pb-5">
+        <span aria-hidden className="block font-mincho font-extrabold text-blue text-[44px] leading-none -mb-3">“</span>
+        <blockquote className="m-0">
+          <p className="font-mincho font-extrabold leading-[1.5] text-[clamp(20px,1.9vw,28px)]">
+            {p.quote.ja.split(/(?<=、)/).map((t, k) => <span key={k} className="inline-block">{t}</span>)}</p>
+          <p lang="ko" className="ko text-[14px] text-ink/75 mt-2 leading-snug">“{p.quote.ko}”</p>
+        </blockquote>
+        <figcaption className="mt-3 text-[11px] text-muted leading-snug">— {p.who.ja}<span lang="ko" className="ko block">{p.who.ko}</span></figcaption>
+      </div>
+    </figure>
+  );
+}
+
+// 表紙の「めくる」と同じ青い丸シール
+function StudentSticker() {
+  return (
+    <span className="absolute z-[6] right-5 top-5 w-[92px] h-[92px] rounded-full bg-blue text-white grid place-items-center text-center shadow-[0_6px_16px_-6px_rgba(0,0,0,.5)] pointer-events-none" style={{ transform: 'rotate(8deg)' }}>
+      <span className="text-[13px] font-bold leading-tight">留学生の<br />行きつけ<span lang="ko" className="ko block font-normal text-[10px] mt-0.5 opacity-90">유학생 단골</span></span>
+    </span>
+  );
+}
+
 // 小さな位置の案内（写真がない店）：小さな地図 ＋ 南山駅からの直線距離
 function MiniPlace({ p }) {
   return (
     <div className="flex items-center md:items-start md:flex-col gap-3 md:gap-2">
       {/* PC では地図の下の Google 表記がつぶれない大きさに */}
-      <div className="relative w-[104px] h-[68px] md:w-full md:h-[160px] shrink-0 overflow-hidden rounded-md border border-ink/10"><NoPhoto p={p} bare /></div>
+      <div className="relative w-[104px] h-[68px] md:w-full md:h-[132px] shrink-0 overflow-hidden rounded-md border border-ink/10"><NoPhoto p={p} bare mapOnly /></div>
       <p className="text-[12px] leading-snug text-ink/80">
         <b className="font-bold">南山駅から約{fmt(straight(p))}</b><span className="text-muted">（直線）</span>
         <span lang="ko" className="ko block text-muted text-[11px] mt-0.5">남산역에서 약 {fmt(straight(p))} (직선거리)</span>
@@ -114,7 +142,8 @@ function Card(props) {
     add(p.id);
     requestAnimationFrame(() => flyToTray({ from: btn.current, img: src, target: trayTarget.current, reduce, onDone: () => setPulse(x => x + 1) }));
   };
-  const voiceInPhoto = p.quote && !p.gpid;   // 写真がまだない → 写真の場所いっぱいに声を
+  const view = !p.gpid && p.kv;               // 写真の代わりにロードビュー（店の外観）がある
+  const voiceInPhoto = p.quote && !p.gpid && !view;   // 写真もロードビューもない → 写真の場所いっぱいに声を
   const light = 'flex-1 min-w-0 min-h-[52px] inline-flex items-center justify-center gap-1.5 rounded-full px-2 whitespace-nowrap text-ink/80 hover:bg-paper2 hover:text-ink';
   return (
     <article id={`place-${p.id}`} tabIndex={-1} data-card={i} aria-roledescription="スライド" aria-label={`${i + 1} / ${n} ${p.reading}`}
@@ -122,8 +151,11 @@ function Card(props) {
       <div className="md:grid md:grid-cols-12 md:gap-10 md:items-stretch md:bg-paper">
         {/* 写真（または留学生の声） */}
         <div className={`relative md:col-span-7 md:h-[min(460px,52vh)] ${voiceInPhoto ? 'bg-paper2 min-h-[200px]' : 'aspect-[16/10] md:aspect-auto overflow-hidden'}`}>
-          {voiceInPhoto ? <Voice p={p} big /> : <CardPhoto p={p} load={load} reduce={reduce} onSrc={setSrc} />}
-          {p.pick === 'student' && <span className="absolute z-10 left-3 top-3 border-2 border-blue bg-paper text-blue text-[11px] font-bold px-2 py-0.5">留学生のおすすめ <span lang="ko" className="ko font-normal">유학생 추천</span></span>}
+          {voiceInPhoto ? <Voice p={p} big /> : view ? <NoPhoto p={p} /> : <CardPhoto p={p} load={load} reduce={reduce} onSrc={setSrc} />}
+          {/* ロードビューの上に、留学生の声のメモと青いシール（PC） */}
+          {view && p.quote && <div className="hidden md:block"><VoiceNote p={p} /></div>}
+          {view && p.pick === 'student' && <div className="hidden md:block"><StudentSticker /></div>}
+          {p.pick === 'student' && <span className={`absolute z-10 left-3 top-3 border-2 border-blue bg-paper text-blue text-[11px] font-bold px-2 py-0.5 ${view ? 'md:hidden' : ''}`}>留学生のおすすめ <span lang="ko" className="ko font-normal">유학생 추천</span></span>}
         </div>
         {/* 文（スマホでは、いま見ているカードの文だけを見せる） */}
         <div className={`md:col-span-5 flex flex-col pt-4 md:pt-2 md:pb-2 transition-opacity duration-200 ${props.active ? '' : 'max-md:opacity-0'}`}>
@@ -136,14 +168,15 @@ function Card(props) {
           <h4 className="font-mincho font-extrabold text-[28px] md:text-[clamp(30px,2.8vw,42px)] leading-[1.25] mt-2 md:mt-4 [text-wrap:balance]">{p.reading}</h4>
           <p lang="ko" className="ko text-[15px] md:text-[17px] font-bold mt-1 tracking-wide">{p.sign}</p>
           {/* 写真がある店は、声（なければ一言）を写真の下に */}
-          {!voiceInPhoto && (p.quote ? <Voice p={p} /> : (
+          {view && p.quote && <div className="md:hidden"><Voice p={p} /></div>}
+          {!voiceInPhoto && !view && (p.quote ? <Voice p={p} /> : (
             <p className="font-mincho font-bold text-[17px] md:text-[clamp(18px,1.8vw,24px)] leading-snug mt-3 md:mt-5">{p.reason.ja}
               <span lang="ko" className="ko block font-sans font-medium text-muted text-[13px] md:text-[14px] mt-1">{p.reason.ko}</span></p>
           ))}
           {/* PC は場所が広いので、一言も添える */}
-          {voiceInPhoto && <p className="hidden md:block font-mincho font-bold text-[clamp(17px,1.5vw,20px)] leading-snug mt-4">{p.reason.ja}
+          {(voiceInPhoto || view) && <p className="hidden md:block font-mincho font-bold text-[clamp(17px,1.5vw,20px)] leading-snug mt-4">{p.reason.ja}
             <span lang="ko" className="ko block font-sans font-medium text-muted text-[13px] mt-1">{p.reason.ko}</span></p>}
-          {voiceInPhoto && <div className="mt-3 md:mt-5"><MiniPlace p={p} /></div>}
+          {(voiceInPhoto || view) && <div className="mt-3 md:mt-5"><MiniPlace p={p} /></div>}
           <div className="mt-4 md:mt-auto md:pt-5 flex gap-1.5">
             <button ref={btn} type="button" onClick={toggle} aria-pressed={inWalk}
               className={`flex-[1.4] min-w-0 min-h-[52px] inline-flex items-center justify-center gap-1.5 rounded-full px-3 whitespace-nowrap ${inWalk ? 'bg-ink text-paper' : 'bg-blue text-white hover:bg-blue-dark'}`}>
