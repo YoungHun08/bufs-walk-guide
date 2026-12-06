@@ -118,7 +118,7 @@ function Card(props) {
   return (
     <article id={`place-${p.id}`} tabIndex={-1} data-card={i} aria-roledescription="スライド" aria-label={`${i + 1} / ${n} ${p.reading}`}
       className="yd-card snap-start shrink-0 w-[calc(100%-18px)] md:w-full outline-none">
-      <div className="md:grid md:grid-cols-12 md:gap-10 md:items-stretch bg-paper">
+      <div className="md:grid md:grid-cols-12 md:gap-10 md:items-stretch md:bg-paper">
         {/* 写真（または留学生の声） */}
         <div className={`relative md:col-span-7 md:h-[min(460px,52vh)] ${voiceInPhoto ? 'bg-paper2 min-h-[200px]' : 'aspect-[16/10] md:aspect-auto overflow-hidden'}`}>
           {voiceInPhoto ? <Voice p={p} big /> : <CardPhoto p={p} load={load} reduce={reduce} onSrc={setSrc} />}
@@ -173,7 +173,7 @@ function CardV1({ p, i, n, load, reduce, onMap, onMore, active }) {
   return (
     <article id={`place-${p.id}`} tabIndex={-1} data-card={i} aria-roledescription="スライド" aria-label={`${i + 1} / ${n} ${p.sign}`}
       className="yd-card snap-start shrink-0 w-[calc(100%-18px)] md:w-full outline-none">
-      <div className="md:grid md:grid-cols-12 md:gap-10 md:items-stretch bg-paper">
+      <div className="md:grid md:grid-cols-12 md:gap-10 md:items-stretch md:bg-paper">
         {/* 写真 */}
         <div className="relative aspect-[16/10] md:aspect-auto md:col-span-7 md:h-[min(460px,52vh)] overflow-hidden">
           <CardPhoto p={p} load={load} reduce={reduce} onSrc={setSrc} />
