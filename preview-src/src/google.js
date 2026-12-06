@@ -28,6 +28,8 @@ export function loadMaps() {
 //  - その場で読み込むだけで、保存しない。撮影者名（authorAttributions）を必ず一緒に出す。
 //  - 同じページの中では、同じ場所を二度取りに行かない。
 const cache = new Map();
+const done = new Map();   // 読み込みが終わった写真リスト（同期で取り出せる → 本をめくったときに写真が一瞬消えない）
+export const peekPhotoList = gpid => done.get(gpid);
 export function loadPhotoList(gpid) {
   if (!gpid) return Promise.resolve([]);
   if (!cache.has(gpid)) {
@@ -40,6 +42,7 @@ export function loadPhotoList(gpid) {
         w: ph.widthPx, h: ph.heightPx,
         authors: (ph.authorAttributions || []).map(a => ({ name: a.displayName, uri: a.uri }))
       })))
+      .then(list => { done.set(gpid, list); return list; })
       .catch(e => { cache.delete(gpid); throw e; });
     cache.set(gpid, p);
   }

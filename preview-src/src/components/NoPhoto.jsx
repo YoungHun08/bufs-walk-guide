@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { loadMaps } from '../google.js';
 import { loadKakao } from '../kakao.js';
 import { STYLE } from './MapSheet.jsx';
@@ -10,49 +10,84 @@ import { KIND, kindIcon } from '../data.js';
 // 画面に入ってから読み込む。指でなぞっても動かない（カードのスワイプをじゃましない）。
 // bare：説明の札を出さない（はがきの切手など小さい枠）／ failed：写真を読み込めなかったときの代わり
 // mapOnly：ロードビューがある場所でも地図を出す（小さな位置案内）
+//
+// 一度つくった地図・ロードビューは取っておき、同じ場所がもう一度出たら同じものを付け替える
+// （本をめくるとページの入れ物が変わるので、毎回つくり直すと灰色の画面が一瞬見えてチカチカする）
+const pool = new Map();   // key → { node, kind, inst, busy }
+
 export default function NoPhoto({ p, small = false, bare = false, failed = false, mapOnly = false }) {
   const box = useRef(null);
   const target = useRef(null);
-  const [state, setState] = useState('idle'); // idle | ok | err
-  const [kind, setKind] = useState(null);       // 'kv' | 'sv' | 'map'
+  const key = `${p.id}|${small ? 's' : ''}${bare ? 'b' : ''}${failed ? 'f' : ''}${mapOnly ? 'm' : ''}`;
+  const free = () => { const e = pool.get(key); return e && !e.busy ? e : null; };
+  const [state, setState] = useState(() => (free() ? 'ok' : 'idle')); // idle | ok | err
+  const [kind, setKind] = useState(() => free()?.kind ?? null);       // 'kv' | 'sv' | 'map'
+  const mine = useRef(null);
+
+  // 取っておいたものがあれば、画面に出る前に付け替える
+  useLayoutEffect(() => {
+    const e = free();
+    if (!e || !target.current) return;
+    e.busy = true; mine.current = e;
+    target.current.appendChild(e.node);
+    setKind(e.kind); setState('ok');
+    requestAnimationFrame(() => { try { e.kind === 'kv' ? e.inst.relayout() : e.inst.setCenter?.(e.inst.getCenter()); } catch {} });
+    return () => { e.busy = false; e.node.remove(); mine.current = null; };
+  }, [key]);
 
   useEffect(() => {
-    const el = box.current; if (!el) return;
+    const el = box.current; if (!el || mine.current) return;
     let alive = true;
+    // 新しくつくる入れ物（あとで付け替えられるように、プールに登録する）
+    const make = (kindName, build) => {
+      const node = document.createElement('div');
+      node.style.cssText = 'position:absolute;inset:0';
+      target.current.appendChild(node);
+      const inst = build(node);
+      const e = { node, kind: kindName, inst, busy: true };
+      if (!pool.has(key)) pool.set(key, e);
+      mine.current = e;
+      setKind(kindName); setState('ok');
+    };
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
       io.disconnect();
       const google = () => loadMaps().then(g => {
         if (!alive || !target.current) return;
         if (p.sv && !failed && !mapOnly) {
-          new g.StreetViewPanorama(target.current, {
+          make('sv', node => new g.StreetViewPanorama(node, {
             pano: p.sv.pano, pov: { heading: p.sv.heading ?? 0, pitch: p.sv.pitch ?? 0 }, zoom: 0,
             disableDefaultUI: true, clickToGo: false, linksControl: false, scrollwheel: false,
             showRoadLabels: false, motionTracking: false, motionTrackingControl: false
-          });
-          setKind('sv');
+          }));
         } else {
-          new g.Map(target.current, {
+          make('map', node => new g.Map(node, {
             center: { lat: p.lat, lng: p.lng }, zoom: bare ? 15 : small ? 16 : 17, styles: STYLE,
             disableDefaultUI: true, gestureHandling: 'none', keyboardShortcuts: false, clickableIcons: false
-          });
-          setKind('map');
+          }));
         }
-        setState('ok');
       }).catch(() => alive && setState('err'));
       if (p.kv && !failed && !mapOnly) {
         loadKakao().then(k => {
           if (!alive || !target.current) return;
-          const rv = new k.maps.Roadview(target.current);
-          rv.setPanoId(p.kv.pano, new k.maps.LatLng(p.kv.lat, p.kv.lng));
-          k.maps.event.addListener(rv, 'init', () => rv.setViewpoint({ pan: p.kv.pan ?? 0, tilt: p.kv.tilt ?? 0, zoom: p.kv.zoom ?? 0 }));
-          setKind('kv'); setState('ok');
+          make('kv', node => {
+            const rv = new k.maps.Roadview(node);
+            rv.setPanoId(p.kv.pano, new k.maps.LatLng(p.kv.lat, p.kv.lng));
+            k.maps.event.addListener(rv, 'init', () => rv.setViewpoint({ pan: p.kv.pan ?? 0, tilt: p.kv.tilt ?? 0, zoom: p.kv.zoom ?? 0 }));
+            return rv;
+          });
         }).catch(() => { if (alive) google(); });
       } else google();
     }, { rootMargin: '200px' });
     io.observe(el);
-    return () => { alive = false; io.disconnect(); };
-  }, [p.id]);
+    return () => {
+      alive = false; io.disconnect();
+      // 自分がつくったものは捨てずにプールへ戻す
+      const e = mine.current;
+      if (e && pool.get(key) === e) { e.busy = false; e.node.remove(); }
+      mine.current = null;
+    };
+  }, [key]);
 
   const sv = kind === 'sv' || kind === 'kv';
   return (

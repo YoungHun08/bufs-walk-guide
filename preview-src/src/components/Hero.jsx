@@ -7,7 +7,7 @@ import Credit from './Credit.jsx';
 import { IconArrow, IconMap, IconHeartPlus, IconCheck, IconLeft, IconRight } from './Icons.jsx';
 import { ALL, HELLO, COVER_PHOTO, KIND, kindIcon, noOf } from '../data.js';
 import { Distances } from './Spread.jsx';
-import { loadPhotoList, photoSrc, pickBy } from '../google.js';
+import { loadPhotoList, peekPhotoList, photoSrc, pickBy } from '../google.js';
 import { useWalk } from '../walk.jsx';
 import { flyToTray } from '../fly.js';
 import { useMedia } from '../hooks.js';
@@ -17,12 +17,15 @@ const SPREAD_PAGES = new Proxy({}, { get: () => true }); // すべての場所�
 
 // ================= 写真 =================
 function usePhoto(p, want) {
-  const [ph, setPh] = useState(null);
+  // もう読み込んである写真は、最初の描画からすぐ出す（めくるたびに一瞬消えて「チカッ」としないように）
+  const cached = () => { const l = p?.gpid && peekPhotoList(p.gpid); return l ? pickBy(l, want) : null; };
+  const [ph, setPh] = useState(cached);
   const [err, setErr] = useState(false);
   useEffect(() => {
     // 場所が変わったら、前の場所の写真を残さない（写真のない場所に別の店の写真が出ないように）
-    setPh(null); setErr(false);
-    if (!p?.gpid) return;
+    const now = cached();
+    setPh(now); setErr(false);
+    if (!p?.gpid || now) return;
     let alive = true;
     loadPhotoList(p.gpid).then(list => { if (!alive) return; const x = pickBy(list, want); x ? setPh(x) : setErr(true); }).catch(() => alive && setErr(true));
     return () => { alive = false; };
@@ -57,7 +60,7 @@ function CoverFront() {
         {/* アーチ形の写真 */}
         <div className="flex flex-col min-h-0">
           <figure className="relative flex-1 min-h-0 overflow-hidden rounded-t-full bg-paper2">
-            {ph ? <img src={photoSrc(ph, 1000)} alt="釜山外大の芝生広場" className="absolute inset-0 w-full h-full object-cover" draggable="false" />
+            {ph ? <img src={photoSrc(ph, 1000)} alt="釜山外大の芝生広場" decoding="sync" className="absolute inset-0 w-full h-full object-cover" draggable="false" />
               : <span className="absolute inset-0 grid place-items-center text-muted text-[11px]">{err ? '写真を読み込めませんでした' : '写真を読み込み中…'}</span>}
           </figure>
           {ph && <Credit authors={ph.authors} className="mt-1.5" />}
@@ -126,7 +129,7 @@ function PlacePage({ p, showQuote, onMap, reduce }) {
     <div id={`book-${p.id}`} tabIndex={-1} className="yd-card absolute inset-0 bg-paper flex flex-col outline-none">
       {/* 写真 */}
       <div className="relative h-[40%] shrink-0 overflow-hidden bg-paper2">
-        {ph ? <img src={photoSrc(ph, 1000)} alt="" className="absolute inset-0 w-full h-full object-cover" draggable="false" />
+        {ph ? <img src={photoSrc(ph, 1000)} alt="" decoding="sync" className="absolute inset-0 w-full h-full object-cover" draggable="false" />
           : p.gpid && !phErr ? <span className="absolute inset-0 grid place-items-center text-[11px] text-muted animate-pulse">写真を読み込み中…</span>
             : <NoPhoto p={p} small failed={!!p.gpid} />}
         {ph && <span aria-hidden className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black/45 to-transparent" />}
