@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import NoPhoto from './NoPhoto.jsx';
 import { useArrowKeys } from '../carousel.jsx';
+import { busy } from '../busy.js';
 import gsap from 'gsap';
 import Bi from './Bi.jsx';
 import Credit from './Credit.jsx';
@@ -301,11 +302,12 @@ export default function Hero({ onMap, reduce }) {
       if (land) land.style.opacity = (t < 0.5 ? t * 2 * 0.8 : 0).toFixed(3);      // 着地する側に近づく影
     };
     draw();
+    busy.turning = true;
     const tw = gsap.to(st, {
       a: to, duration: 1.1, ease: 'sine.inOut', onUpdate: draw,
-      onComplete: () => { if (under) under.style.opacity = 0; if (land) land.style.opacity = 0; setPage(turn.to); setTurn(null); }
+      onComplete: () => { busy.turning = false; if (under) under.style.opacity = 0; if (land) land.style.opacity = 0; setPage(turn.to); setTurn(null); }
     });
-    return () => tw.kill();
+    return () => { tw.kill(); busy.turning = false; };
   }, [turn]);
 
   // キーボード（← →）：本を操作しているときだけ（ほかの横めくりと共通の仕組み）

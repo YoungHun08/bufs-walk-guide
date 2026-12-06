@@ -3,6 +3,7 @@ import { loadMaps } from '../google.js';
 import { loadKakao } from '../kakao.js';
 import { STYLE } from './MapSheet.jsx';
 import { KIND, kindIcon } from '../data.js';
+import { whenIdle } from '../busy.js';
 
 // 写真がまだない場所の代わり。
 //  - p.kv があればカカオマップのロードビュー（Google より新しい）、だめなら p.sv の Google ストリートビュー
@@ -67,6 +68,7 @@ export default function NoPhoto({ p, small = false, bare = false, failed = false
           }));
         }
       }).catch(() => alive && setState('err'));
+      whenIdle(() => { if (!alive) return;
       if (p.kv && !failed && !mapOnly) {
         loadKakao().then(k => {
           if (!alive || !target.current) return;
@@ -78,6 +80,7 @@ export default function NoPhoto({ p, small = false, bare = false, failed = false
           });
         }).catch(() => { if (alive) google(); });
       } else google();
+      });
     }, { rootMargin: '200px' });
     io.observe(el);
     return () => {
