@@ -3,12 +3,12 @@ import FoodCafe from './components/FoodCafe.jsx';
 import { NavCtx } from './nav.jsx';
 import Bi from './components/Bi.jsx';
 import Hero from './components/Hero.jsx';
-import Spread from './components/Spread.jsx';
+import Spots from './components/Spots.jsx';
 import MapSheet from './components/MapSheet.jsx';
 import { WalkTray, Postcard } from './components/Walk.jsx';
 import { WalkProvider, useWalk } from './walk.jsx';
 import { useReducedMotion } from './hooks.js';
-import { ALL, KIND, kindIcon } from './data.js';
+import { ALL } from './data.js';
 
 function Header({ onMapAll, onPostcard }) {
   const { walk } = useWalk();
@@ -53,14 +53,10 @@ function Inner() {
     }
   };
   const [focus, setFocus] = useState(null);
+  // 地図・はがき・目次から、その場所のカードを直接開く（各セクションが focus を見て開く）
   const gotoPlace = id => {
-    setMap(null);
-    const p = ALL.find(x => x.id === id);
-    if (p && (p.type === 'food' || p.type === 'cafe')) { setFocus({ id, n: Date.now() }); return; }
-    const el = document.getElementById(`place-${id}`);
-    if (!el) return;
-    el.scrollIntoView({ block: 'start' });
-    el.focus({ preventScroll: true }); el.classList.remove('yd-flash'); void el.offsetWidth; el.classList.add('yd-flash');
+    setMap(null); setCard(false);
+    if (ALL.some(x => x.id === id)) setFocus({ id, n: Date.now() });
   };
 
   return (
@@ -79,24 +75,8 @@ function Inner() {
           </header>
           {/* ごはんとカフェ：ひとつのセクションで横にめくる */}
           <FoodCafe onMap={openMap} reduce={reduce} />
-          {/* 名所：これまでどおりの見開き */}
-          {(() => {
-            const list = ALL.filter(p => p.type === 'spot');
-            return (
-              <div id="sec-spot" className="scroll-mt-24 mb-24 md:mb-32">
-                <div className="flex items-center gap-3 mb-10 md:mb-14">
-                  <span className="w-9 h-9 rounded-full grid place-items-center" style={{ background: KIND.spot.color }} dangerouslySetInnerHTML={{ __html: kindIcon('spot', 18) }} />
-                  <p className="font-mincho font-extrabold text-[clamp(22px,2.4vw,32px)] leading-none">{KIND.spot.ja}
-                    <span lang="ko" className="ko font-sans font-bold text-muted text-[13px] ml-2">{KIND.spot.ko} · {list.length}곳</span></p>
-                  <span aria-hidden className="flex-1 h-px bg-rule" />
-                  <span className="text-[11px] font-bold tracking-[.25em] text-muted">SEE</span>
-                </div>
-                <div className="flex flex-col gap-20 md:gap-28">
-                  {list.map((p, i) => <Spread key={p.id} p={p} flip={i % 2 === 1} onMap={openMap} reduce={reduce} />)}
-                </div>
-              </div>
-            );
-          })()}
+          {/* 名所：散歩の写真帖（1 か所ずつ横にめくる） */}
+          <Spots onMap={openMap} reduce={reduce} />
         </section>
       </main>
       <footer className="border-t border-rule">
@@ -113,7 +93,7 @@ function Inner() {
         </div>
       </footer>
       <WalkTray onOpen={() => setCard(true)} hidden={!!map || card} />
-      {card && <Postcard onClose={() => setCard(false)} onMapWalk={() => { setCard(false); setMap({ walk: true }); }} reduce={reduce} />}
+      {card && <Postcard onClose={() => setCard(false)} onGoto={gotoPlace} onMapWalk={() => { setCard(false); setMap({ walk: true }); }} reduce={reduce} />}
       {map && <MapSheet mode={map} onClose={closeMap} onGoto={gotoPlace} reduce={reduce} />}
     </NavCtx.Provider>
   );

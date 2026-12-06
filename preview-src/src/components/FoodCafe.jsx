@@ -4,12 +4,13 @@ import Bi from './Bi.jsx';
 import Credit from './Credit.jsx';
 import { InfoCard } from './Spread.jsx';
 import NoPhoto from './NoPhoto.jsx';
-import { IconLeft, IconRight, IconMap, IconHeartPlus, IconCheck, IconSign, IconX } from './Icons.jsx';
+import { IconMap, IconHeartPlus, IconCheck, IconSign, IconX } from './Icons.jsx';
 import { ALL, KIND, kindIcon, noOf } from '../data.js';
 import { loadPhotoList, photoSrc, pickBy } from '../google.js';
 import { useWalk } from '../walk.jsx';
 import { flyToTray } from '../fly.js';
 import { useNav } from '../nav.jsx';
+import { useTrack, useArrowKeys, SlideControls, EASE, flash } from '../carousel.jsx';
 
 // ごはん（식당）とカフェ（카페）を、ひとつのセクションで横にめくって見る
 const TABS = [
@@ -114,7 +115,7 @@ function Card({ p, i, n, load, reduce, onMap, onMore }) {
 }
 
 // ---------- 「くわしく」：住所・距離・出典など（下から出るシート）----------
-function DetailSheet({ p, onClose, onMap, reduce }) {
+export function DetailSheet({ p, onClose, onMap, reduce, back = { ja: 'カードに戻る', ko: '카드로 돌아가기' } }) {
   const box = useRef(null);
   useEffect(() => {
     const k = e => e.key === 'Escape' && onClose();
@@ -136,7 +137,7 @@ function DetailSheet({ p, onClose, onMap, reduce }) {
         </div>
         <InfoCard p={p} onMap={(id, r) => { onClose(); onMap(id, r); }} reduce={reduce} mainSrc={null} />
         <button type="button" onClick={onClose} className="mt-5 w-full min-h-[52px] rounded-full bg-ink text-paper">
-          <Bi ja="カードに戻る" ko="카드로 돌아가기" className="text-[14px] font-bold leading-tight" subClass="text-[10px] text-paper/70" />
+          <Bi ja={back.ja} ko={back.ko} className="text-[14px] font-bold leading-tight" subClass="text-[10px] text-paper/70" />
         </button>
       </div>
     </div>
@@ -149,31 +150,25 @@ export default function FoodCafe({ onMap, reduce }) {
   const [tab, setTab] = useState('food');
   const [idx, setIdx] = useState({ food: 0, cafe: 0 });   // タブごとに、見ていたカードを覚えておく
   const [more, setMore] = useState(null);
-  const track = useRef(null), section = useRef(null);
+  const section = useRef(null);
   const list = listOf(tab);
   const cur = idx[tab];
+  const setCur = useCallback(j => setIdx(o => (o[tab] === j ? o : { ...o, [tab]: j })), [tab]);
 
-  // スクロール（スワイプ）した位置から、いまのカードを決める
-  const onScroll = () => {
+  // お店を 1 軒めくる：写真と文が 1 枚のカードとして横へ。ボタン・キーは約 320ms で最後にやわらかく止まる
+  const { track, goTo, step, onScroll, leftOf } = useTrack({ n: list.length, cur, setCur, reduce, ms: 320, ease: EASE.outCubic });
+
+  // タブ（ごはん ↔ カフェ）を切り替える：同じ場所で、約 150ms の軽いフェード（めくる動きとは別もの）
+  const firstTab = useRef(true);
+  useLayoutEffect(() => {
     const t = track.current; if (!t) return;
-    const cards = t.querySelectorAll('[data-card]');
-    let best = 0, bd = Infinity;
-    cards.forEach((c, i) => { const d = Math.abs(c.offsetLeft - t.scrollLeft - (t.firstElementChild ? parseFloat(getComputedStyle(t).paddingLeft) : 0)); if (d < bd) { bd = d; best = i; } });
-    setIdx(o => (o[tab] === best ? o : { ...o, [tab]: best }));
-  };
-  const goTo = useCallback((i, smooth = true) => {
-    const t = track.current; if (!t) return;
-    const n = listOf(tab).length;
-    const j = Math.max(0, Math.min(n - 1, i));
-    const c = t.querySelectorAll('[data-card]')[j]; if (!c) return;
-    t.scrollTo({ left: c.offsetLeft - parseFloat(getComputedStyle(t).paddingLeft), behavior: smooth && !reduce ? 'smooth' : 'auto' });
-    setIdx(o => ({ ...o, [tab]: j }));
-  }, [tab, reduce]);
+    t.scrollLeft = leftOf(idx[tab]);
+    if (firstTab.current) { firstTab.current = false; return; }
+    if (reduce) return;
+    gsap.fromTo(t, { opacity: 0 }, { opacity: 1, duration: 0.15, ease: 'none', clearProps: 'opacity' });
+  }, [tab]);
 
-  // タブを切り替えたら、そのタブで見ていたカードの位置へ（ページはスクロールしない）
-  useLayoutEffect(() => { goTo(idx[tab], false); }, [tab]);
-
-  // 地図・目次から「この場所」を開く
+  // 地図・目次・はがきから「この場所」を開く（最初のカードを通らず、そのカードを直接）
   useEffect(() => {
     if (!focus) return;
     const p = ALL.find(x => x.id === focus.id);
@@ -183,24 +178,13 @@ export default function FoodCafe({ onMap, reduce }) {
     setTab(p.type);
     section.current?.scrollIntoView({ behavior: 'auto', block: 'start' });
     requestAnimationFrame(() => requestAnimationFrame(() => {
-      const t = track.current; const c = t?.querySelectorAll('[data-card]')[j];
-      if (c) { t.scrollTo({ left: c.offsetLeft - parseFloat(getComputedStyle(t).paddingLeft), behavior: 'auto' }); c.focus({ preventScroll: true }); c.classList.remove('yd-flash'); void c.offsetWidth; c.classList.add('yd-flash'); }
+      const t = track.current; const c = t?.querySelectorAll(':scope > [data-card]')[j];
+      if (c) { t.scrollLeft = leftOf(j); c.focus({ preventScroll: true }); flash(c); }
     }));
   }, [focus]);
 
-  // キーボード（← →）：このセクションが画面に大きく見えているとき
-  const inView = useRef(false);
-  useEffect(() => {
-    const io = new IntersectionObserver(([e]) => { inView.current = e.intersectionRatio > 0.5; }, { threshold: [0, 0.5, 1] });
-    io.observe(track.current);
-    const k = e => {
-      if (!inView.current || document.querySelector('[role=dialog]') || e.target.closest?.('input,textarea')) return;
-      if (e.key === 'ArrowRight') { e.preventDefault(); goTo(idx[tab] + 1); }
-      if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(idx[tab] - 1); }
-    };
-    window.addEventListener('keydown', k);
-    return () => { io.disconnect(); window.removeEventListener('keydown', k); };
-  }, [goTo, idx, tab]);
+  // キーボード（← →）：このセクションを操作しているときだけ
+  useArrowKeys(section, () => step(-1), () => step(1));
 
   return (
     <section ref={section} id="sec-foodcafe" className="scroll-mt-[72px] md:scroll-mt-24 mb-24 md:mb-32" aria-roledescription="カルーセル" aria-label="ごはんとカフェ">
@@ -213,7 +197,7 @@ export default function FoodCafe({ onMap, reduce }) {
       <div role="tablist" aria-label="種類" className="flex gap-2 mb-5">
         {TABS.map(t => (
           <button key={t.k} role="tab" type="button" aria-selected={tab === t.k} onClick={() => setTab(t.k)}
-            className={`inline-flex items-center gap-2 rounded-full pl-2 pr-4 min-h-[48px] border transition-colors ${tab === t.k ? 'bg-ink text-paper border-ink' : 'bg-paper border-ink/20 hover:border-ink'}`}>
+            className={`inline-flex items-center gap-2 rounded-full pl-2 pr-4 min-h-[48px] border transition-colors duration-150 ${tab === t.k ? 'bg-ink text-paper border-ink' : 'bg-paper border-ink/20 hover:border-ink'}`}>
             <span className="w-7 h-7 rounded-full grid place-items-center" style={{ background: KIND[t.k].color }} dangerouslySetInnerHTML={{ __html: kindIcon(t.k, 15) }} />
             <span className="text-[15px] font-bold leading-tight text-left">{t.ja} <span className="tabular-nums">{listOf(t.k).length}</span>
               <span lang="ko" className={`ko block font-normal text-[10px] ${tab === t.k ? 'text-paper/70' : 'text-muted'}`}>{t.ko} {listOf(t.k).length}</span></span>
@@ -221,28 +205,15 @@ export default function FoodCafe({ onMap, reduce }) {
         ))}
       </div>
       {/* 横に並ぶカード（スマホは次のカードの端が少し見える） */}
-      <div className="relative">
-        <div ref={track} onScroll={onScroll} role="tabpanel" tabIndex={0} aria-label={`${tab === 'food' ? 'ごはん' : 'カフェ'} ${cur + 1} / ${list.length}`}
-          className="yd-track relative flex gap-3 md:gap-8 overflow-x-auto snap-x snap-mandatory -mx-4 px-4 md:mx-0 md:px-0 scroll-px-4 md:scroll-px-0 pb-1 outline-none">
-          {list.map((p, i) => (
-            <Card key={`${tab}-${p.id}`} p={p} i={i} n={list.length} load={Math.abs(i - cur) <= 1} reduce={reduce} onMap={onMap} onMore={setMore} />
-          ))}
-          <span aria-hidden className="shrink-0 w-px md:hidden" />
-        </div>
-        {/* PC：左右の矢印（写真の上） */}
-        <button type="button" onClick={() => goTo(cur - 1)} disabled={cur === 0} aria-label="前の店"
-          className="hidden md:grid absolute left-3 top-[min(230px,26vh)] -translate-y-1/2 w-12 h-12 place-items-center rounded-full bg-paper/95 shadow-paper disabled:opacity-0 transition-opacity"><IconLeft className="w-5 h-5" /></button>
-        <button type="button" onClick={() => goTo(cur + 1)} disabled={cur === list.length - 1} aria-label="次の店"
-          className="hidden md:grid absolute left-[calc(58.33%-4.25rem)] top-[min(230px,26vh)] -translate-y-1/2 w-12 h-12 place-items-center rounded-full bg-paper/95 shadow-paper disabled:opacity-0 transition-opacity"><IconRight className="w-5 h-5" /></button>
+      <div ref={track} onScroll={onScroll} role="tabpanel" tabIndex={0} aria-label={`${tab === 'food' ? 'ごはん' : 'カフェ'} ${cur + 1} / ${list.length}`}
+        className="yd-track relative flex gap-3 md:gap-8 overflow-x-auto snap-x snap-mandatory -mx-4 px-4 md:mx-0 md:px-0 scroll-px-4 md:scroll-px-0 pb-1 outline-none">
+        {list.map((p, i) => (
+          <Card key={`${tab}-${p.id}`} p={p} i={i} n={list.length} load={Math.abs(i - cur) <= 1} reduce={reduce} onMap={onMap} onMore={setMore} />
+        ))}
+        <span aria-hidden className="shrink-0 w-px md:hidden" />
       </div>
-      {/* いまの位置 */}
-      <div className="mt-4 flex items-center gap-3">
-        <span className="text-[14px] font-bold tabular-nums" aria-live="polite">{cur + 1} / {list.length}</span>
-        <span className="flex gap-1.5" aria-hidden>
-          {list.map((p, i) => <button key={p.id} type="button" tabIndex={-1} onClick={() => goTo(i)} className={`h-1.5 rounded-full transition-all ${i === cur ? 'w-6 bg-ink' : 'w-1.5 bg-ink/25'}`} />)}
-        </span>
-        <span className="ml-auto text-[11px] text-muted text-right leading-tight">{'ontouchstart' in window ? '横にスワイプ' : '← → キーでも移動'}<span lang="ko" className="ko block">{'ontouchstart' in window ? '옆으로 밀어서 넘기기' : '← → 키로도 이동'}</span></span>
-      </div>
+      {/* いまの位置と、前・次（名所と共通） */}
+      <SlideControls cur={cur} n={list.length} onPrev={() => step(-1)} onNext={() => step(1)} onDot={i => goTo(i)} prevLabel="前の店" nextLabel="次の店" />
       {more && <DetailSheet p={more} onClose={() => setMore(null)} onMap={onMap} reduce={reduce} />}
     </section>
   );

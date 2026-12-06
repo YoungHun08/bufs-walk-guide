@@ -55,7 +55,7 @@ function useStampPhoto(p) {
   return ph;
 }
 
-function Stamp({ p, i, n, onMove, onRemove }) {
+function Stamp({ p, i, n, onMove, onRemove, onGoto }) {
   const ph = useStampPhoto(p);
   return (
     <li data-flip-id={p.id} className="yd-stamp-wrap list-none">
@@ -70,6 +70,7 @@ function Stamp({ p, i, n, onMove, onRemove }) {
         </div>
         <p className="mt-2 text-[13px] font-bold leading-snug">{p.postcard.ja}<span lang="ko" className="ko block font-normal text-[11px] text-muted">{p.postcard.ko}</span></p>
         <p lang="ko" className="ko font-extrabold text-[18px] leading-tight mt-1">{p.sign}</p>
+        {onGoto && <button type="button" onClick={() => onGoto(p.id)} className="mt-1 text-[11px] font-bold text-blue underline underline-offset-2 text-left">この場所のページへ<span lang="ko" className="ko font-normal ml-1">이 장소 보기</span></button>}
         {ph && <Credit authors={ph.authors} className="mt-1" />}
         </div>
       </div>
@@ -83,7 +84,7 @@ function Stamp({ p, i, n, onMove, onRemove }) {
 }
 
 // ================= はがき（ここが発表で見せる場面）=================
-export function Postcard({ onClose, onMapWalk, reduce }) {
+export function Postcard({ onClose, onMapWalk, onGoto, reduce }) {
   const { walk, move, remove } = useWalk();
   const list = walk.map(byId).filter(Boolean);
   const root = useRef(null), card = useRef(null), grid = useRef(null), mark = useRef(null);
@@ -135,7 +136,7 @@ export function Postcard({ onClose, onMapWalk, reduce }) {
             <p lang="ko" className="ko text-muted text-[14px] mt-1">{list.length ? chain(list, 'ko') : '아직 담은 곳이 없어요'}</p>
             <ol ref={grid} className={`mt-6 grid gap-x-4 gap-y-4 grid-cols-2 ${list.length > 2 ? 'sm:grid-cols-3' : 'sm:max-w-[520px]'}`}>
               {list.map((p, i) => (
-                <Stamp key={p.id} p={p} i={i} n={list.length} onMove={(id, d) => { capture(); move(id, d); }} onRemove={id => { capture(); remove(id); }} />
+                <Stamp key={p.id} p={p} i={i} n={list.length} onGoto={onGoto} onMove={(id, d) => { capture(); move(id, d); }} onRemove={id => { capture(); remove(id); }} />
               ))}
             </ol>
           </div>

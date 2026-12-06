@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import NoPhoto from './NoPhoto.jsx';
+import { useArrowKeys } from '../carousel.jsx';
 import gsap from 'gsap';
 import Bi from './Bi.jsx';
 import Credit from './Credit.jsx';
@@ -228,19 +229,8 @@ export default function Hero({ onMap, reduce }) {
     gsap.fromTo(leaf.current, { rotateY: from }, { rotateY: to, duration: 0.8, ease: 'power2.inOut', onComplete: () => { setPage(turn.to); setTurn(null); } });
   }, [turn]);
 
-  // キーボード（← →）
-  const bookInView = useRef(false);
-  useEffect(() => {
-    const io = new IntersectionObserver(([e]) => { bookInView.current = e.intersectionRatio > 0.4; }, { threshold: [0, 0.4, 1] });
-    if (book.current) io.observe(book.current);
-    return () => io.disconnect();
-  }, []);
-  useEffect(() => {
-    if (!open) return;
-    const k = e => { if (!bookInView.current || document.querySelector('[role=dialog]')) return; if (e.key === 'ArrowRight') flip(1); if (e.key === 'ArrowLeft') flip(-1); };
-    window.addEventListener('keydown', k);
-    return () => window.removeEventListener('keydown', k);
-  });
+  // キーボード（← →）：本を操作しているときだけ（ほかの横めくりと共通の仕組み）
+  useArrowKeys(book, () => { if (open) flip(-1); }, () => { if (open) flip(1); else setOpen(true); });
 
   // スワイプ
   const sw = useRef(null);
