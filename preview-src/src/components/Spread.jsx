@@ -3,7 +3,7 @@ import gsap from 'gsap';
 import Bi from './Bi.jsx';
 import Credit from './Credit.jsx';
 import { IconSign, IconMap, IconHeartPlus, IconCheck, IconExt } from './Icons.jsx';
-import { KIND, kindIcon, noOf, straight } from '../data.js';
+import { KIND, kindIcon, noOf, straight, fmt, BUFS_POINT } from '../data.js';
 import { loadPhotoList, photoSrc, pickBy } from '../google.js';
 import { useWalk } from '../walk.jsx';
 import { flyToTray } from '../fly.js';
@@ -125,6 +125,27 @@ function CafeCollageStage({ p, reduce, onMainSrc }) {
   );
 }
 
+// 南山駅と釜山外大からの直線距離（実際に歩く道はこれより長い）
+export function Distances({ p, compact = false }) {
+  const rows = [
+    { ja: '南山駅から', ko: '남산역에서', m: straight(p) },
+    { ja: '釜山外大から', ko: '부산외대에서', m: straight(p, BUFS_POINT) }
+  ];
+  return (
+    <div className={compact ? 'text-[11px]' : ''}>
+      <ul className={`grid grid-cols-2 gap-2 ${compact ? '' : 'text-[14px]'}`}>
+        {rows.map(r => (
+          <li key={r.ja} className="leading-tight">
+            <span className="block text-[11px] text-muted font-bold">{r.ja}<span lang="ko" className="ko font-normal"> · {r.ko}</span></span>
+            <span className={`font-bold ${compact ? 'text-[13px]' : 'text-[17px]'}`}>約{fmt(r.m)}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-1 text-[10.5px] text-muted leading-snug">どちらも直線距離。実際に歩く道はもっと長くなります。<span lang="ko" className="ko block">모두 직선거리예요. 실제로 걷는 길은 더 길어요.</span></p>
+    </div>
+  );
+}
+
 // ---- 右側：行くかどうかを決めるための情報 ----
 function InfoCard({ p, onMap, reduce, mainSrc }) {
   const { has, add, remove, trayTarget, setPulse } = useWalk();
@@ -155,8 +176,8 @@ function InfoCard({ p, onMap, reduce, mainSrc }) {
             <dd className="py-2.5 border-b border-rule text-[14px]">{f.v.ja}<span lang="ko" className="ko block text-[11px] text-muted">{f.v.ko}</span></dd>
           </div>
         ))}
-        <dt className="py-2.5 border-b border-rule text-[13px] font-bold">南山駅から<span lang="ko" className="ko block text-[10px] text-muted font-normal">남산역에서</span></dt>
-        <dd className="py-2.5 border-b border-rule text-[14px]">直線で約{straight(p)}m<span lang="ko" className="ko block text-[11px] text-muted">직선거리 약 {straight(p)}m · 실제 걷는 길은 더 길어요</span></dd>
+        <dt className="py-2.5 border-b border-rule text-[13px] font-bold">距離<span lang="ko" className="ko block text-[10px] text-muted font-normal">거리</span></dt>
+        <dd className="py-2.5 border-b border-rule"><Distances p={p} /></dd>
         <dt className="py-2.5 text-[13px] font-bold">住所<span lang="ko" className="ko block text-[10px] text-muted font-normal">주소</span></dt>
         <dd className="py-2.5 text-[14px]"><span lang="ko" className="ko text-[16px] font-bold">{p.addr.ko}</span><span className="block text-[11px] text-muted">{p.addr.ja}</span></dd>
       </dl>

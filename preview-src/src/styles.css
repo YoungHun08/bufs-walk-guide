@@ -47,6 +47,8 @@ body {
 .yd-pop-read { font: 700 11px/1.4 "Zen Kaku Gothic New", sans-serif; color: #6b665c; }
 .yd-pop-title { font: 800 14px/1.45 "Shippori Mincho B1", serif; color: #1b1a17; margin-top: 6px !important; }
 .yd-pop-title span, .yd-pop-go span { display: block; font: 400 11px/1.5 "Noto Sans KR", sans-serif; color: #6b665c; word-break: keep-all; }
+.yd-pop-dist { font: 700 11px/1.5 "Zen Kaku Gothic New", sans-serif; color: #1b1a17; margin-top: 6px !important; padding-top: 6px; border-top: 1px solid #d9d0bf; }
+.yd-pop-dist span { display: block; font: 400 10px/1.5 "Noto Sans KR", sans-serif; color: #6b665c; }
 .yd-pop-go { display: block; width: 100%; margin-top: 10px; padding: 9px 12px; border-radius: 999px; border: 1px solid #1b1a17; background: #1b1a17; color: #f3eee4; font: 700 13px/1.3 "Zen Kaku Gothic New", sans-serif; text-align: left; cursor: pointer; }
 .yd-pop-go span { color: rgba(243,238,228,.7); }
 .yd-pop-go:disabled { background: transparent; color: #6b665c; border-color: #d9d0bf; cursor: default; }

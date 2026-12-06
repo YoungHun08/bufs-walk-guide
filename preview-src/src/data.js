@@ -9,13 +9,18 @@
 
 export const STATION = { lat: 35.265384, lng: 129.092494, name: { ja: '南山駅（地下鉄1号線）', ko: '남산역 (지하철 1호선)' } };
 
-// 直線距離（m）を 50m 単位で丸める
+// 距離の基準点：南山駅と、釜山外大（Google マップの「부산외국어대학교」の位置 = 금샘로485번길 65）
+export const BUFS_POINT = { lat: 35.267387, lng: 129.078766 };
+
+// 直線距離（m）を 50m 単位で丸める。from を省くと南山駅から
 const R = 6371000, rad = d => d * Math.PI / 180;
-export const straight = p => {
-  const dLa = rad(p.lat - STATION.lat), dLo = rad(p.lng - STATION.lng);
-  const a = Math.sin(dLa / 2) ** 2 + Math.cos(rad(STATION.lat)) * Math.cos(rad(p.lat)) * Math.sin(dLo / 2) ** 2;
+export const straight = (p, from = STATION) => {
+  const dLa = rad(p.lat - from.lat), dLo = rad(p.lng - from.lng);
+  const a = Math.sin(dLa / 2) ** 2 + Math.cos(rad(from.lat)) * Math.cos(rad(p.lat)) * Math.sin(dLo / 2) ** 2;
   return Math.round(2 * R * Math.asin(Math.sqrt(a)) / 50) * 50;
 };
+// 1km 以上は km で
+export const fmt = m => (m >= 1000 ? `${(m / 1000).toFixed(1)}km` : `${m}m`);
 
 export const KIND = {
   food: { color: '#ea580c', ja: '食べる', ko: '맛집', icon: '<path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M13 3l-2 7M18 4l-4 6"/>' },

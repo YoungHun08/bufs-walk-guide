@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import Bi from './Bi.jsx';
 import { IconBack, IconExt } from './Icons.jsx';
-import { ALL, STATION, KIND, kindIcon, noOf, byId, routeUrl } from '../data.js';
+import { ALL, STATION, KIND, kindIcon, noOf, byId, routeUrl, straight, fmt, BUFS_POINT } from '../data.js';
 import { loadMaps, onMapsAuthFailure } from '../google.js';
 import { useWalk } from '../walk.jsx';
 
@@ -151,7 +151,8 @@ export default function MapSheet({ mode, onClose, onGoto, reduce }) {
       <p class="yd-pop-no">No.${noOf(p)} · ${KIND[p.type].ja}${p.pick === 'student' ? ' · 留学生のおすすめ' : ''}</p>
       <p lang="ko" class="yd-pop-sign">${p.sign}</p>
       <p class="yd-pop-read">${p.reading}</p>
-      <p class="yd-pop-title">${p.reason.ja}<span lang="ko">${p.reason.ko}</span></p>`;
+      <p class="yd-pop-title">${p.reason.ja}<span lang="ko">${p.reason.ko}</span></p>
+      <p class="yd-pop-dist">${p.id === 'bufs' ? '' : `釜山外大から約${fmt(straight(p, BUFS_POINT))} · `}南山駅から約${fmt(straight(p))}<span lang="ko">직선거리 · 부산외대 ${p.id === 'bufs' ? '-' : fmt(straight(p, BUFS_POINT))} / 남산역 ${fmt(straight(p))}</span></p>`;
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'yd-pop-go';

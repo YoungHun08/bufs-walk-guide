@@ -3,7 +3,8 @@ import gsap from 'gsap';
 import Bi from './Bi.jsx';
 import Credit from './Credit.jsx';
 import { IconArrow, IconMap, IconHeartPlus, IconCheck } from './Icons.jsx';
-import { HELLO, COVER_PHOTO, noOf, straight } from '../data.js';
+import { HELLO, COVER_PHOTO, noOf } from '../data.js';
+import { Distances } from './Spread.jsx';
 import { loadPhotoList, photoSrc, pickBy } from '../google.js';
 import { useWalk } from '../walk.jsx';
 import { flyToTray } from '../fly.js';
@@ -84,7 +85,8 @@ function HelloPage({ showQuote, onMap, reduce }) {
         )}
         <p lang="ko" className="ko font-extrabold text-[clamp(28px,2.6vw,38px)] leading-none mt-1">{HELLO.sign}</p>
         <p className="text-[12px] font-bold text-muted">{HELLO.reading} · No.{noOf(HELLO)}</p>
-        <p className="text-[12px] leading-snug"><span lang="ko" className="ko font-bold text-[14px]">{HELLO.addr.ko}</span><span className="block text-muted text-[11px]">南山駅から直線で約{straight(HELLO)}m · 남산역에서 직선 약 {straight(HELLO)}m</span></p>
+        <p className="text-[12px] leading-snug"><span lang="ko" className="ko font-bold text-[14px]">{HELLO.addr.ko}</span></p>
+        <Distances p={HELLO} compact />
         <div className="mt-auto flex gap-2">
           <button ref={btn} type="button" onClick={toggle} aria-pressed={inWalk}
             className={`flex-1 min-h-[48px] inline-flex items-center justify-center gap-1.5 rounded-full px-3 ${inWalk ? 'bg-ink text-paper' : 'bg-blue text-white hover:bg-blue-dark'}`}>
