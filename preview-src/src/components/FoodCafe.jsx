@@ -66,11 +66,10 @@ function CardPhoto({ p, load, reduce, onSrc }) {
   );
 }
 
-// ---------- 新しいカード（いまは 헬로우 삼겹살 だけ。OK が出たら全部の店に）----------
+// ---------- カード 1 枚（全部の店で同じ形）----------
 //  - 日本語の店名を大きな見出しに、そのすぐ下に韓国語の看板名
 //  - 留学生の声がある店は、その声をカードの中心に
 //  - 色は「行きたい」だけ。地図・くわしくは軽く（押せる広さはそのまま）
-const NEW_CARD = new Set(['hello']);
 
 // 留学生の声（写真がまだない店は、写真の場所を声に使う）
 function Voice({ p, big }) {
@@ -131,7 +130,6 @@ function MiniPlace({ p }) {
 }
 
 function Card(props) {
-  if (!NEW_CARD.has(props.p.id)) return <CardV1 {...props} />;
   const { p, i, n, load, reduce, onMap, onMore } = props;
   const { has, add, remove, trayTarget, setPulse } = useWalk();
   const [src, setSrc] = useState(null);
@@ -167,15 +165,11 @@ function Card(props) {
           {/* 日本語の店名を大きく、その下に韓国語の看板名 */}
           <h4 className="font-mincho font-extrabold text-[28px] md:text-[clamp(30px,2.8vw,42px)] leading-[1.25] mt-2 md:mt-4 [text-wrap:balance]">{p.reading}</h4>
           <p lang="ko" className="ko text-[15px] md:text-[17px] font-bold mt-1 tracking-wide">{p.sign}</p>
-          {/* 写真がある店は、声（なければ一言）を写真の下に */}
-          {view && p.quote && <div className="md:hidden"><Voice p={p} /></div>}
-          {!voiceInPhoto && !view && (p.quote ? <Voice p={p} /> : (
-            <p className="font-mincho font-bold text-[17px] md:text-[clamp(18px,1.8vw,24px)] leading-snug mt-3 md:mt-5">{p.reason.ja}
-              <span lang="ko" className="ko block font-sans font-medium text-muted text-[13px] md:text-[14px] mt-1">{p.reason.ko}</span></p>
-          ))}
-          {/* PC は場所が広いので、一言も添える */}
-          {(voiceInPhoto || view) && <p className="hidden md:block font-mincho font-bold text-[clamp(17px,1.5vw,20px)] leading-snug mt-4">{p.reason.ja}
-            <span lang="ko" className="ko block font-sans font-medium text-muted text-[13px] mt-1">{p.reason.ko}</span></p>}
+          {/* 順番はどの店も同じ：大きな日本語の店名 → 韓国語の看板名 → 一言 */}
+          <p className="font-mincho font-bold text-[17px] md:text-[clamp(18px,1.8vw,24px)] leading-snug mt-3 md:mt-5">{p.reason.ja}
+            <span lang="ko" className="ko block font-sans font-medium text-muted text-[13px] md:text-[14px] mt-1">{p.reason.ko}</span></p>
+          {/* 留学生の声は、インタビューした店だけ（スマホは文の中、PC は写真の上のメモ） */}
+          {p.quote && (view ? <div className="md:hidden"><Voice p={p} /></div> : !voiceInPhoto && <Voice p={p} />)}
           {(voiceInPhoto || view) && <div className="mt-3 md:mt-5"><MiniPlace p={p} /></div>}
           <div className="mt-4 md:mt-auto md:pt-5 flex gap-1.5">
             <button ref={btn} type="button" onClick={toggle} aria-pressed={inWalk}
@@ -197,55 +191,6 @@ function Card(props) {
 }
 
 // ---------- カード 1 枚 ----------
-function CardV1({ p, i, n, load, reduce, onMap, onMore, active }) {
-  const { has, add, remove, trayTarget, setPulse } = useWalk();
-  const [src, setSrc] = useState(null);
-  const inWalk = has(p.id);
-  const btn = useRef(null);
-  const toggle = () => {
-    if (inWalk) return remove(p.id);
-    add(p.id);
-    requestAnimationFrame(() => flyToTray({ from: btn.current, img: src, target: trayTarget.current, reduce, onDone: () => setPulse(x => x + 1) }));
-  };
-  return (
-    <article id={`place-${p.id}`} tabIndex={-1} data-card={i} aria-roledescription="スライド" aria-label={`${i + 1} / ${n} ${p.sign}`}
-      className="yd-card snap-start shrink-0 w-[calc(100%-18px)] md:w-full outline-none">
-      <div className="md:grid md:grid-cols-12 md:gap-10 md:items-stretch md:bg-paper">
-        {/* 写真 */}
-        <div className="relative aspect-[16/10] md:aspect-auto md:col-span-7 md:h-[min(460px,52vh)] overflow-hidden">
-          <CardPhoto p={p} load={load} reduce={reduce} onSrc={setSrc} />
-          {p.pick === 'student' && <span className="absolute z-10 left-3 top-3 border-2 border-blue bg-paper text-blue text-[11px] font-bold px-2 py-0.5">留学生のおすすめ <span lang="ko" className="ko font-normal">유학생 추천</span></span>}
-        </div>
-        {/* 文：상호・한 줄 추천・버튼（スマホでは、いま見ているカードの文だけ） */}
-        <div className={`md:col-span-5 flex flex-col pt-4 md:pt-2 md:pb-2 transition-opacity duration-200 ${active ? '' : 'max-md:opacity-0'}`}>
-          <p className="flex items-center gap-1.5 text-[11px] font-bold text-muted">
-            <span className="w-4 h-4 rounded-full grid place-items-center" style={{ background: KIND[p.type].color }} dangerouslySetInnerHTML={{ __html: kindIcon(p.type, 10) }} />
-            No.{noOf(p)} · {KIND[p.type].ja}<span lang="ko" className="ko font-normal">{KIND[p.type].ko}</span>
-            {p.pick !== 'student' && <span className="ml-auto border border-ink/30 px-1.5 py-px text-[10px]">制作者のおすすめ <span lang="ko" className="ko font-normal">제작자 추천</span></span>}
-          </p>
-          <p lang="ko" className={`ko font-extrabold leading-none mt-2 md:mt-4 ${p.sign.length > 6 ? 'text-[clamp(26px,3.2vw,44px)]' : 'text-[clamp(32px,4vw,56px)]'}`}>{p.sign}</p>
-          <p className="text-[12px] md:text-[13px] font-bold text-muted mt-1.5">{p.reading}</p>
-          <p className="font-mincho font-extrabold text-[18px] md:text-[clamp(20px,2vw,28px)] leading-snug mt-3 md:mt-5">{p.reason.ja}
-            <span lang="ko" className="ko block font-sans font-medium text-muted text-[13px] md:text-[14px] mt-1">{p.reason.ko}</span></p>
-          <div className="mt-4 md:mt-auto flex gap-2">
-            <button ref={btn} type="button" onClick={toggle} aria-pressed={inWalk}
-              className={`flex-[1.3] min-h-[52px] inline-flex items-center justify-center gap-1.5 rounded-full px-3 ${inWalk ? 'bg-ink text-paper' : 'bg-blue text-white hover:bg-blue-dark'}`}>
-              {inWalk ? <IconCheck className="w-5 h-5" /> : <IconHeartPlus className="w-5 h-5" />}
-              <span className="flex flex-col text-left leading-tight"><span className="text-[14px] font-bold">{inWalk ? '入れました' : '行きたい'}</span><span lang="ko" className="ko text-[10px] opacity-80">{inWalk ? '담았어요' : '가고 싶어요'}</span></span>
-            </button>
-            <button type="button" onClick={() => onMap(p.id, `place-${p.id}`)} className="flex-1 min-h-[52px] inline-flex items-center justify-center gap-1.5 rounded-full border border-ink/25 px-3 hover:border-ink">
-              <IconMap className="w-5 h-5" /><Bi ja="地図" ko="지도" className="text-[14px] font-bold leading-tight text-left" subClass="text-[10px]" />
-            </button>
-            <button type="button" onClick={() => onMore(p)} className="flex-1 min-h-[52px] inline-flex items-center justify-center rounded-full border border-ink/25 px-3 hover:border-ink">
-              <Bi ja="くわしく" ko="자세히" className="text-[14px] font-bold leading-tight" subClass="text-[10px]" />
-            </button>
-          </div>
-        </div>
-      </div>
-    </article>
-  );
-}
-
 // ---------- 「くわしく」：住所・距離・出典など（下から出るシート）----------
 export function DetailSheet({ p, onClose, onMap, reduce, back = { ja: 'カードに戻る', ko: '카드로 돌아가기' } }) {
   const box = useRef(null);
@@ -318,6 +263,18 @@ export default function FoodCafe({ onMap, reduce }) {
   // キーボード（← →）：このセクションを操作しているときだけ
   useArrowKeys(section, () => step(-1), () => step(1));
 
+  // 並びの高さは「いま選んでいるカード」に合わせる（短いカードの下に大きな空きを作らない）
+  //  → 前・次の矢印は、いつもボタンのすぐ下（約 20px）に来る
+  const [trackH, setTrackH] = useState(null);
+  useLayoutEffect(() => {
+    const t = track.current; const c = t?.querySelectorAll(':scope > [data-card]')[cur];
+    if (!c) return;
+    const set = () => setTrackH(c.offsetHeight + 4);
+    set();
+    const ro = new ResizeObserver(set); ro.observe(c);
+    return () => ro.disconnect();
+  }, [cur, tab]);
+
   return (
     <section ref={section} id="sec-foodcafe" className="scroll-mt-[72px] md:scroll-mt-24 mb-24 md:mb-32" aria-roledescription="カルーセル" aria-label="ごはんとカフェ">
       <div className="flex items-end justify-between gap-3 mb-5">
@@ -338,7 +295,8 @@ export default function FoodCafe({ onMap, reduce }) {
       </div>
       {/* 横に並ぶカード（スマホは次のカードの端が少し見える） */}
       <div ref={track} onScroll={onScroll} role="tabpanel" tabIndex={0} aria-label={`${tab === 'food' ? 'ごはん' : 'カフェ'} ${cur + 1} / ${list.length}`}
-        className="yd-track relative flex gap-3 md:gap-8 overflow-x-auto snap-x snap-mandatory -mx-4 px-4 md:mx-0 md:px-0 scroll-px-4 md:scroll-px-0 pb-1 outline-none">
+        style={{ height: trackH ?? undefined, transition: reduce ? 'none' : 'height .25s ease' }}
+        className="yd-track relative flex items-start gap-3 md:gap-8 overflow-x-auto overflow-y-hidden snap-x snap-mandatory -mx-4 px-4 md:mx-0 md:px-0 scroll-px-4 md:scroll-px-0 pb-1 outline-none">
         {list.map((p, i) => (
           <Card key={`${tab}-${p.id}`} p={p} i={i} n={list.length} active={i === cur} load={Math.abs(i - cur) <= 1} reduce={reduce} onMap={onMap} onMore={setMore} />
         ))}

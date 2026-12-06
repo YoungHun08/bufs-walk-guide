@@ -119,7 +119,7 @@ export const OTHERS = [
     src: { ja: '金井区文化観光', ko: '금정구 문화관광' },
     photoPick: { main: [{ i: 4, a: '금정사계(GEUMJEONGSAGYE)' }] }, gpid: 'ChIJ4SoAj-eRaDURI0tQg6S1Mas', lat: 35.257037, lng: 129.084328 }),
   mini({ id: 'bufs', no: 13, type: 'spot', sign: '부산외국어대학교', reading: 'プサン外国語大学',
-    reason: { ja: '芝生広場から朝日を。', ko: '잔디광장에서 보는 일출.' },
+    reason: { ja: '芝生広場の向こうに、山の稜線。', ko: '잔디광장 너머로 이어지는 산 능선.' },
     lead: { ja: '芝生広場から、会東水源地のあいだに昇る朝日が見られると大学が紹介しています。', ko: '잔디광장에서 회동수원지 사이로 떠오르는 일출을 볼 수 있다고 대학이 소개했어요.' },
     postcard: { ja: '芝生広場で朝日', ko: '잔디광장 일출' },
     addr: { ko: '부산 금정구 금샘로485번길 65', ja: '釜山市金井区 クムセム路485番ギル65（南山洞）' },

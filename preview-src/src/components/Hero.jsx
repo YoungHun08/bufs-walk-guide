@@ -74,7 +74,7 @@ function usePhoto(p, want) {
 function CoverFront() {
   const [ph, err] = usePhoto({ gpid: COVER_PHOTO.gpid }, COVER_PHOTO.want);
   const src = usePhotoUrl(ph, 1000);
-  const counts = ['food', 'cafe', 'spot'].map(k => [k, ALL.filter(p => p.type === k && p.pick !== 'student').length]);
+  const counts = ['food', 'cafe', 'spot'].map(k => [k, ALL.filter(p => p.type === k).length]);
   return (
     <div className="absolute inset-0 bg-[#f8f4ec] text-ink overflow-hidden flex flex-col px-[7%] pt-[6%] pb-[5%] border border-ink/10">
       {/* 背（とじ側）の折り目と影 */}
@@ -101,7 +101,8 @@ function CoverFront() {
             {ph && src ? <PooledImg src={src} alt="釜山外大の芝生広場" className="absolute inset-0 w-full h-full object-cover" />
               : <span className="absolute inset-0 grid place-items-center text-muted text-[11px]">{err ? '写真を読み込めませんでした' : '写真を読み込み中…'}</span>}
           </figure>
-          {ph && <Credit authors={ph.authors} className="mt-1.5" />}
+          {ph && <p className="mt-1.5 text-[10.5px] leading-snug"><span className="font-bold">昼の芝生広場。向こうに山の稜線が続く。</span><span lang="ko" className="ko block text-muted text-[10px]">낮의 잔디광장, 그 너머로 산 능선이 이어져요.</span></p>}
+          {ph && <Credit authors={ph.authors} className="mt-0.5" />}
           <p className="mt-[6%] font-mincho font-extrabold text-[clamp(15px,1.45vw,20px)] leading-snug">釜山外大から、<br />ちょっと寄り道。</p>
           <p lang="ko" className="ko text-muted text-[11px] mt-1">부산외대에서, 잠깐 동네 한 바퀴</p>
         </div>
@@ -115,7 +116,7 @@ function CoverFront() {
               <span className="w-2 h-2 rounded-full" style={{ background: KIND[k].color }} />{KIND[k].ja} {n}<span lang="ko" className="ko font-normal text-muted">{KIND[k].ko}</span>
             </li>
           ))}
-          <li className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-blue" />留学生の行きつけ 1</li>
+          <li className="basis-full inline-flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-blue" />ごはんのうち 1 軒は留学生の行きつけ<span lang="ko" className="ko font-normal text-muted">식당 중 1곳은 유학생 단골집</span></li>
         </ul>
         <span className="shrink-0 w-[60px] h-[60px] rounded-full bg-blue text-white grid place-items-center text-[11px] font-bold leading-tight text-center shadow-[0_6px_14px_-6px_rgba(0,0,0,.55)] rotate-[-10deg] transition-transform duration-300 group-hover:rotate-[4deg] group-hover:scale-110">めくる<br /><span lang="ko" className="ko font-normal text-[9.5px]">넘기기</span></span>
       </div>
@@ -216,8 +217,16 @@ function EndPage({ onMap }) {
     <div className="absolute inset-0 bg-ink text-paper flex flex-col justify-between p-[8%]">
       <p className="text-[12px] font-bold tracking-[.2em] text-paper/60">VOL.01 · END</p>
       <div>
-        <p className="font-mincho font-extrabold text-[clamp(26px,2.6vw,36px)] leading-snug">気になる場所は、<br />見つかりましたか。</p>
+        <p className="font-mincho font-extrabold text-[clamp(24px,2.4vw,34px)] leading-snug">気になる場所は、<br />見つかりましたか。</p>
         <p lang="ko" className="ko text-paper/60 text-[13px] mt-2">마음에 드는 곳을 찾았나요?</p>
+        {/* 留学生インタビューの答え（要約） */}
+        <figure className="mt-[8%] m-0 border-l-2 border-blue pl-4">
+          <blockquote className="m-0">
+            <p className="font-mincho font-bold text-[clamp(14px,1.35vw,17px)] leading-[1.7]">韓国語を学びはじめたころは、まわりの人たちが助けてくれました。おかげで友だちもたくさんできました。</p>
+            <p lang="ko" className="ko text-paper/70 text-[12px] leading-snug mt-1.5">한국어를 처음 배울 때 주변 사람들이 도와줬어요. 덕분에 친구도 많이 사귀었어요.</p>
+          </blockquote>
+          <figcaption className="mt-2 text-[10.5px] text-paper/50 leading-snug">— 釜山外大の日本人留学生（インタビューの答えを要約）<span lang="ko" className="ko block">부산외대 일본인 유학생 인터뷰 답변 요약</span></figcaption>
+        </figure>
       </div>
       <button type="button" onClick={e => { e.stopPropagation(); onMap(null, null); }} className="inline-flex items-center justify-center gap-2 rounded-full bg-paper text-ink min-h-[52px] px-5">
         <IconMap className="w-5 h-5" /><Bi ja={`${ALL.length}か所を地図で見る`} ko={`${ALL.length}곳 지도에서 보기`} className="text-[14px] font-bold leading-tight text-left" subClass="text-[10px]" />
