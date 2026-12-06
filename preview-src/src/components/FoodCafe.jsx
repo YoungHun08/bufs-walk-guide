@@ -91,13 +91,13 @@ function Voice({ p, big }) {
 // 写真の上に貼る「留学生の声」のメモ（雑誌の切り抜き風）
 function VoiceNote({ p }) {
   return (
-    <figure className="absolute z-[6] left-6 bottom-12 m-0 max-w-[58%] pointer-events-none" style={{ transform: 'rotate(-1.2deg)' }}>
+    <figure className="absolute z-[6] left-6 bottom-12 m-0 w-max max-w-[60%] pointer-events-none" style={{ transform: 'rotate(-1.2deg)' }}>
       {/* マスキングテープ */}
       <span aria-hidden className="absolute -top-3 left-8 w-24 h-6 bg-[#e9dcc0]/85 shadow-sm" style={{ transform: 'rotate(-4deg)' }} />
       <div className="bg-paper shadow-[0_10px_30px_-8px_rgba(0,0,0,.45)] px-6 pt-6 pb-5">
         <span aria-hidden className="block font-mincho font-extrabold text-blue text-[44px] leading-none -mb-3">“</span>
         <blockquote className="m-0">
-          <p className="font-mincho font-extrabold leading-[1.5] text-[clamp(20px,1.9vw,28px)]">
+          <p className="font-mincho font-extrabold leading-[1.5] text-[clamp(17px,1.55vw,24px)]">
             {p.quote.ja.split(/(?<=、)/).map((t, k) => <span key={k} className="inline-block">{t}</span>)}</p>
           <p lang="ko" className="ko text-[14px] text-ink/75 mt-2 leading-snug">“{p.quote.ko}”</p>
         </blockquote>
@@ -110,7 +110,7 @@ function VoiceNote({ p }) {
 // 表紙の「めくる」と同じ青い丸シール
 function StudentSticker() {
   return (
-    <span className="absolute z-[6] right-5 top-5 w-[92px] h-[92px] rounded-full bg-blue text-white grid place-items-center text-center shadow-[0_6px_16px_-6px_rgba(0,0,0,.5)] pointer-events-none" style={{ transform: 'rotate(8deg)' }}>
+    <span className="absolute z-[6] left-5 top-5 w-[92px] h-[92px] rounded-full bg-blue text-white grid place-items-center text-center shadow-[0_6px_16px_-6px_rgba(0,0,0,.5)] pointer-events-none" style={{ transform: 'rotate(-8deg)' }}>
       <span className="text-[13px] font-bold leading-tight">留学生の<br />行きつけ<span lang="ko" className="ko block font-normal text-[10px] mt-0.5 opacity-90">유학생 단골</span></span>
     </span>
   );
