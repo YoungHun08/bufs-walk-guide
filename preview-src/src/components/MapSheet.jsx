@@ -129,7 +129,7 @@ export default function MapSheet({ mode, onClose, onGoto, reduce }) {
     const focusFirst = mode.focusId && pts.length === 1;
     g.event.addListenerOnce(map, 'idle', () => {
       if (map.getZoom() > 17) map.setZoom(17);
-      if (focusFirst && map.getZoom() < 16) { map.setZoom(16); map.panTo(pts[0]); map.panBy(0, -80); }
+      if (focusFirst) { if (map.getZoom() < 16) map.setZoom(16); map.panTo(pts[0]); map.panBy(0, -110); } // 選んだ場所を中央に
     });
     fitted.current = true;
   }, [status, filter]);
