@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import NoPhoto from './NoPhoto.jsx';
 import { useArrowKeys } from '../carousel.jsx';
 import gsap from 'gsap';
@@ -16,6 +16,26 @@ import { useNav } from '../nav.jsx';
 const SPREAD_PAGES = new Proxy({}, { get: () => true }); // すべての場所に下の誌面がある
 
 // ================= 写真 =================
+// 本のページは、めくるたびに入れ物が変わって作り直される。
+// 新しい <img> を置くと一瞬空になるので、読み込み済みの <img> 自体を取っておいて付け替える。
+const imgPool = new Map();   // src → { el, busy }
+function PooledImg({ src, alt = '', className }) {
+  const box = useRef(null);
+  useLayoutEffect(() => {
+    let e = imgPool.get(src);
+    if (!e || e.busy) {
+      const el = new Image(); el.decoding = 'sync'; el.draggable = false; el.src = src;
+      e = { el, busy: false };
+      if (!imgPool.has(src)) imgPool.set(src, e);
+    }
+    e.busy = true;
+    e.el.alt = alt; e.el.className = className;
+    box.current.appendChild(e.el);
+    return () => { e.busy = false; e.el.remove(); };
+  }, [src]);
+  return <span ref={box} className="contents" />;
+}
+
 // 写真の行き先 URL（一度わかれば次からは最初の描画ですぐ出る）
 function usePhotoUrl(ph, w = 1000) {
   const [u, setU] = useState(() => (ph ? peekPhotoUrl(ph, w) : null));
@@ -76,7 +96,7 @@ function CoverFront() {
         {/* アーチ形の写真 */}
         <div className="flex flex-col min-h-0">
           <figure className="relative flex-1 min-h-0 overflow-hidden rounded-t-full bg-paper2">
-            {ph && src ? <img src={src} alt="釜山外大の芝生広場" decoding="sync" className="absolute inset-0 w-full h-full object-cover" draggable="false" />
+            {ph && src ? <PooledImg src={src} alt="釜山外大の芝生広場" className="absolute inset-0 w-full h-full object-cover" />
               : <span className="absolute inset-0 grid place-items-center text-muted text-[11px]">{err ? '写真を読み込めませんでした' : '写真を読み込み中…'}</span>}
           </figure>
           {ph && <Credit authors={ph.authors} className="mt-1.5" />}
@@ -146,7 +166,7 @@ function PlacePage({ p, showQuote, onMap, reduce }) {
     <div id={`book-${p.id}`} tabIndex={-1} className="yd-card absolute inset-0 bg-paper flex flex-col outline-none">
       {/* 写真 */}
       <div className="relative h-[40%] shrink-0 overflow-hidden bg-paper2">
-        {ph && src ? <img src={src} alt="" decoding="sync" className="absolute inset-0 w-full h-full object-cover" draggable="false" />
+        {ph && src ? <PooledImg src={src} className="absolute inset-0 w-full h-full object-cover" />
           : p.gpid && !phErr ? <span className="absolute inset-0 grid place-items-center text-[11px] text-muted animate-pulse">写真を読み込み中…</span>
             : <NoPhoto p={p} small failed={!!p.gpid} />}
         {ph && <span aria-hidden className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black/45 to-transparent" />}
