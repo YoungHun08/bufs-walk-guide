@@ -294,8 +294,9 @@ export default function Hero({ onMap, reduce }) {
     const st = { a: from };
     const draw = () => {
       const t = Math.abs(st.a - from) / 180;                 // 0 → 1
-      const lift = Math.sin(t * Math.PI);                    // 真ん中でいちばん浮く
-      el.style.transform = `rotateY(${st.a}deg) translateZ(${(lift * 18).toFixed(1)}px)`;
+      const lift = Math.sin(t * Math.PI);                    // 真ん中でいちばん浮く（影の濃さに使う）
+      // 背（とじ目）から離れないよう、回すだけ（前に浮かせると、遠近で紙が大きくずれて見える）
+      el.style.transform = `rotateY(${st.a}deg)`;
       if (front) front.style.opacity = Math.min(1, t * 2).toFixed(3);
       if (back) back.style.opacity = (t < 0.5 ? 1 : Math.max(0, 1 - (t - 0.5) * 2)).toFixed(3);
       if (under) under.style.opacity = ((1 - t) * lift * 1.6).toFixed(3);          // めくれた紙の下にできる影
@@ -351,7 +352,7 @@ export default function Hero({ onMap, reduce }) {
     <section id="top" className="mx-auto max-w-[1360px] px-4 md:px-8 pt-6 md:pt-10 pb-16 md:pb-24">
       <div className="grid md:grid-cols-12 gap-6 md:gap-10 items-center">
         <div className="md:col-span-8">
-          <div className="relative mx-auto w-full md:w-[min(100%,880px)] touch-pan-y" style={{ perspective: '2400px' }} onPointerDown={onDown} onPointerUp={onUp}>
+          <div className="relative mx-auto w-full md:w-[min(100%,880px)] touch-pan-y" style={{ perspective: '3200px' }} onPointerDown={onDown} onPointerUp={onUp}>
             <div ref={book} className={`relative ${mobile ? 'w-[min(100%,380px)] mx-auto aspect-[5/7]' : 'w-full aspect-[10/7]'}`}
               style={{ transform: mobile ? undefined : 'translateX(-25%)', transformStyle: 'preserve-3d' }}>
               {/* 閉じた本：机に置いた影と、紙の厚み（小口） */}
@@ -371,9 +372,11 @@ export default function Hero({ onMap, reduce }) {
                 <div ref={leaf} className={`absolute top-0 bottom-0 z-20 ${mobile ? 'inset-x-0' : turn.d > 0 ? 'left-1/2 right-0' : 'left-0 right-1/2'}`}
                   style={{ transformOrigin: mobile || turn.d > 0 ? 'left center' : 'right center', transformStyle: 'preserve-3d' }}>
                   <div className="absolute inset-0 shadow-paper" style={{ backfaceVisibility: 'hidden' }}>{render(leafFront)}
+                    {!mobile && <span aria-hidden className={turn.d > 0 ? 'yd-gutter-r' : 'yd-gutter-l'} />}
                     <span data-shade="front" aria-hidden className="absolute inset-0 z-10 pointer-events-none opacity-0"
                       style={{ background: `linear-gradient(${mobile || turn.d > 0 ? 'to right' : 'to left'}, rgba(0,0,0,.28), rgba(0,0,0,.10) 40%, rgba(255,255,255,.06))` }} /></div>
                   <div className="absolute inset-0 shadow-paper bg-paper" style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}>{mobile ? null : render(leafBack)}
+                    {!mobile && <span aria-hidden className={turn.d > 0 ? 'yd-gutter-l' : 'yd-gutter-r'} />}
                     <span data-shade="back" aria-hidden className="absolute inset-0 z-10 pointer-events-none"
                       style={{ background: `linear-gradient(${turn.d > 0 ? 'to left' : 'to right'}, rgba(0,0,0,.26), rgba(0,0,0,.08) 45%, transparent)` }} /></div>
                 </div>
