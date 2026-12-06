@@ -140,7 +140,7 @@ export const OTHERS = [
     photoPick: { main: [{ i: 3, a: 'HD Kim' }] }, gpid: 'ChIJWyOTUgCXaDURIVSd8zW81uk', approx: true, lat: 35.278087, lng: 129.054047 }),
   // ---- 2026-12 追加（出典：金井区「한눈에 보는 금정맛집」、韓国観光公社、釜山広域市）----
   mini({ id: 'iraira', no: 5, type: 'food', sign: '이랴이랴', reading: 'イリャイリャ（南山店）',
-    reason: { ja: '牛カルビを、炭火で焼く。', ko: '소갈빗살을 구워 먹는 집.' },
+    reason: { ja: '牛カルビを、塩か味付けで焼く。', ko: '소갈빗살을 소금·양념으로 굽는 집.' },
     lead: { ja: '牛カルビ（갈빗살）の塩焼き・味付け焼きと、牛バラ入りスンドゥブ鍋が主なメニュー。', ko: '소갈빗살 소금·양념구이와 우삼겹순두부전골이 주요 메뉴.' },
     postcard: { ja: '牛カルビを焼く', ko: '소갈빗살 굽기' },
     addr: { ko: '부산 금정구 중앙대로 1975', ja: '釜山市金井区 中央大路1975（南山洞）' },
