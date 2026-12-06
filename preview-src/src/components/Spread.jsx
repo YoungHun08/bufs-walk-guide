@@ -7,6 +7,7 @@ import { KIND, kindIcon, noOf, straight, fmt, BUFS_POINT } from '../data.js';
 import { loadPhotoList, photoSrc, pickBy } from '../google.js';
 import { useWalk } from '../walk.jsx';
 import { flyToTray } from '../fly.js';
+import NoPhoto from './NoPhoto.jsx';
 
 // 写真を読み込んで、この場所の「場面」に必要な写真を選ぶ
 function usePlacePhotos(p) {
@@ -162,11 +163,10 @@ function SingleStage({ p, reduce, onMainSrc }) {
   const cur = i === 0 ? set?.main : list?.[i - 1];
   if (!p.gpid) {
     return (
-      <div ref={ref} className="relative overflow-hidden aspect-[4/3] bg-[repeating-linear-gradient(135deg,#ebe4d6_0_12px,#e5ddcd_12px_24px)]">
-        <NamePlate p={p} dark />
-        <div className="absolute inset-0 grid place-items-center text-center px-6">
-          <span className="text-[13px] font-bold text-muted leading-snug">写真は撮影予定<span lang="ko" className="ko block font-normal text-[12px]">사진 촬영 예정</span></span>
-        </div>
+      <div ref={ref} className="relative overflow-hidden aspect-[4/3]">
+        <NoPhoto p={p} />
+        {p.sv && <span aria-hidden className="absolute inset-x-0 top-0 h-1/2 z-10 pointer-events-none bg-gradient-to-b from-black/55 to-transparent" />}
+        <NamePlate p={p} dark={!p.sv} />
       </div>
     );
   }

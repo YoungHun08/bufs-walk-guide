@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import NoPhoto from './NoPhoto.jsx';
 import gsap from 'gsap';
 import Bi from './Bi.jsx';
 import Credit from './Credit.jsx';
@@ -116,8 +117,7 @@ function PlacePage({ p, showQuote, onMap, reduce }) {
       <div className="relative h-[40%] shrink-0 overflow-hidden bg-paper2">
         {ph ? <img src={photoSrc(ph, 1000)} alt="" className="absolute inset-0 w-full h-full object-cover" draggable="false" />
           : p.gpid ? <span className="absolute inset-0 grid place-items-center text-[11px] text-muted animate-pulse">写真を読み込み中…</span>
-            : <span className="absolute inset-0 grid place-items-center text-center px-4 bg-[repeating-linear-gradient(135deg,#ebe4d6_0_10px,#e5ddcd_10px_20px)]">
-                <span className="text-[12px] font-bold text-muted leading-snug">写真は撮影予定<span lang="ko" className="ko block font-normal text-[11px]">사진 촬영 예정</span></span></span>}
+            : <NoPhoto p={p} small />}
         {ph && <span aria-hidden className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black/45 to-transparent" />}
         {ph && <div className="absolute inset-x-0 bottom-0 px-3 py-1.5"><Credit authors={ph.authors} dark /></div>}
         <span className={`absolute left-3 top-3 text-[11px] font-bold px-2 py-0.5 ${p.pick === 'student' ? 'border-2 border-blue bg-paper text-blue' : 'bg-paper/95 text-ink border border-ink/30'}`}>

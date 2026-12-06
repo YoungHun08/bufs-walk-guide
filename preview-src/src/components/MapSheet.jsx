@@ -7,7 +7,7 @@ import { loadMaps, onMapsAuthFailure } from '../google.js';
 import { useWalk } from '../walk.jsx';
 
 // 地図の色を紙の誌面に合わせて落ち着かせる（Google マップの「スタイル」機能）
-const STYLE = [
+export const STYLE = [
   { elementType: 'geometry', stylers: [{ color: '#f1ece2' }] },
   { elementType: 'labels.text.fill', stylers: [{ color: '#6b665c' }] },
   { elementType: 'labels.text.stroke', stylers: [{ color: '#f6f2ea' }] },

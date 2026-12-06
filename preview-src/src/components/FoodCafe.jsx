@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import Bi from './Bi.jsx';
 import Credit from './Credit.jsx';
 import { InfoCard } from './Spread.jsx';
+import NoPhoto from './NoPhoto.jsx';
 import { IconLeft, IconRight, IconMap, IconHeartPlus, IconCheck, IconSign, IconX } from './Icons.jsx';
 import { ALL, KIND, kindIcon, noOf } from '../data.js';
 import { loadPhotoList, photoSrc, pickBy } from '../google.js';
@@ -43,13 +44,7 @@ function CardPhoto({ p, load, reduce, onSrc }) {
   }, [sign]);
   const cur = sign && set?.sign ? set.sign : set?.main;
 
-  if (!p.gpid) {
-    return (
-      <div className="relative w-full h-full grid place-items-center text-center px-6 bg-[repeating-linear-gradient(135deg,#ebe4d6_0_12px,#e5ddcd_12px_24px)]">
-        <span className="text-[13px] font-bold text-muted leading-snug">写真は撮影予定<span lang="ko" className="ko block font-normal text-[12px]">사진 촬영 예정</span></span>
-      </div>
-    );
-  }
+  if (!p.gpid) return <div className="relative w-full h-full"><NoPhoto p={p} /></div>;
   return (
     <div className="relative w-full h-full bg-paper2 overflow-hidden">
       {!set && <span className="absolute inset-0 grid place-items-center text-[12px] text-muted">{err ? '写真を読み込めませんでした' : load ? '写真を読み込み中…' : ''}</span>}
