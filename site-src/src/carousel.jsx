@@ -47,7 +47,11 @@ export const EASE = {
   // 終わりでやわらかく止まる（お店のカード）
   outCubic: t => 1 - Math.pow(1 - t, 3),
   // 最初に大きく動き、最後はぴたりと止まる（名所の風景）
-  outQuint: t => 1 - Math.pow(1 - t, 5)
+  outQuint: t => 1 - Math.pow(1 - t, 5),
+  // ゆっくり動き出して、ゆっくり止まる（お店のカード）
+  inOutCubic: t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
+  // もう少しためて動く（名所の風景）
+  inOutQuart: t => (t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2)
 };
 
 // ---------- 横並びのトラック（CSS スクロールスナップ）----------

@@ -242,8 +242,8 @@ export default function FoodCafe({ onMap, reduce }) {
   const cur = idx[tab];
   const setCur = useCallback(j => setIdx(o => (o[tab] === j ? o : { ...o, [tab]: j })), [tab]);
 
-  // お店を 1 軒めくる：写真と文が 1 枚のカードとして横へ。ボタン・キーは約 320ms で最後にやわらかく止まる
-  const { track, goTo, step, onScroll, leftOf } = useTrack({ n: list.length, cur, setCur, reduce, ms: 320, ease: EASE.outCubic });
+  // お店を 1 軒めくる：写真と文が 1 枚のカードとして横へ。ボタン・キーは約 0.6 秒、ゆっくり動き出してゆっくり止まる
+  const { track, goTo, step, onScroll, leftOf } = useTrack({ n: list.length, cur, setCur, reduce, ms: 600, ease: EASE.inOutCubic });
 
   // タブ（ごはん ↔ カフェ）を切り替える：同じ場所で、約 150ms の軽いフェード（めくる動きとは別もの）
   const firstTab = useRef(true);

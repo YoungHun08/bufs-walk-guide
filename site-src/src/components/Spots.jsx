@@ -62,7 +62,7 @@ function Caption({ p, on, reduce, onMap, onMore, src }) {
   return (
     // 5 か所ぶんを同じ場所に重ねておく → いちばん長い名前に高さがそろい、めくっても下が動かない
     <div {...(on ? {} : { inert: '' })} aria-hidden={!on}
-      className={`[grid-area:1/1] md:grid md:grid-cols-12 md:gap-10 md:items-end ${reduce ? '' : 'transition-[opacity,visibility] duration-200 ease-out'} ${on ? 'opacity-100 visible' : 'opacity-0 invisible'}`}>
+      className={`[grid-area:1/1] md:grid md:grid-cols-12 md:gap-10 md:items-end ${reduce ? '' : 'transition-[opacity,visibility] duration-300 ease-out'} ${on ? 'opacity-100 visible' : 'opacity-0 invisible'}`}>
       <div className="md:col-span-8">
         <p className="flex items-center gap-1.5 text-[11px] font-bold text-muted">
           <span className="w-4 h-4 rounded-full grid place-items-center" style={{ background: KIND.spot.color }} dangerouslySetInnerHTML={{ __html: kindIcon('spot', 10) }} />
@@ -109,8 +109,8 @@ export default function Spots({ onMap, reduce }) {
       par.style.transform = `translate3d(${(-off * w * 0.07).toFixed(1)}px,0,0)`;
     });
   };
-  // 風景が横から入ってきて、枠にぴたりと止まる：ボタン・キーは約 460ms、最後にしっかり減速
-  const { track, goTo, step, onScroll, leftOf } = useTrack({ n: LIST.length, cur, setCur, reduce, ms: 460, ease: EASE.outQuint, onFrame });
+  // 風景が横から入ってきて、枠にぴたりと止まる：ボタン・キーは約 0.8 秒、ゆっくり入ってきて静かに止まる
+  const { track, goTo, step, onScroll, leftOf } = useTrack({ n: LIST.length, cur, setCur, reduce, ms: 780, ease: EASE.inOutQuart, onFrame });
 
   // 地図・はがき・目次から「この場所」を開く（1 枚目を通らず、その写真を直接）
   useEffect(() => {
