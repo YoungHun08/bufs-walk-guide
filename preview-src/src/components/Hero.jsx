@@ -281,7 +281,7 @@ export default function Hero({ onMap, reduce }) {
   };
   const jump = i => { if (!open) setOpen(true); const to = mobile ? i : i - (i % 2); flip(to > page ? 1 : -1, to); };
 
-  // 紙がめくれる動き：表紙と同じ 1 秒・ゆっくり始まりゆっくり止まる曲線。
+  // 紙がめくれる動き：約 1.1 秒。途中で急に速くならない、やわらかい曲線（sine）で、ふわっと持ち上がってそっと着地する。
   // 角度に合わせて、紙の表と裏の陰・下のページに落ちる影・紙の浮き上がりを少しずつ変える。
   useLayoutEffect(() => {
     if (!turn || !leaf.current) return;
@@ -302,7 +302,7 @@ export default function Hero({ onMap, reduce }) {
     };
     draw();
     const tw = gsap.to(st, {
-      a: to, duration: 1, ease: 'power3.inOut', onUpdate: draw,
+      a: to, duration: 1.1, ease: 'sine.inOut', onUpdate: draw,
       onComplete: () => { if (under) under.style.opacity = 0; if (land) land.style.opacity = 0; setPage(turn.to); setTurn(null); }
     });
     return () => tw.kill();
