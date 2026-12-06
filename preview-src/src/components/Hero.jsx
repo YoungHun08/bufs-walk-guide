@@ -25,29 +25,46 @@ function usePhoto(p, want) {
   return [ph, err];
 }
 
-// ================= 表紙（表）：黒地に大きな「寄り道」、中央に実際の看板の写真 =================
+// ================= 表紙（表）：紙の地に縦書きの「寄り道」、アーチ形の窓に大学の風景 =================
 function CoverFront() {
   const [ph, err] = usePhoto({ gpid: COVER_PHOTO.gpid }, COVER_PHOTO.want);
+  const counts = [['food', 3], ['cafe', 3], ['spot', 3]];
   return (
-    <div className="absolute inset-0 bg-ink text-paper flex flex-col p-[6%] overflow-hidden">
-      <div className="flex items-start justify-between text-[11px] font-bold">
-        <span>釜山外大から、ちょっと寄り道。<span lang="ko" className="ko block font-normal text-paper/60 text-[10px]">부산외대에서, 잠깐 동네 한 바퀴</span></span>
-        <span className="tracking-[.25em] text-paper/60">VOL.01</span>
+    <div className="absolute inset-0 bg-[#f8f4ec] text-ink overflow-hidden flex flex-col px-[7%] pt-[6%] pb-[5%] border border-ink/10">
+      {/* 上：号数 */}
+      <div className="flex items-baseline justify-between text-[10px] tracking-[.28em] font-bold">
+        <span>VOL.01</span>
+        <span className="text-muted">2026 WINTER</span>
       </div>
-      <p className="font-mincho font-extrabold leading-[.9] text-[clamp(64px,8.4vw,116px)] mt-[3%] relative z-10">寄り道</p>
-      <figure className="relative -mx-[6%] mt-[-4%] flex-1 min-h-0 overflow-hidden">
-        {ph ? <img src={photoSrc(ph, 1000)} alt="구포촌국수の看板" className="absolute inset-0 w-full h-full object-cover" draggable="false" />
-          : <span className="absolute inset-0 grid place-items-center text-paper/50 text-[12px]">{err ? '写真を読み込めませんでした' : '写真を読み込み中…'}</span>}
-        <span aria-hidden className="absolute inset-0 bg-gradient-to-b from-ink via-transparent via-30% to-ink/70" />
-        {ph && <figcaption className="absolute left-[6%] right-[6%] bottom-2"><Credit authors={ph.authors} dark /></figcaption>}
-      </figure>
-      <div className="pt-[4%] pr-[17%] border-t border-paper/25 flex items-end justify-between gap-3">
-        <span className="font-mincho font-extrabold text-[clamp(15px,1.5vw,20px)] leading-snug">看板をたよりに歩く
-          <span lang="ko" className="ko block font-sans font-normal text-paper/60 text-[11px]">간판을 따라 걷기</span></span>
-        <span className="text-[10px] text-paper/60 text-right leading-snug">店と名所 10か所<br /><span lang="ko" className="ko">가게와 명소 10곳</span></span>
+      <span aria-hidden className="block h-px bg-ink mt-2" />
+
+      <div className="relative flex-1 min-h-0 grid grid-cols-[auto_1fr] gap-[6%] mt-[6%]">
+        {/* 縦書きのタイトル */}
+        <h2 className="font-mincho font-extrabold leading-[.95] text-[clamp(58px,7.4vw,104px)] [writing-mode:vertical-rl] tracking-[.06em] select-none">寄り道</h2>
+        {/* アーチ形の写真 */}
+        <div className="flex flex-col min-h-0">
+          <figure className="relative flex-1 min-h-0 overflow-hidden rounded-t-full bg-paper2">
+            {ph ? <img src={photoSrc(ph, 1000)} alt="釜山外大の芝生広場" className="absolute inset-0 w-full h-full object-cover" draggable="false" />
+              : <span className="absolute inset-0 grid place-items-center text-muted text-[11px]">{err ? '写真を読み込めませんでした' : '写真を読み込み中…'}</span>}
+          </figure>
+          {ph && <Credit authors={ph.authors} className="mt-1.5" />}
+          <p className="mt-[6%] font-mincho font-extrabold text-[clamp(15px,1.45vw,20px)] leading-snug">釜山外大から、<br />ちょっと寄り道。</p>
+          <p lang="ko" className="ko text-muted text-[11px] mt-1">부산외대에서, 잠깐 동네 한 바퀴</p>
+        </div>
       </div>
-      <span aria-hidden className="yd-corner absolute right-0 bottom-0 w-[16%] aspect-square bg-blue" />
-      <span aria-hidden className="absolute right-[2.5%] bottom-[2%] text-white text-[10px] font-bold leading-tight text-right">めくる<span lang="ko" className="ko block font-normal">넘기기</span></span>
+
+      {/* 下：この号の中身 */}
+      <div className="mt-[6%] pt-[4%] border-t border-ink/20 flex items-end justify-between gap-3">
+        <ul className="flex flex-wrap gap-x-3 gap-y-1 text-[10.5px] font-bold">
+          {counts.map(([k, n]) => (
+            <li key={k} className="inline-flex items-center gap-1">
+              <span className="w-2 h-2 rounded-full" style={{ background: KIND[k].color }} />{KIND[k].ja} {n}<span lang="ko" className="ko font-normal text-muted">{KIND[k].ko}</span>
+            </li>
+          ))}
+          <li className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-blue" />留学生の行きつけ 1</li>
+        </ul>
+        <span className="shrink-0 w-12 h-12 rounded-full bg-blue text-white grid place-items-center text-[10px] font-bold leading-tight text-center">めくる<br /><span lang="ko" className="ko font-normal text-[9px]">넘기기</span></span>
+      </div>
     </div>
   );
 }

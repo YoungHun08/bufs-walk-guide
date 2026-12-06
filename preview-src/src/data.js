@@ -80,8 +80,8 @@ export const SELLAS = {
   lat: 35.270337, lng: 129.085359
 };
 
-// 表紙の写真（구포촌국수 の看板）
-export const COVER_PHOTO = { gpid: GUPOCHON.gpid, want: [{ i: 3, a: 'Woong e' }], place: '구포촌국수' };
+// 表紙の写真（釜山外大の芝生広場と空。Google マップの写真）
+export const COVER_PHOTO = { gpid: 'ChIJ9SDOYEr5IBURJUMErOuy4-s', want: [{ i: 6, a: 'Seung won Jeong (Alexandroseikof)' }, { i: 4 }], place: '부산외국어대학교' };
 
 // ---- ほかの場所（本のページと地図に出す。誌面の見開きは OK のあとでつくる）----
 // lead：公式情報で確認できた内容だけ。photoPick がないときは Google マップの 1 枚目の写真を使う。
