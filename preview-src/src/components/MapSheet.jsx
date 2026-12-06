@@ -51,7 +51,7 @@ const pinHtml = (p, { active, order }) => {
   return `<span class="yd-pin ${active ? 'is-active' : ''}" style="--c:${KIND[p.type].color};width:${size}px;height:${size}px">${kindIcon(p.type, active ? 22 : 18)}<b>${noOf(p)}</b>${order ? `<i>${order}</i>` : ''}</span>`;
 };
 
-const PAGES = { hello: true, gupochon: true, sellas: true }; // この試作で誌面がある場所
+const PAGES = new Proxy({}, { get: () => true }); // すべての場所に誌面がある
 
 export default function MapSheet({ mode, onClose, onGoto, reduce }) {
   const { walk } = useWalk();

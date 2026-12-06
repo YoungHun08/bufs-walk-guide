@@ -6,8 +6,7 @@ import MapSheet from './components/MapSheet.jsx';
 import { WalkTray, Postcard } from './components/Walk.jsx';
 import { WalkProvider, useWalk } from './walk.jsx';
 import { useReducedMotion } from './hooks.js';
-import { GUPOCHON, SELLAS, OTHERS, KIND, kindIcon, noOf } from './data.js';
-import { IconMap } from './components/Icons.jsx';
+import { ALL, KIND, kindIcon } from './data.js';
 
 function Header({ onMapAll, onPostcard }) {
   const { walk } = useWalk();
@@ -55,8 +54,7 @@ function Inner() {
     setMap(null);
     const el = document.getElementById(`place-${id}`);
     if (!el) return;
-    if (id === 'hello') { document.getElementById('top')?.scrollIntoView({ block: 'start' }); }
-    else el.scrollIntoView({ block: 'start' });
+    el.scrollIntoView({ block: 'start' });
     el.focus({ preventScroll: true }); el.classList.remove('yd-flash'); void el.offsetWidth; el.classList.add('yd-flash');
   };
 
@@ -74,27 +72,34 @@ function Inner() {
             </h2>
             <p className="text-[12px] font-bold tracking-[.3em] text-muted">TOWN</p>
           </header>
-          <div className="flex flex-col gap-20 md:gap-28">
-            <Spread p={GUPOCHON} onMap={openMap} reduce={reduce} />
-            <Spread p={SELLAS} flip onMap={openMap} reduce={reduce} />
-          </div>
-          {/* 試作で誌面がまだない場所 */}
-          <div className="mt-20 border-t border-rule pt-6">
-            <p className="text-[14px] font-bold">ほかの場所（OK のあと、同じ形の誌面にします）<span lang="ko" className="ko block font-normal text-muted text-[12px]">다른 장소 (OK 후 같은 형식의 페이지로 만들어요)</span></p>
-            <ul className="mt-3 grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8">
-              {OTHERS.map(p => (
-                <li key={p.id} className="flex items-center justify-between gap-3 border-b border-rule py-2.5">
-                  <span className="min-w-0 flex items-center gap-2.5">
-                    <span className="shrink-0 w-7 h-7 rounded-full grid place-items-center" style={{ background: KIND[p.type].color }} dangerouslySetInnerHTML={{ __html: kindIcon(p.type, 14) }} />
-                    <span className="min-w-0"><span lang="ko" className="ko block font-extrabold text-[16px] truncate">{p.sign}</span><span className="block text-[11px] text-muted truncate">No.{noOf(p)} · {p.reason.ja}</span></span>
-                  </span>
-                  <button type="button" onClick={() => openMap(p.id, null)} className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-ink/25 px-3 min-h-[44px] hover:border-ink">
-                    <IconMap className="w-4 h-4" /><Bi ja="地図" ko="지도" className="text-[12px] font-bold leading-tight" subClass="text-[9px]" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {/* 種類へのジャンプ */}
+          <nav aria-label="種類" className="-mt-4 mb-14 flex flex-wrap gap-2">
+            {['food', 'cafe', 'spot'].map(k => (
+              <a key={k} href={`#sec-${k}`} onClick={e => { e.preventDefault(); document.getElementById(`sec-${k}`)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); }}
+                className="inline-flex items-center gap-2 rounded-full border border-ink/20 bg-paper px-4 min-h-[44px] hover:border-ink">
+                <span className="w-5 h-5 rounded-full grid place-items-center" style={{ background: KIND[k].color }} dangerouslySetInnerHTML={{ __html: kindIcon(k, 12) }} />
+                <Bi ja={`${KIND[k].ja} ${ALL.filter(p => p.type === k).length}`} ko={KIND[k].ko} className="text-[14px] font-bold leading-tight" subClass="text-[10px]" />
+              </a>
+            ))}
+          </nav>
+          {/* 種類ごとに、すべての場所を誌面で（写真の左右を交互に） */}
+          {['food', 'cafe', 'spot'].map((k, si) => {
+            const list = ALL.filter(p => p.type === k);
+            return (
+              <div key={k} id={`sec-${k}`} className="scroll-mt-24 mb-24 md:mb-32">
+                <div className="flex items-center gap-3 mb-10 md:mb-14">
+                  <span className="w-9 h-9 rounded-full grid place-items-center" style={{ background: KIND[k].color }} dangerouslySetInnerHTML={{ __html: kindIcon(k, 18) }} />
+                  <p className="font-mincho font-extrabold text-[clamp(22px,2.4vw,32px)] leading-none">{KIND[k].ja}
+                    <span lang="ko" className="ko font-sans font-bold text-muted text-[13px] ml-2">{KIND[k].ko} · {list.length}곳</span></p>
+                  <span aria-hidden className="flex-1 h-px bg-rule" />
+                  <span className="text-[11px] font-bold tracking-[.25em] text-muted">{['EAT', 'CAFE', 'SEE'][si]}</span>
+                </div>
+                <div className="flex flex-col gap-20 md:gap-28">
+                  {list.map((p, i) => <Spread key={p.id} p={p} flip={i % 2 === 1} onMap={openMap} reduce={reduce} />)}
+                </div>
+              </div>
+            );
+          })}
         </section>
       </main>
       <footer className="border-t border-rule">
@@ -106,7 +111,7 @@ function Inner() {
           <div>
             <p>写真は Google マップに投稿された写真を、その場で読み込んで表示しています（保存していません）。撮影者名は各写真に記載しています。<span lang="ko" className="ko block">사진은 구글 지도에 올라온 사진을 그때그때 불러와 보여 줘요 (저장하지 않아요). 촬영자 이름은 각 사진에 적었어요.</span></p>
             <p className="mt-2">このサイトは Google マップ（Google Maps Platform）を使っています。<a className="underline" href="https://maps.google.com/help/terms_maps/" target="_blank" rel="noopener">Google マップ利用規約</a> · <a className="underline" href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google プライバシーポリシー</a></p>
-            <p className="mt-2">価格・営業時間・所要時間は、確認できていないため載せていません。距離は南山駅からの直線距離です。<span lang="ko" className="ko block">가격·영업시간·걸리는 시간은 싣지 않았어요. 거리는 남산역에서의 직선거리예요.</span></p>
+            <p className="mt-2">価格・営業時間・所要時間は、確認できていないため載せていません。距離は南山駅・釜山外大からの直線距離です。<span lang="ko" className="ko block">가격·영업시간·걸리는 시간은 싣지 않았어요. 거리는 남산역·부산외대에서의 직선거리예요.</span></p>
           </div>
         </div>
       </footer>

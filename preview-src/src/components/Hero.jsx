@@ -10,7 +10,7 @@ import { useWalk } from '../walk.jsx';
 import { flyToTray } from '../fly.js';
 import { useMedia } from '../hooks.js';
 
-const SPREAD_PAGES = { gupochon: true, sellas: true }; // 下に大きな誌面がある場所
+const SPREAD_PAGES = new Proxy({}, { get: () => true }); // すべての場所に下の誌面がある
 
 // ================= 写真 =================
 function usePhoto(p, want) {
@@ -108,7 +108,7 @@ function PlacePage({ p, showQuote, onMap, reduce }) {
   };
   const toSpread = e => { e.stopPropagation(); document.getElementById(`place-${p.id}`)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); };
   return (
-    <div id={p.id === 'hello' ? 'place-hello' : undefined} tabIndex={-1} className="yd-card absolute inset-0 bg-paper flex flex-col outline-none">
+    <div id={`book-${p.id}`} tabIndex={-1} className="yd-card absolute inset-0 bg-paper flex flex-col outline-none">
       {/* 写真 */}
       <div className="relative h-[40%] shrink-0 overflow-hidden bg-paper2">
         {ph ? <img src={photoSrc(ph, 1000)} alt="" className="absolute inset-0 w-full h-full object-cover" draggable="false" />
@@ -140,7 +140,7 @@ function PlacePage({ p, showQuote, onMap, reduce }) {
             {inWalk ? <IconCheck className="w-4 h-4" /> : <IconHeartPlus className="w-4 h-4" />}
             <span className="flex flex-col text-left leading-tight"><span className="text-[12px] font-bold">{inWalk ? '入れました' : '行きたい'}</span><span lang="ko" className="ko text-[9.5px] opacity-80">{inWalk ? '담았어요' : '가고 싶어요'}</span></span>
           </button>
-          <button type="button" onClick={e => { e.stopPropagation(); onMap(p.id, p.id === 'hello' ? 'place-hello' : null); }} className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1 rounded-full border border-ink/25 px-2 hover:border-ink">
+          <button type="button" onClick={e => { e.stopPropagation(); onMap(p.id, `book-${p.id}`); }} className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1 rounded-full border border-ink/25 px-2 hover:border-ink">
             <IconMap className="w-4 h-4" /><Bi ja="地図" ko="지도" className="text-[12px] font-bold leading-tight text-left" subClass="text-[9.5px]" />
           </button>
           {SPREAD_PAGES[p.id] && (
