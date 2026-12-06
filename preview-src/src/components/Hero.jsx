@@ -245,6 +245,7 @@ export default function Hero({ onMap, reduce }) {
   const mobile = useMedia('(max-width: 1099px)');
   const [open, setOpen] = useState(false);
   const [peek, setPeek] = useState(false);     // 閉じた表紙にマウスを乗せると、少しだけめくれる
+  const shUnder = useRef(null), shLand = useRef(null);   // めくるときにページに落ちる影
   const [page, setPage] = useState(0);        // デスクトップ：見開きの左ページ（偶数）／スマホ：表示中のページ
   const [turn, setTurn] = useState(null);     // めくっている最中 { d: 1|-1, to }
   const leaf = useRef(null), book = useRef(null);
@@ -280,12 +281,31 @@ export default function Hero({ onMap, reduce }) {
   };
   const jump = i => { if (!open) setOpen(true); const to = mobile ? i : i - (i % 2); flip(to > page ? 1 : -1, to); };
 
-  // 紙がめくれる動き
-  useEffect(() => {
+  // 紙がめくれる動き：表紙と同じ 1 秒・ゆっくり始まりゆっくり止まる曲線。
+  // 角度に合わせて、紙の表と裏の陰・下のページに落ちる影・紙の浮き上がりを少しずつ変える。
+  useLayoutEffect(() => {
     if (!turn || !leaf.current) return;
+    const el = leaf.current;
     const from = turn.d > 0 ? 0 : (mobile ? -180 : 0);
     const to = turn.d > 0 ? -180 : (mobile ? 0 : 180);
-    gsap.fromTo(leaf.current, { rotateY: from }, { rotateY: to, duration: 0.8, ease: 'power2.inOut', onComplete: () => { setPage(turn.to); setTurn(null); } });
+    const front = el.querySelector('[data-shade=front]'), back = el.querySelector('[data-shade=back]');
+    const under = shUnder.current, land = shLand.current;
+    const st = { a: from };
+    const draw = () => {
+      const t = Math.abs(st.a - from) / 180;                 // 0 → 1
+      const lift = Math.sin(t * Math.PI);                    // 真ん中でいちばん浮く
+      el.style.transform = `rotateY(${st.a}deg) translateZ(${(lift * 18).toFixed(1)}px)`;
+      if (front) front.style.opacity = Math.min(1, t * 2).toFixed(3);
+      if (back) back.style.opacity = (t < 0.5 ? 1 : Math.max(0, 1 - (t - 0.5) * 2)).toFixed(3);
+      if (under) under.style.opacity = ((1 - t) * lift * 1.6).toFixed(3);          // めくれた紙の下にできる影
+      if (land) land.style.opacity = (t < 0.5 ? t * 2 * 0.8 : 0).toFixed(3);      // 着地する側に近づく影
+    };
+    draw();
+    const tw = gsap.to(st, {
+      a: to, duration: 1, ease: 'power3.inOut', onUpdate: draw,
+      onComplete: () => { if (under) under.style.opacity = 0; if (land) land.style.opacity = 0; setPage(turn.to); setTurn(null); }
+    });
+    return () => tw.kill();
   }, [turn]);
 
   // キーボード（← →）：本を操作しているときだけ（ほかの横めくりと共通の仕組み）
@@ -339,15 +359,21 @@ export default function Hero({ onMap, reduce }) {
                 <span aria-hidden className="absolute top-[3px] bottom-[-3px] left-1/2 right-[-3px] bg-[#f3ecdf] border border-ink/10 pointer-events-none" />
               </>}
               {/* 左ページ（デスクトップ。最初の見開きでは表紙の裏が左ページになる） */}
-              {!mobile && open && !atCover && <div className="absolute top-0 bottom-0 left-0 w-1/2 shadow-paper">{render(leftId)}<span aria-hidden className="yd-gutter-l" /></div>}
+              {!mobile && open && !atCover && <div className="absolute top-0 bottom-0 left-0 w-1/2 shadow-paper">{render(leftId)}<span aria-hidden className="yd-gutter-l" />
+                {turn && <span ref={turn.d > 0 ? shLand : shUnder} aria-hidden className="absolute inset-0 z-10 pointer-events-none opacity-0" style={{ background: 'linear-gradient(to left, rgba(0,0,0,.30), rgba(0,0,0,.08) 55%, transparent)' }} />}</div>}
               {/* 右ページ（スマホは 1 ページ） */}
-              <div className={`absolute top-0 bottom-0 right-0 shadow-paper ${mobile ? 'left-0' : 'left-1/2'}`}>{render(rightId)}{!mobile && open && <span aria-hidden className="yd-gutter-r" />}</div>
+              <div className={`absolute top-0 bottom-0 right-0 shadow-paper ${mobile ? 'left-0' : 'left-1/2'}`}>{render(rightId)}{!mobile && open && <span aria-hidden className="yd-gutter-r" />}
+                {turn && <span ref={mobile || turn.d > 0 ? shUnder : shLand} aria-hidden className="absolute inset-0 z-10 pointer-events-none opacity-0" style={{ background: 'linear-gradient(to right, rgba(0,0,0,.30), rgba(0,0,0,.08) 55%, transparent)' }} />}</div>
               {/* めくれている紙 */}
               {turn && (
                 <div ref={leaf} className={`absolute top-0 bottom-0 z-20 ${mobile ? 'inset-x-0' : turn.d > 0 ? 'left-1/2 right-0' : 'left-0 right-1/2'}`}
                   style={{ transformOrigin: mobile || turn.d > 0 ? 'left center' : 'right center', transformStyle: 'preserve-3d' }}>
-                  <div className="absolute inset-0 shadow-paper" style={{ backfaceVisibility: 'hidden' }}>{render(leafFront)}</div>
-                  <div className="absolute inset-0 shadow-paper bg-paper" style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}>{mobile ? null : render(leafBack)}</div>
+                  <div className="absolute inset-0 shadow-paper" style={{ backfaceVisibility: 'hidden' }}>{render(leafFront)}
+                    <span data-shade="front" aria-hidden className="absolute inset-0 z-10 pointer-events-none opacity-0"
+                      style={{ background: `linear-gradient(${mobile || turn.d > 0 ? 'to right' : 'to left'}, rgba(0,0,0,.28), rgba(0,0,0,.10) 40%, rgba(255,255,255,.06))` }} /></div>
+                  <div className="absolute inset-0 shadow-paper bg-paper" style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}>{mobile ? null : render(leafBack)}
+                    <span data-shade="back" aria-hidden className="absolute inset-0 z-10 pointer-events-none"
+                      style={{ background: `linear-gradient(${turn.d > 0 ? 'to left' : 'to right'}, rgba(0,0,0,.26), rgba(0,0,0,.08) 45%, transparent)` }} /></div>
                 </div>
               )}
               {/* 表紙（左端を軸にめくる。裏は目次とひとこと）*/}
