@@ -91,8 +91,9 @@ function Voice({ p, big }) {
 // 小さな位置の案内（写真がない店）：小さな地図 ＋ 南山駅からの直線距離
 function MiniPlace({ p }) {
   return (
-    <div className="flex items-center gap-3">
-      <div className="relative w-[104px] h-[68px] shrink-0 overflow-hidden rounded-md border border-ink/10"><NoPhoto p={p} bare /></div>
+    <div className="flex items-center md:items-start md:flex-col gap-3 md:gap-2">
+      {/* PC では地図の下の Google 表記がつぶれない大きさに */}
+      <div className="relative w-[104px] h-[68px] md:w-full md:h-[160px] shrink-0 overflow-hidden rounded-md border border-ink/10"><NoPhoto p={p} bare /></div>
       <p className="text-[12px] leading-snug text-ink/80">
         <b className="font-bold">南山駅から約{fmt(straight(p))}</b><span className="text-muted">（直線）</span>
         <span lang="ko" className="ko block text-muted text-[11px] mt-0.5">남산역에서 약 {fmt(straight(p))} (직선거리)</span>
@@ -139,7 +140,10 @@ function Card(props) {
             <p className="font-mincho font-bold text-[17px] md:text-[clamp(18px,1.8vw,24px)] leading-snug mt-3 md:mt-5">{p.reason.ja}
               <span lang="ko" className="ko block font-sans font-medium text-muted text-[13px] md:text-[14px] mt-1">{p.reason.ko}</span></p>
           ))}
-          {voiceInPhoto && <div className="mt-3 md:mt-6"><MiniPlace p={p} /></div>}
+          {/* PC は場所が広いので、一言も添える */}
+          {voiceInPhoto && <p className="hidden md:block font-mincho font-bold text-[clamp(17px,1.5vw,20px)] leading-snug mt-4">{p.reason.ja}
+            <span lang="ko" className="ko block font-sans font-medium text-muted text-[13px] mt-1">{p.reason.ko}</span></p>}
+          {voiceInPhoto && <div className="mt-3 md:mt-5"><MiniPlace p={p} /></div>}
           <div className="mt-4 md:mt-auto md:pt-5 flex gap-1.5">
             <button ref={btn} type="button" onClick={toggle} aria-pressed={inWalk}
               className={`flex-[1.4] min-w-0 min-h-[52px] inline-flex items-center justify-center gap-1.5 rounded-full px-3 whitespace-nowrap ${inWalk ? 'bg-ink text-paper' : 'bg-blue text-white hover:bg-blue-dark'}`}>
