@@ -45,7 +45,7 @@ export default function NoPhoto({ p, small = false, bare = false, failed = false
           if (!alive || !target.current) return;
           const rv = new k.maps.Roadview(target.current);
           rv.setPanoId(p.kv.pano, new k.maps.LatLng(p.kv.lat, p.kv.lng));
-          k.maps.event.addListener(rv, 'init', () => rv.setViewpoint({ pan: p.kv.pan ?? 0, tilt: p.kv.tilt ?? 0, zoom: 0 }));
+          k.maps.event.addListener(rv, 'init', () => rv.setViewpoint({ pan: p.kv.pan ?? 0, tilt: p.kv.tilt ?? 0, zoom: p.kv.zoom ?? 0 }));
           setKind('kv'); setState('ok');
         }).catch(() => { if (alive) google(); });
       } else google();
