@@ -77,3 +77,5 @@ body {
 /* 横スライド：スクロールバーは隠す（指・矢印・キーで動かす） */
 .yd-track { scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
 .yd-track::-webkit-scrollbar { display: none; }
+.yd-fadein { animation: yd-fadein .3s ease-out; }
+@keyframes yd-fadein { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }

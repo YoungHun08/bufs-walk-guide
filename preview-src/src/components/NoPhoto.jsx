@@ -52,7 +52,12 @@ export default function NoPhoto({ p, small = false, bare = false, failed = false
           <span className="yd-pin" style={{ '--c': KIND[p.type].color, width: 36, height: 36 }} dangerouslySetInnerHTML={{ __html: kindIcon(p.type, 18) }} />
         </span>
       )}
-      {state !== 'ok' && (
+      {state !== 'ok' && bare && (
+        <span className="absolute inset-0 grid place-items-center">
+          <span className="yd-pin" style={{ '--c': KIND[p.type].color, width: 28, height: 28, marginBottom: 0 }} dangerouslySetInnerHTML={{ __html: kindIcon(p.type, 14) }} />
+        </span>
+      )}
+      {state !== 'ok' && !bare && (
         <span className="absolute inset-0 grid place-items-center text-center px-6">
           <span className={`${small ? 'text-[12px]' : 'text-[13px]'} font-bold text-muted leading-snug`}>{failed ? '写真を読み込めませんでした' : '写真は撮影予定'}<span lang="ko" className="ko block font-normal text-[11px]">{failed ? '사진을 불러오지 못했어요' : '사진 촬영 예정'}</span></span>
         </span>

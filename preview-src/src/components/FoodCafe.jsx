@@ -4,8 +4,8 @@ import Bi from './Bi.jsx';
 import Credit from './Credit.jsx';
 import { InfoCard } from './Spread.jsx';
 import NoPhoto from './NoPhoto.jsx';
-import { IconMap, IconHeartPlus, IconCheck, IconSign, IconX } from './Icons.jsx';
-import { ALL, KIND, kindIcon, noOf } from '../data.js';
+import { IconRight, IconMap, IconHeartPlus, IconCheck, IconSign, IconX } from './Icons.jsx';
+import { ALL, KIND, kindIcon, noOf, straight, fmt } from '../data.js';
 import { loadPhotoList, photoSrc, pickBy } from '../google.js';
 import { useWalk } from '../walk.jsx';
 import { flyToTray } from '../fly.js';
@@ -66,8 +66,101 @@ function CardPhoto({ p, load, reduce, onSrc }) {
   );
 }
 
+// ---------- 新しいカード（いまは 헬로우 삼겹살 だけ。OK が出たら全部の店に）----------
+//  - 日本語の店名を大きな見出しに、そのすぐ下に韓国語の看板名
+//  - 留学生の声がある店は、その声をカードの中心に
+//  - 色は「行きたい」だけ。地図・くわしくは軽く（押せる広さはそのまま）
+const NEW_CARD = new Set(['hello']);
+
+// 留学生の声（写真がまだない店は、写真の場所を声に使う）
+function Voice({ p, big }) {
+  return (
+    <figure className={`relative m-0 ${big ? 'h-full flex flex-col justify-center px-4 md:px-10 pt-12 pb-5 md:py-12' : 'pt-4'}`}>
+      <span aria-hidden className={`block font-mincho font-extrabold text-blue leading-none ${big ? 'text-[44px] md:text-[64px] -mb-2' : 'text-[32px] -mb-1'}`}>“</span>
+      <blockquote className="m-0">
+        {/* 「、」で区切ったまとまりごとに改行する（「おいしく／て」のような切れ方をしない） */}
+        <p className={`font-mincho font-extrabold leading-[1.5] ${big ? 'text-[clamp(19px,5.4vw,24px)] md:text-[clamp(26px,2.6vw,38px)]' : 'text-[19px]'}`}>
+          {p.quote.ja.split(/(?<=、)/).map((t, k) => <span key={k} className="inline-block">{t}</span>)}</p>
+        <p lang="ko" className="ko text-[14px] md:text-[15px] text-ink/75 mt-2 leading-snug">“{p.quote.ko}”</p>
+      </blockquote>
+      <figcaption className="mt-3 text-[11px] md:text-[12px] text-muted leading-snug">— {p.who.ja}<span lang="ko" className="ko block">{p.who.ko}</span></figcaption>
+    </figure>
+  );
+}
+
+// 小さな位置の案内（写真がない店）：小さな地図 ＋ 南山駅からの直線距離
+function MiniPlace({ p }) {
+  return (
+    <div className="flex items-center gap-3">
+      <div className="relative w-[104px] h-[68px] shrink-0 overflow-hidden rounded-md border border-ink/10"><NoPhoto p={p} bare /></div>
+      <p className="text-[12px] leading-snug text-ink/80">
+        <b className="font-bold">南山駅から約{fmt(straight(p))}</b><span className="text-muted">（直線）</span>
+        <span lang="ko" className="ko block text-muted text-[11px] mt-0.5">남산역에서 약 {fmt(straight(p))} (직선거리)</span>
+      </p>
+    </div>
+  );
+}
+
+function Card(props) {
+  if (!NEW_CARD.has(props.p.id)) return <CardV1 {...props} />;
+  const { p, i, n, load, reduce, onMap, onMore } = props;
+  const { has, add, remove, trayTarget, setPulse } = useWalk();
+  const [src, setSrc] = useState(null);
+  const inWalk = has(p.id);
+  const btn = useRef(null);
+  const toggle = () => {
+    if (inWalk) return remove(p.id);
+    add(p.id);
+    requestAnimationFrame(() => flyToTray({ from: btn.current, img: src, target: trayTarget.current, reduce, onDone: () => setPulse(x => x + 1) }));
+  };
+  const voiceInPhoto = p.quote && !p.gpid;   // 写真がまだない → 写真の場所いっぱいに声を
+  const light = 'flex-1 min-w-0 min-h-[52px] inline-flex items-center justify-center gap-1.5 rounded-full px-2 whitespace-nowrap text-ink/80 hover:bg-paper2 hover:text-ink';
+  return (
+    <article id={`place-${p.id}`} tabIndex={-1} data-card={i} aria-roledescription="スライド" aria-label={`${i + 1} / ${n} ${p.reading}`}
+      className="yd-card snap-start shrink-0 w-[calc(100%-18px)] md:w-full outline-none">
+      <div className="md:grid md:grid-cols-12 md:gap-10 md:items-stretch bg-paper">
+        {/* 写真（または留学生の声） */}
+        <div className={`relative md:col-span-7 md:h-[min(460px,52vh)] ${voiceInPhoto ? 'bg-paper2 min-h-[200px]' : 'aspect-[16/10] md:aspect-auto overflow-hidden'}`}>
+          {voiceInPhoto ? <Voice p={p} big /> : <CardPhoto p={p} load={load} reduce={reduce} onSrc={setSrc} />}
+          {p.pick === 'student' && <span className="absolute z-10 left-3 top-3 border-2 border-blue bg-paper text-blue text-[11px] font-bold px-2 py-0.5">留学生のおすすめ <span lang="ko" className="ko font-normal">유학생 추천</span></span>}
+        </div>
+        {/* 文（スマホでは、いま見ているカードの文だけを見せる） */}
+        <div className={`md:col-span-5 flex flex-col pt-4 md:pt-2 md:pb-2 transition-opacity duration-200 ${props.active ? '' : 'max-md:opacity-0'}`}>
+          <p className="flex items-center gap-1.5 text-[11px] font-bold text-muted">
+            <span className="w-4 h-4 rounded-full grid place-items-center" style={{ background: KIND[p.type].color }} dangerouslySetInnerHTML={{ __html: kindIcon(p.type, 10) }} />
+            No.{noOf(p)} · {KIND[p.type].ja}<span lang="ko" className="ko font-normal">{KIND[p.type].ko}</span>
+            {p.pick !== 'student' && <span className="ml-auto border border-ink/30 px-1.5 py-px text-[10px]">制作者のおすすめ <span lang="ko" className="ko font-normal">제작자 추천</span></span>}
+          </p>
+          {/* 日本語の店名を大きく、その下に韓国語の看板名 */}
+          <h4 className="font-mincho font-extrabold text-[28px] md:text-[clamp(30px,2.8vw,42px)] leading-[1.25] mt-2 md:mt-4 [text-wrap:balance]">{p.reading}</h4>
+          <p lang="ko" className="ko text-[15px] md:text-[17px] font-bold mt-1 tracking-wide">{p.sign}</p>
+          {/* 写真がある店は、声（なければ一言）を写真の下に */}
+          {!voiceInPhoto && (p.quote ? <Voice p={p} /> : (
+            <p className="font-mincho font-bold text-[17px] md:text-[clamp(18px,1.8vw,24px)] leading-snug mt-3 md:mt-5">{p.reason.ja}
+              <span lang="ko" className="ko block font-sans font-medium text-muted text-[13px] md:text-[14px] mt-1">{p.reason.ko}</span></p>
+          ))}
+          {voiceInPhoto && <div className="mt-3 md:mt-6"><MiniPlace p={p} /></div>}
+          <div className="mt-4 md:mt-auto md:pt-5 flex gap-1.5">
+            <button ref={btn} type="button" onClick={toggle} aria-pressed={inWalk}
+              className={`flex-[1.4] min-w-0 min-h-[52px] inline-flex items-center justify-center gap-1.5 rounded-full px-3 whitespace-nowrap ${inWalk ? 'bg-ink text-paper' : 'bg-blue text-white hover:bg-blue-dark'}`}>
+              {inWalk ? <IconCheck className="w-5 h-5" /> : <IconHeartPlus className="w-5 h-5" />}
+              <span className="flex flex-col text-left leading-tight"><span className="text-[14px] font-bold">{inWalk ? '入れました' : '行きたい'}</span><span lang="ko" className="ko text-[10px] opacity-80">{inWalk ? '담았어요' : '가고 싶어요'}</span></span>
+            </button>
+            <button type="button" onClick={() => onMap(p.id, `place-${p.id}`)} className={light}>
+              <IconMap className="w-[18px] h-[18px]" /><Bi ja="地図" ko="지도" className="text-[13px] font-bold leading-tight text-left" subClass="text-[10px]" />
+            </button>
+            <button type="button" onClick={() => onMore(p)} className={light}>
+              <Bi ja="くわしく" ko="자세히" className="text-[13px] font-bold leading-tight" subClass="text-[10px]" /><IconRight className="w-4 h-4 hidden sm:block" />
+            </button>
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+}
+
 // ---------- カード 1 枚 ----------
-function Card({ p, i, n, load, reduce, onMap, onMore }) {
+function CardV1({ p, i, n, load, reduce, onMap, onMore, active }) {
   const { has, add, remove, trayTarget, setPulse } = useWalk();
   const [src, setSrc] = useState(null);
   const inWalk = has(p.id);
@@ -79,15 +172,15 @@ function Card({ p, i, n, load, reduce, onMap, onMore }) {
   };
   return (
     <article id={`place-${p.id}`} tabIndex={-1} data-card={i} aria-roledescription="スライド" aria-label={`${i + 1} / ${n} ${p.sign}`}
-      className="yd-card snap-start shrink-0 w-[84%] md:w-full outline-none">
+      className="yd-card snap-start shrink-0 w-[calc(100%-18px)] md:w-full outline-none">
       <div className="md:grid md:grid-cols-12 md:gap-10 md:items-stretch bg-paper">
         {/* 写真 */}
         <div className="relative aspect-[16/10] md:aspect-auto md:col-span-7 md:h-[min(460px,52vh)] overflow-hidden">
           <CardPhoto p={p} load={load} reduce={reduce} onSrc={setSrc} />
           {p.pick === 'student' && <span className="absolute z-10 left-3 top-3 border-2 border-blue bg-paper text-blue text-[11px] font-bold px-2 py-0.5">留学生のおすすめ <span lang="ko" className="ko font-normal">유학생 추천</span></span>}
         </div>
-        {/* 文：상호・한 줄 추천・버튼 */}
-        <div className="md:col-span-5 flex flex-col pt-4 md:pt-2 md:pb-2">
+        {/* 文：상호・한 줄 추천・버튼（スマホでは、いま見ているカードの文だけ） */}
+        <div className={`md:col-span-5 flex flex-col pt-4 md:pt-2 md:pb-2 transition-opacity duration-200 ${active ? '' : 'max-md:opacity-0'}`}>
           <p className="flex items-center gap-1.5 text-[11px] font-bold text-muted">
             <span className="w-4 h-4 rounded-full grid place-items-center" style={{ background: KIND[p.type].color }} dangerouslySetInnerHTML={{ __html: kindIcon(p.type, 10) }} />
             No.{noOf(p)} · {KIND[p.type].ja}<span lang="ko" className="ko font-normal">{KIND[p.type].ko}</span>
@@ -210,9 +303,9 @@ export default function FoodCafe({ onMap, reduce }) {
       <div ref={track} onScroll={onScroll} role="tabpanel" tabIndex={0} aria-label={`${tab === 'food' ? 'ごはん' : 'カフェ'} ${cur + 1} / ${list.length}`}
         className="yd-track relative flex gap-3 md:gap-8 overflow-x-auto snap-x snap-mandatory -mx-4 px-4 md:mx-0 md:px-0 scroll-px-4 md:scroll-px-0 pb-1 outline-none">
         {list.map((p, i) => (
-          <Card key={`${tab}-${p.id}`} p={p} i={i} n={list.length} load={Math.abs(i - cur) <= 1} reduce={reduce} onMap={onMap} onMore={setMore} />
+          <Card key={`${tab}-${p.id}`} p={p} i={i} n={list.length} active={i === cur} load={Math.abs(i - cur) <= 1} reduce={reduce} onMap={onMap} onMore={setMore} />
         ))}
-        <span aria-hidden className="shrink-0 w-px md:hidden" />
+        <span aria-hidden className="shrink-0 w-[18px] md:hidden" />
       </div>
       {/* いまの位置と、前・次（名所と共通） */}
       <SlideControls cur={cur} n={list.length} onPrev={() => step(-1)} onNext={() => step(1)} onDot={i => goTo(i)} prevLabel="前の店" nextLabel="次の店" />

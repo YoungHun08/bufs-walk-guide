@@ -300,27 +300,31 @@ export default function Hero({ onMap, reduce }) {
               )}
             </div>
           </div>
-          {/* ページ送り */}
-          <div className={`mt-4 flex items-center justify-center gap-3 transition-opacity ${open ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-            <button type="button" onClick={() => (page === first ? closeBook() : flip(-1))} className="w-12 h-12 grid place-items-center rounded-full border border-ink/25 hover:border-ink" aria-label={page === first ? '表紙を閉じる' : '前のページ'}><IconLeft className="w-5 h-5" /></button>
-            <span className="min-w-[96px] text-center text-[13px] font-bold">{idx} / {total}<span lang="ko" className="ko block font-normal text-[10px] text-muted">{mobile ? '쪽 · 밀어서 넘기기' : '펼침면 · ← → 키로 넘기기'}</span></span>
-            <button type="button" onClick={() => flip(1)} disabled={page >= last} className="w-12 h-12 grid place-items-center rounded-full bg-ink text-paper disabled:opacity-30" aria-label="次のページ"><IconRight className="w-5 h-5" /></button>
-          </div>
+          {/* ページ送り：本を開いているときだけ置く（閉じているときは場所も取らず、Tab でも止まらない） */}
+          {open && (
+            <div className={`mt-4 flex items-center justify-center gap-3 ${reduce ? '' : 'yd-fadein'}`}>
+              <button type="button" onClick={() => (page === first ? closeBook() : flip(-1))} className="w-12 h-12 grid place-items-center rounded-full border border-ink/25 hover:border-ink" aria-label={page === first ? '表紙を閉じる' : '前のページ'}><IconLeft className="w-5 h-5" /></button>
+              <span className="min-w-[96px] text-center text-[13px] font-bold">{idx} / {total}<span lang="ko" className="ko block font-normal text-[10px] text-muted">{mobile ? '쪽 · 밀어서 넘기기' : '펼침면 · ← → 키로 넘기기'}</span></span>
+              <button type="button" onClick={() => flip(1)} disabled={page >= last} className="w-12 h-12 grid place-items-center rounded-full bg-ink text-paper disabled:opacity-30" aria-label="次のページ"><IconRight className="w-5 h-5" /></button>
+            </div>
+          )}
         </div>
         {/* 右：短い案内と操作 */}
         <div className="md:col-span-4">
           <p className="text-[15px] leading-[1.9]">釜山外大のまわりを歩く日本人のための、小さな旅行誌。写真で行き先を選び、韓国語の看板と地図をたよりに歩けます。
             <span lang="ko" className="ko block text-muted text-[12.5px] leading-[1.7] mt-1">부산외대 주변을 걷는 일본인을 위한 작은 여행 잡지. 사진으로 고르고, 한글 간판과 지도를 따라 걸어요.</span></p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <button type="button" onClick={goPlaces} className="inline-flex items-center gap-3 rounded-full bg-ink text-paper pl-6 pr-5 min-h-[56px] hover:bg-blue transition-colors">
+          <div className="mt-5 md:mt-6 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-1 sm:gap-x-5 sm:gap-y-2">
+            {/* 主な操作：街をのぞく */}
+            <button type="button" onClick={goPlaces} className="w-full sm:w-auto inline-flex items-center justify-between sm:justify-start gap-3 rounded-full bg-ink text-paper pl-6 pr-5 min-h-[56px] hover:bg-blue transition-colors">
               <Bi ja="街をのぞく" ko="동네 둘러보기" className="text-[16px] font-bold leading-tight text-left" subClass="text-[11px] text-paper/70" />
               <IconArrow className="w-5 h-5" />
             </button>
-            <button type="button" onClick={() => (open ? closeBook() : setOpen(true))} className="inline-flex items-center rounded-full border border-ink/25 px-5 min-h-[56px] hover:border-ink">
-              <Bi ja={open ? '表紙を閉じる' : '表紙をめくる'} ko={open ? '표지 닫기' : '표지 넘기기'} className="text-[15px] font-bold leading-tight text-left" subClass="text-[11px]" />
+            {/* 表紙をめくる：軽い文字リンク（押せる広さは 44px のまま） */}
+            <button type="button" onClick={() => (open ? closeBook() : setOpen(true))} className="self-start inline-flex items-center gap-1.5 min-h-[44px] px-1 text-[14px] font-bold underline underline-offset-4 decoration-ink/30 hover:decoration-ink">
+              {open ? '表紙を閉じる' : '表紙をめくる'}<span lang="ko" className="ko font-normal text-[12px] text-muted no-underline">{open ? '표지 닫기' : '표지 넘기기'}</span>
             </button>
           </div>
-          <p className="mt-4 text-[12px] text-muted">表紙をめくると、{ALL.length}か所を 1 ページずつ見られます。最初は留学生の行きつけです。<span lang="ko" className="ko block text-[11px]">표지를 넘기면 {ALL.length}곳을 한 쪽씩 볼 수 있어요. 첫 쪽은 유학생 단골집이에요.</span></p>
+          <p className="mt-2 sm:mt-4 text-[12px] text-muted">表紙をめくると、{ALL.length}か所を 1 ページずつ見られます。最初は留学生の行きつけです。<span lang="ko" className="ko block text-[11px]">표지를 넘기면 {ALL.length}곳을 한 쪽씩 볼 수 있어요. 첫 쪽은 유학생 단골집이에요.</span></p>
         </div>
       </div>
     </section>
