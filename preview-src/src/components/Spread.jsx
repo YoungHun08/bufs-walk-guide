@@ -129,7 +129,7 @@ function CafeCollageStage({ p, reduce, onMainSrc }) {
 export function Distances({ p, compact = false }) {
   const rows = [
     { ja: '南山駅から', ko: '남산역에서', m: straight(p) },
-    { ja: '釜山外大から', ko: '부산외대에서', m: straight(p, BUFS_POINT) }
+    { ja: '釜山外大から', ko: '부산외대에서', m: straight(p, BUFS_POINT), base: p.id === 'bufs' }
   ];
   return (
     <div className={compact ? 'text-[11px]' : ''}>
@@ -137,7 +137,7 @@ export function Distances({ p, compact = false }) {
         {rows.map(r => (
           <li key={r.ja} className="leading-tight">
             <span className="block text-[11px] text-muted font-bold">{r.ja}<span lang="ko" className="ko font-normal"> · {r.ko}</span></span>
-            <span className={`font-bold ${compact ? 'text-[13px]' : 'text-[17px]'}`}>約{fmt(r.m)}</span>
+            <span className={`font-bold ${compact ? 'text-[13px]' : 'text-[17px]'}`}>{r.base ? <>ここが基準<span lang="ko" className="ko font-normal text-[10px] text-muted"> · 기준점</span></> : `約${fmt(r.m)}`}</span>
           </li>
         ))}
       </ul>

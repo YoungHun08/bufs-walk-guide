@@ -8,7 +8,7 @@ import { Distances } from './Spread.jsx';
 import { loadPhotoList, photoSrc, pickBy } from '../google.js';
 import { useWalk } from '../walk.jsx';
 import { flyToTray } from '../fly.js';
-import { useIsMobile } from '../hooks.js';
+import { useMedia } from '../hooks.js';
 
 const SPREAD_PAGES = { gupochon: true, sellas: true }; // 下に大きな誌面がある場所
 
@@ -158,7 +158,8 @@ function EndPage({ onMap }) {
 const PAGES = ['inside', ...ALL.map(p => p.id), 'end'];
 
 export default function Hero({ onMap, reduce }) {
-  const mobile = useIsMobile();
+  // 画面の幅が 1100px より狭いときは、見開きではなく 1 ページずつ
+  const mobile = useMedia('(max-width: 1099px)');
   const [open, setOpen] = useState(false);
   const [page, setPage] = useState(0);        // デスクトップ：見開きの左ページ（偶数）／スマホ：表示中のページ
   const [turn, setTurn] = useState(null);     // めくっている最中 { d: 1|-1, to }
