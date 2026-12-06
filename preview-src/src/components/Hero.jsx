@@ -2,25 +2,32 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import Bi from './Bi.jsx';
 import Credit from './Credit.jsx';
-import { IconArrow, IconMap, IconHeartPlus, IconCheck } from './Icons.jsx';
-import { HELLO, COVER_PHOTO, noOf } from '../data.js';
+import { IconArrow, IconMap, IconHeartPlus, IconCheck, IconLeft, IconRight } from './Icons.jsx';
+import { ALL, HELLO, COVER_PHOTO, KIND, kindIcon, noOf } from '../data.js';
 import { Distances } from './Spread.jsx';
 import { loadPhotoList, photoSrc, pickBy } from '../google.js';
 import { useWalk } from '../walk.jsx';
 import { flyToTray } from '../fly.js';
 import { useIsMobile } from '../hooks.js';
 
-function useCoverPhoto() {
+const SPREAD_PAGES = { gupochon: true, sellas: true }; // 下に大きな誌面がある場所
+
+// ================= 写真 =================
+function usePhoto(p, want) {
   const [ph, setPh] = useState(null);
   const [err, setErr] = useState(false);
   useEffect(() => {
-    loadPhotoList(COVER_PHOTO.gpid).then(list => setPh(pickBy(list, COVER_PHOTO.want))).catch(() => setErr(true));
-  }, []);
+    if (!p?.gpid) return;
+    let alive = true;
+    loadPhotoList(p.gpid).then(list => alive && setPh(pickBy(list, want))).catch(() => alive && setErr(true));
+    return () => { alive = false; };
+  }, [p?.gpid]);
   return [ph, err];
 }
 
-// ---- 表紙（表）：黒地に大きな「寄り道」、中央に実際の看板の写真 ----
-function CoverFront({ ph, err }) {
+// ================= 表紙（表）：黒地に大きな「寄り道」、中央に実際の看板の写真 =================
+function CoverFront() {
+  const [ph, err] = usePhoto({ gpid: COVER_PHOTO.gpid }, COVER_PHOTO.want);
   return (
     <div className="absolute inset-0 bg-ink text-paper flex flex-col p-[6%] overflow-hidden">
       <div className="flex items-start justify-between text-[11px] font-bold">
@@ -28,7 +35,6 @@ function CoverFront({ ph, err }) {
         <span className="tracking-[.25em] text-paper/60">VOL.01</span>
       </div>
       <p className="font-mincho font-extrabold leading-[.9] text-[clamp(64px,8.4vw,116px)] mt-[3%] relative z-10">寄り道</p>
-      {/* 中央の写真 */}
       <figure className="relative -mx-[6%] mt-[-4%] flex-1 min-h-0 overflow-hidden">
         {ph ? <img src={photoSrc(ph, 1000)} alt="구포촌국수の看板" className="absolute inset-0 w-full h-full object-cover" draggable="false" />
           : <span className="absolute inset-0 grid place-items-center text-paper/50 text-[12px]">{err ? '写真を読み込めませんでした' : '写真を読み込み中…'}</span>}
@@ -38,7 +44,7 @@ function CoverFront({ ph, err }) {
       <div className="pt-[4%] pr-[17%] border-t border-paper/25 flex items-end justify-between gap-3">
         <span className="font-mincho font-extrabold text-[clamp(15px,1.5vw,20px)] leading-snug">看板をたよりに歩く
           <span lang="ko" className="ko block font-sans font-normal text-paper/60 text-[11px]">간판을 따라 걷기</span></span>
-        <span className="text-[10px] text-paper/60 text-right leading-snug">表紙：구포촌국수 の看板<br /><span lang="ko" className="ko">표지: 구포촌국수 간판</span></span>
+        <span className="text-[10px] text-paper/60 text-right leading-snug">店と名所 10か所<br /><span lang="ko" className="ko">가게와 명소 10곳</span></span>
       </div>
       <span aria-hidden className="yd-corner absolute right-0 bottom-0 w-[16%] aspect-square bg-blue" />
       <span aria-hidden className="absolute right-[2.5%] bottom-[2%] text-white text-[10px] font-bold leading-tight text-right">めくる<span lang="ko" className="ko block font-normal">넘기기</span></span>
@@ -46,112 +52,242 @@ function CoverFront({ ph, err }) {
   );
 }
 
-// ---- 表紙の裏（開いた左ページ）：インタビューのひとこと ----
-function InsideQuote() {
+// ================= 表紙の裏：この号の目次＋インタビューのひとこと =================
+function InsideQuote({ onJump }) {
   return (
-    <div className="absolute inset-0 bg-paper2 flex flex-col p-[8%]">
-      <p className="text-[12px] font-bold text-blue tracking-[.15em]">01 · 留学生の行きつけ<span lang="ko" className="ko block tracking-normal font-normal text-muted text-[11px]">유학생 단골집</span></p>
+    <div className="absolute inset-0 bg-paper2 flex flex-col p-[7%]">
+      <p className="text-[12px] font-bold text-blue tracking-[.15em]">この号の目次<span lang="ko" className="ko block tracking-normal font-normal text-muted text-[11px]">이번 호 차례 · 누르면 그 쪽으로</span></p>
+      <ol className="mt-2 text-[12px] leading-[1.5] columns-2 gap-4">
+        {ALL.map((p, i) => (
+          <li key={p.id} className="break-inside-avoid">
+            <button type="button" onClick={e => { e.stopPropagation(); onJump(i + 1); }} className="text-left hover:text-blue py-0.5 inline-flex items-center gap-1.5">
+              <span className="w-3.5 h-3.5 rounded-full grid place-items-center shrink-0" style={{ background: KIND[p.type].color }} dangerouslySetInnerHTML={{ __html: kindIcon(p.type, 8) }} />
+              <span className="font-bold text-muted">{noOf(p)}</span><span lang="ko" className="ko font-bold">{p.sign}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
       <blockquote className="mt-auto">
-        <span aria-hidden className="block font-mincho text-[80px] leading-[.6] text-blue">“</span>
-        <p className="font-mincho font-extrabold text-[clamp(22px,2.3vw,32px)] leading-[1.5]">{HELLO.quote.ja}</p>
-        <p lang="ko" className="ko text-muted text-[14px] mt-2">“{HELLO.quote.ko}”</p>
-        <footer className="mt-5 text-[12px] text-muted">— {HELLO.who.ja}<span lang="ko" className="ko block">{HELLO.who.ko}</span></footer>
+        <span aria-hidden className="block font-mincho text-[56px] leading-[.6] text-blue">“</span>
+        <p className="font-mincho font-extrabold text-[clamp(18px,1.9vw,26px)] leading-[1.5]">{HELLO.quote.ja}</p>
+        <p lang="ko" className="ko text-muted text-[12px] mt-1">“{HELLO.quote.ko}”</p>
+        <footer className="mt-2 text-[11px] text-muted">— {HELLO.who.ja}<span lang="ko" className="ko block">{HELLO.who.ko}</span></footer>
       </blockquote>
     </div>
   );
 }
 
-// ---- 開いた右ページ：헬로우 삼겹살 ----
-function HelloPage({ showQuote, onMap, reduce }) {
+// ================= 場所の 1 ページ（どの場所も同じ形）=================
+function PlacePage({ p, showQuote, onMap, reduce }) {
   const { has, add, remove, trayTarget, setPulse } = useWalk();
-  const inWalk = has(HELLO.id);
+  const [ph] = usePhoto(p, p.photoPick?.main);
+  const inWalk = has(p.id);
   const btn = useRef(null);
-  const toggle = () => {
-    if (inWalk) return remove(HELLO.id);
-    add(HELLO.id);
-    requestAnimationFrame(() => flyToTray({ from: btn.current, img: null, target: trayTarget.current, reduce, onDone: () => setPulse(x => x + 1) }));
+  const toggle = e => {
+    e.stopPropagation();
+    if (inWalk) return remove(p.id);
+    add(p.id);
+    requestAnimationFrame(() => flyToTray({ from: btn.current, img: ph ? photoSrc(ph, 1000) : null, target: trayTarget.current, reduce, onDone: () => setPulse(x => x + 1) }));
   };
+  const toSpread = e => { e.stopPropagation(); document.getElementById(`place-${p.id}`)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); };
   return (
-    <div id="place-hello" tabIndex={-1} className="yd-card absolute inset-0 bg-paper flex flex-col outline-none">
-      {/* 写真はまだないので、撮影予定の枠をはっきり示す */}
-      <div className="relative h-[38%] shrink-0 bg-[repeating-linear-gradient(135deg,#ebe4d6_0_10px,#e5ddcd_10px_20px)] grid place-items-center text-center px-4">
-        <span className="text-[12px] font-bold text-muted leading-snug">写真は撮影予定<span lang="ko" className="ko block font-normal text-[11px]">사진 촬영 예정</span>
-          <span className="block font-normal text-[10px] mt-1">{HELLO.shot.ja}</span></span>
-        <span className="absolute left-3 top-3 border-2 border-blue bg-paper text-blue text-[11px] font-bold px-2 py-0.5">留学生のおすすめ <span lang="ko" className="ko font-normal">유학생 추천</span></span>
+    <div id={p.id === 'hello' ? 'place-hello' : undefined} tabIndex={-1} className="yd-card absolute inset-0 bg-paper flex flex-col outline-none">
+      {/* 写真 */}
+      <div className="relative h-[40%] shrink-0 overflow-hidden bg-paper2">
+        {ph ? <img src={photoSrc(ph, 1000)} alt="" className="absolute inset-0 w-full h-full object-cover" draggable="false" />
+          : p.gpid ? <span className="absolute inset-0 grid place-items-center text-[11px] text-muted animate-pulse">写真を読み込み中…</span>
+            : <span className="absolute inset-0 grid place-items-center text-center px-4 bg-[repeating-linear-gradient(135deg,#ebe4d6_0_10px,#e5ddcd_10px_20px)]">
+                <span className="text-[12px] font-bold text-muted leading-snug">写真は撮影予定<span lang="ko" className="ko block font-normal text-[11px]">사진 촬영 예정</span></span></span>}
+        {ph && <span aria-hidden className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black/45 to-transparent" />}
+        {ph && <div className="absolute inset-x-0 bottom-0 px-3 py-1.5"><Credit authors={ph.authors} dark /></div>}
+        <span className={`absolute left-3 top-3 text-[11px] font-bold px-2 py-0.5 ${p.pick === 'student' ? 'border-2 border-blue bg-paper text-blue' : 'bg-paper/95 text-ink border border-ink/30'}`}>
+          {p.pick === 'student' ? '留学生のおすすめ' : '制作者のおすすめ'} <span lang="ko" className="ko font-normal">{p.pick === 'student' ? '유학생 추천' : '제작자 추천'}</span>
+        </span>
       </div>
-      <div className="flex-1 min-h-0 flex flex-col p-[6%] gap-2 overflow-hidden">
-        {showQuote && (
-          <p className="font-mincho font-extrabold text-[17px] leading-snug">“{HELLO.quote.ja}”<span lang="ko" className="ko block font-sans font-normal text-muted text-[12px]">“{HELLO.quote.ko}” — 유학생 인터뷰</span></p>
-        )}
-        <p lang="ko" className="ko font-extrabold text-[clamp(28px,2.6vw,38px)] leading-none mt-1">{HELLO.sign}</p>
-        <p className="text-[12px] font-bold text-muted">{HELLO.reading} · No.{noOf(HELLO)}</p>
-        <p className="text-[12px] leading-snug"><span lang="ko" className="ko font-bold text-[14px]">{HELLO.addr.ko}</span></p>
-        <Distances p={HELLO} compact />
-        <div className="mt-auto flex gap-2">
+      {/* 文 */}
+      <div className="flex-1 min-h-0 flex flex-col px-[6%] pt-[4%] pb-[5%] gap-1.5 overflow-hidden">
+        <p className="flex items-center gap-1.5 text-[11px] font-bold text-muted">
+          <span className="w-4 h-4 rounded-full grid place-items-center" style={{ background: KIND[p.type].color }} dangerouslySetInnerHTML={{ __html: kindIcon(p.type, 10) }} />
+          No.{noOf(p)} · {KIND[p.type].ja}<span lang="ko" className="ko font-normal">{KIND[p.type].ko}</span>
+        </p>
+        <p lang="ko" className={`ko font-extrabold leading-none ${p.sign.length > 6 ? 'text-[clamp(22px,2.1vw,30px)]' : 'text-[clamp(28px,2.6vw,38px)]'}`}>{p.sign}</p>
+        <p className="text-[11px] font-bold text-muted">{p.reading}</p>
+        {showQuote && p.quote
+          ? <p className="font-mincho font-extrabold text-[15px] leading-snug mt-1">“{p.quote.ja}”<span lang="ko" className="ko block font-sans font-normal text-muted text-[11px]">“{p.quote.ko}” — 유학생 인터뷰</span></p>
+          : <p className="font-mincho font-extrabold text-[15px] leading-snug mt-1">{p.reason.ja}<span lang="ko" className="ko block font-sans font-normal text-muted text-[11px]">{p.reason.ko}</span></p>}
+        {p.lead && <p className="hidden md:block text-[11.5px] leading-snug text-ink/80 line-clamp-2">{p.lead.ja}</p>}
+        <div className="mt-auto"><Distances p={p} compact /></div>
+        <div className="flex gap-1.5 mt-1">
           <button ref={btn} type="button" onClick={toggle} aria-pressed={inWalk}
-            className={`flex-1 min-h-[48px] inline-flex items-center justify-center gap-1.5 rounded-full px-3 ${inWalk ? 'bg-ink text-paper' : 'bg-blue text-white hover:bg-blue-dark'}`}>
+            className={`flex-1 min-h-[44px] inline-flex items-center justify-center gap-1 rounded-full px-2 ${inWalk ? 'bg-ink text-paper' : 'bg-blue text-white hover:bg-blue-dark'}`}>
             {inWalk ? <IconCheck className="w-4 h-4" /> : <IconHeartPlus className="w-4 h-4" />}
-            <span className="flex flex-col text-left leading-tight"><span className="text-[13px] font-bold">{inWalk ? '入れました' : '行きたい'}</span><span lang="ko" className="ko text-[10px] opacity-80">{inWalk ? '담았어요' : '가고 싶어요'}</span></span>
+            <span className="flex flex-col text-left leading-tight"><span className="text-[12px] font-bold">{inWalk ? '入れました' : '行きたい'}</span><span lang="ko" className="ko text-[9.5px] opacity-80">{inWalk ? '담았어요' : '가고 싶어요'}</span></span>
           </button>
-          <button type="button" onClick={() => onMap(HELLO.id, 'place-hello')} className="flex-1 min-h-[48px] inline-flex items-center justify-center gap-1.5 rounded-full border border-ink/25 px-3 hover:border-ink">
-            <IconMap className="w-4 h-4" /><Bi ja="地図で見る" ko="지도에서 보기" className="text-[13px] font-bold leading-tight text-left" subClass="text-[10px]" />
+          <button type="button" onClick={e => { e.stopPropagation(); onMap(p.id, p.id === 'hello' ? 'place-hello' : null); }} className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1 rounded-full border border-ink/25 px-2 hover:border-ink">
+            <IconMap className="w-4 h-4" /><Bi ja="地図" ko="지도" className="text-[12px] font-bold leading-tight text-left" subClass="text-[9.5px]" />
           </button>
+          {SPREAD_PAGES[p.id] && (
+            <button type="button" onClick={toSpread} className="shrink-0 min-h-[44px] inline-flex items-center justify-center rounded-full border border-ink/25 px-2.5 hover:border-ink">
+              <Bi ja="くわしく" ko="자세히" className="text-[12px] font-bold leading-tight" subClass="text-[9.5px]" />
+            </button>
+          )}
         </div>
       </div>
     </div>
   );
 }
 
-export default function Hero({ onMap, reduce }) {
-  const [ph, err] = useCoverPhoto();
-  const [open, setOpen] = useState(false);
-  const mobile = useIsMobile();
-  const go = () => document.getElementById('places')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+// 最後のページ：全部を地図で
+function EndPage({ onMap }) {
+  return (
+    <div className="absolute inset-0 bg-ink text-paper flex flex-col justify-between p-[8%]">
+      <p className="text-[12px] font-bold tracking-[.2em] text-paper/60">VOL.01 · END</p>
+      <div>
+        <p className="font-mincho font-extrabold text-[clamp(26px,2.6vw,36px)] leading-snug">気になる場所は、<br />見つかりましたか。</p>
+        <p lang="ko" className="ko text-paper/60 text-[13px] mt-2">마음에 드는 곳을 찾았나요?</p>
+      </div>
+      <button type="button" onClick={e => { e.stopPropagation(); onMap(null, null); }} className="inline-flex items-center justify-center gap-2 rounded-full bg-paper text-ink min-h-[52px] px-5">
+        <IconMap className="w-5 h-5" /><Bi ja="10か所を地図で見る" ko="10곳 지도에서 보기" className="text-[14px] font-bold leading-tight text-left" subClass="text-[10px]" />
+      </button>
+    </div>
+  );
+}
 
-  // 表紙を開くと、本の位置を中央へ（デスクトップは見開き、スマホは 1 ページ）
-  const book = useRef(null);
+// ================= 本 =================
+// ページの並び：0 表紙の裏（目次・ひとこと）, 1〜10 場所（No.01〜10）, 11 おわり
+const PAGES = ['inside', ...ALL.map(p => p.id), 'end'];
+
+export default function Hero({ onMap, reduce }) {
+  const mobile = useIsMobile();
+  const [open, setOpen] = useState(false);
+  const [page, setPage] = useState(0);        // デスクトップ：見開きの左ページ（偶数）／スマホ：表示中のページ
+  const [turn, setTurn] = useState(null);     // めくっている最中 { d: 1|-1, to }
+  const leaf = useRef(null), book = useRef(null);
+  const goPlaces = () => document.getElementById('places')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+
+  // スマホは 1 ページずつ。表紙の裏（目次）は使わず、最初は 헬로우 삼겹살
+  const first = mobile ? 1 : 0;
+  const last = mobile ? PAGES.length - 1 : PAGES.length - 2;
+  const step = mobile ? 1 : 2;
+  useEffect(() => { setPage(p => (mobile ? Math.max(1, p) : p - (p % 2))); }, [mobile]);
+
+  // 表紙を開くと本を中央へ（デスクトップは見開き）
   useEffect(() => {
     if (!book.current || mobile) return;
     gsap.to(book.current, { x: open ? 0 : '-25%', duration: reduce ? 0 : 0.9, ease: 'power3.inOut' });
   }, [open, mobile, reduce]);
 
+  const flip = (d, target) => {
+    if (turn) return;
+    const to = target ?? page + d * step;
+    if (to < first || to > last || to === page) return;
+    if (reduce) { setPage(to); return; }
+    setTurn({ d, to });
+  };
+  const jump = i => { if (!open) setOpen(true); const to = mobile ? i : i - (i % 2); flip(to > page ? 1 : -1, to); };
+
+  // 紙がめくれる動き
+  useEffect(() => {
+    if (!turn || !leaf.current) return;
+    const from = turn.d > 0 ? 0 : (mobile ? -180 : 0);
+    const to = turn.d > 0 ? -180 : (mobile ? 0 : 180);
+    gsap.fromTo(leaf.current, { rotateY: from }, { rotateY: to, duration: 0.8, ease: 'power2.inOut', onComplete: () => { setPage(turn.to); setTurn(null); } });
+  }, [turn]);
+
+  // キーボード（← →）
+  useEffect(() => {
+    if (!open) return;
+    const k = e => { if (document.querySelector('[role=dialog]')) return; if (e.key === 'ArrowRight') flip(1); if (e.key === 'ArrowLeft') flip(-1); };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  });
+
+  // スワイプ
+  const sw = useRef(null);
+  const onDown = e => { sw.current = { x: e.clientX, y: e.clientY }; };
+  const onUp = e => {
+    if (!sw.current || !open) return;
+    const dx = e.clientX - sw.current.x, dy = e.clientY - sw.current.y; sw.current = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) flip(dx < 0 ? 1 : -1);
+  };
+
+  const render = id => {
+    if (!id) return null;
+    if (id === 'inside') return <InsideQuote onJump={jump} />;
+    if (id === 'end') return <EndPage onMap={onMap} />;
+    const p = ALL.find(x => x.id === id);
+    return <PlacePage p={p} showQuote={p.id === 'hello' && mobile} onMap={onMap} reduce={reduce} />;
+  };
+
+  // いま見えるページと、めくれている紙の表・裏
+  let leftId = null, rightId, leafFront = null, leafBack = null;
+  if (mobile) {
+    rightId = turn ? (turn.d > 0 ? PAGES[turn.to] : PAGES[page]) : PAGES[page];
+    leafFront = turn ? (turn.d > 0 ? PAGES[page] : PAGES[turn.to]) : null;
+  } else if (turn && turn.d > 0) {   // 次へ：右ページが左へめくれる
+    leftId = PAGES[page]; rightId = PAGES[turn.to + 1]; leafFront = PAGES[page + 1]; leafBack = PAGES[turn.to];
+  } else if (turn && turn.d < 0) {   // 前へ：左ページが右へめくれる
+    leftId = PAGES[turn.to]; rightId = PAGES[page + 1]; leafFront = PAGES[page]; leafBack = PAGES[turn.to + 1];
+  } else { leftId = PAGES[page]; rightId = PAGES[page + 1]; }
+
+  const atCover = page === first && !turn;
+  const total = mobile ? PAGES.length - 1 : PAGES.length / 2;
+  const idx = mobile ? page : page / 2 + 1;
+  const closeBook = () => { setPage(first); setOpen(false); };
+
   return (
     <section id="top" className="mx-auto max-w-[1360px] px-4 md:px-8 pt-6 md:pt-10 pb-16 md:pb-24">
       <div className="grid md:grid-cols-12 gap-6 md:gap-10 items-center">
-        {/* 本 */}
-        <div className="md:col-span-8 order-1">
-          <div className="relative mx-auto w-full md:w-[min(100%,880px)]" style={{ perspective: '2200px' }}>
-            <div ref={book} className={`relative ${mobile ? 'w-[min(100%,380px)] mx-auto aspect-[5/7]' : 'w-full aspect-[10/7]'}`} style={{ transform: mobile ? undefined : 'translateX(-25%)' }}>
-              {/* 右ページ（開くと見える） */}
-              <div className={`absolute top-0 bottom-0 right-0 shadow-paper ${mobile ? 'left-0' : 'left-1/2'}`}>
-                <HelloPage showQuote={mobile} onMap={onMap} reduce={reduce} />
-              </div>
-              {/* 表紙（左端を軸にめくる。裏はインタビューのページ） */}
-              <div role="button" tabIndex={0} onClick={e => { if (!e.target.closest('a')) setOpen(!open); }}
-                onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpen(!open); } }}
-                aria-expanded={open} aria-label={open ? '表紙を閉じる' : '表紙をめくる'}
-                className={`yd-cover absolute top-0 bottom-0 right-0 text-left cursor-pointer ${mobile ? 'left-0' : 'left-1/2'} ${open && mobile ? 'pointer-events-none' : ''}`}
-                style={{ transformOrigin: 'left center', transformStyle: 'preserve-3d', transform: `rotateY(${open ? -180 : 0}deg)`, transition: reduce ? 'none' : 'transform 1s cubic-bezier(.65,0,.35,1), opacity .4s .6s', opacity: open && mobile ? 0 : 1 }}>
-                <span className="absolute inset-0 shadow-paper" style={{ backfaceVisibility: 'hidden' }}><CoverFront ph={ph} err={err} /></span>
-                <span className="absolute inset-0" style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}><InsideQuote /></span>
-              </div>
+        <div className="md:col-span-8">
+          <div className="relative mx-auto w-full md:w-[min(100%,880px)] touch-pan-y" style={{ perspective: '2400px' }} onPointerDown={onDown} onPointerUp={onUp}>
+            <div ref={book} className={`relative ${mobile ? 'w-[min(100%,380px)] mx-auto aspect-[5/7]' : 'w-full aspect-[10/7]'}`}
+              style={{ transform: mobile ? undefined : 'translateX(-25%)', transformStyle: 'preserve-3d' }}>
+              {/* 左ページ（デスクトップ。最初の見開きでは表紙の裏が左ページになる） */}
+              {!mobile && open && !atCover && <div className="absolute top-0 bottom-0 left-0 w-1/2 shadow-paper">{render(leftId)}</div>}
+              {/* 右ページ（スマホは 1 ページ） */}
+              <div className={`absolute top-0 bottom-0 right-0 shadow-paper ${mobile ? 'left-0' : 'left-1/2'}`}>{render(rightId)}</div>
+              {/* めくれている紙 */}
+              {turn && (
+                <div ref={leaf} className={`absolute top-0 bottom-0 z-20 ${mobile ? 'inset-x-0' : turn.d > 0 ? 'left-1/2 right-0' : 'left-0 right-1/2'}`}
+                  style={{ transformOrigin: mobile || turn.d > 0 ? 'left center' : 'right center', transformStyle: 'preserve-3d' }}>
+                  <div className="absolute inset-0 shadow-paper" style={{ backfaceVisibility: 'hidden' }}>{render(leafFront)}</div>
+                  <div className="absolute inset-0 shadow-paper bg-paper" style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}>{mobile ? null : render(leafBack)}</div>
+                </div>
+              )}
+              {/* 表紙（左端を軸にめくる。裏は目次とひとこと）*/}
+              {(atCover || !open) && (
+                <div role="button" tabIndex={0} onClick={e => { if (!e.target.closest('a,button')) open ? closeBook() : setOpen(true); }}
+                  onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open ? closeBook() : setOpen(true); } }}
+                  aria-expanded={open} aria-label={open ? '表紙を閉じる' : '表紙をめくる'}
+                  className={`absolute top-0 bottom-0 right-0 z-30 text-left cursor-pointer ${mobile ? 'left-0' : 'left-1/2'} ${open && mobile ? 'pointer-events-none' : ''}`}
+                  style={{ transformOrigin: 'left center', transformStyle: 'preserve-3d', transform: `rotateY(${open ? -180 : 0}deg)`, transition: reduce ? 'none' : 'transform 1s cubic-bezier(.65,0,.35,1), opacity .4s .6s', opacity: open && mobile ? 0 : 1 }}>
+                  <span className="absolute inset-0 shadow-paper" style={{ backfaceVisibility: 'hidden' }}><CoverFront /></span>
+                  <span className="absolute inset-0" style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}><InsideQuote onJump={jump} /></span>
+                </div>
+              )}
             </div>
           </div>
+          {/* ページ送り */}
+          <div className={`mt-4 flex items-center justify-center gap-3 transition-opacity ${open ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+            <button type="button" onClick={() => (page === first ? closeBook() : flip(-1))} className="w-12 h-12 grid place-items-center rounded-full border border-ink/25 hover:border-ink" aria-label={page === first ? '表紙を閉じる' : '前のページ'}><IconLeft className="w-5 h-5" /></button>
+            <span className="min-w-[96px] text-center text-[13px] font-bold">{idx} / {total}<span lang="ko" className="ko block font-normal text-[10px] text-muted">{mobile ? '쪽 · 밀어서 넘기기' : '펼침면 · ← → 키로 넘기기'}</span></span>
+            <button type="button" onClick={() => flip(1)} disabled={page >= last} className="w-12 h-12 grid place-items-center rounded-full bg-ink text-paper disabled:opacity-30" aria-label="次のページ"><IconRight className="w-5 h-5" /></button>
+          </div>
         </div>
-        {/* 右：短い案内と操作だけ（表紙の文言はくり返さない） */}
-        <div className="md:col-span-4 order-2">
+        {/* 右：短い案内と操作 */}
+        <div className="md:col-span-4">
           <p className="text-[15px] leading-[1.9]">釜山外大のまわりを歩く日本人のための、小さな旅行誌。写真で行き先を選び、韓国語の看板と地図をたよりに歩けます。
             <span lang="ko" className="ko block text-muted text-[12.5px] leading-[1.7] mt-1">부산외대 주변을 걷는 일본인을 위한 작은 여행 잡지. 사진으로 고르고, 한글 간판과 지도를 따라 걸어요.</span></p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <button type="button" onClick={go} className="inline-flex items-center gap-3 rounded-full bg-ink text-paper pl-6 pr-5 min-h-[56px] hover:bg-blue transition-colors">
+            <button type="button" onClick={goPlaces} className="inline-flex items-center gap-3 rounded-full bg-ink text-paper pl-6 pr-5 min-h-[56px] hover:bg-blue transition-colors">
               <Bi ja="街をのぞく" ko="동네 둘러보기" className="text-[16px] font-bold leading-tight text-left" subClass="text-[11px] text-paper/70" />
               <IconArrow className="w-5 h-5" />
             </button>
-            <button type="button" onClick={() => setOpen(!open)} className="inline-flex items-center rounded-full border border-ink/25 px-5 min-h-[56px] hover:border-ink">
+            <button type="button" onClick={() => (open ? closeBook() : setOpen(true))} className="inline-flex items-center rounded-full border border-ink/25 px-5 min-h-[56px] hover:border-ink">
               <Bi ja={open ? '表紙を閉じる' : '表紙をめくる'} ko={open ? '표지 닫기' : '표지 넘기기'} className="text-[15px] font-bold leading-tight text-left" subClass="text-[11px]" />
             </button>
           </div>
-          <p className="mt-4 text-[12px] text-muted">表紙をめくると、最初のページは留学生の行きつけです。<span lang="ko" className="ko block text-[11px]">표지를 넘기면 첫 페이지는 유학생 단골집이에요.</span></p>
+          <p className="mt-4 text-[12px] text-muted">表紙をめくると、10か所を 1 ページずつ見られます。最初は留学生の行きつけです。<span lang="ko" className="ko block text-[11px]">표지를 넘기면 10곳을 한 쪽씩 볼 수 있어요. 첫 쪽은 유학생 단골집이에요.</span></p>
         </div>
       </div>
     </section>

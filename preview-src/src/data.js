@@ -83,16 +83,53 @@ export const SELLAS = {
 // 表紙の写真（구포촌국수 の看板）
 export const COVER_PHOTO = { gpid: GUPOCHON.gpid, want: [{ i: 3, a: 'Woong e' }], place: '구포촌국수' };
 
-// ---- 地図だけに出すほかの場所（誌面は OK のあとでつくる）----
-const mini = (id, no, type, sign, reading, ja, ko, lat, lng) => ({ id, no, type, sign, reading, reason: { ja, ko }, lat, lng, later: true });
+// ---- ほかの場所（本のページと地図に出す。誌面の見開きは OK のあとでつくる）----
+// lead：公式情報で確認できた内容だけ。photoPick がないときは Google マップの 1 枚目の写真を使う。
+const mini = o => ({ pick: 'editor', later: true, ...o });
 export const OTHERS = [
-  mini('hwangga', 3, 'food', '황가추어탕', 'ファンガ・チュオタン', '体があたたまるスープ。', '몸이 따뜻해지는 추어탕.', 35.272288, 129.085297),
-  mini('neuru', 4, 'food', '느루한정식', 'ヌル・ハンジョンシク', '韓定食をひと膳。', '한정식 한 상.', 35.265663, 129.085641),
-  mini('coffeemoms', 6, 'cafe', '커피맘스', 'コーヒーマムス', 'ロースタリーのコーヒー。', '로스터리 카페의 커피.', 35.259038, 129.083891),
-  mini('sagye', 7, 'cafe', '금정사계', 'クムジョンサゲ', '塩パンと「石まんじゅう」。', '소금빵과 금정돌만쥬.', 35.257037, 129.084328),
-  mini('bufs', 8, 'spot', '부산외국어대학교', 'プサン外国語大学', '芝生広場から朝日を。', '잔디광장에서 보는 일출.', 35.267387, 129.078766),
-  mini('yosan', 9, 'spot', '요산김정한문학관', 'ヨサン キム・ジョンハン文学館', '作家の家と、壁画の道。', '작가의 생가와 벽화 골목.', 35.272413, 129.085859),
-  mini('geumjeongsan', 10, 'spot', '금정산', 'クムジョンサン（金井山）', '大学の裏山は、国立公園。', '학교 뒷산은 국립공원.', 35.278087, 129.054047)
+  mini({ id: 'hwangga', no: 3, type: 'food', sign: '황가추어탕', reading: 'ファンガ・チュオタン',
+    reason: { ja: '体があたたまるスープ。', ko: '몸이 따뜻해지는 추어탕.' },
+    lead: { ja: 'チュオタン（ドジョウのスープ）の店。辛口の「オルクン チュオタン」もあります。', ko: '추어탕집. 얼큰추어탕도 있어요.' },
+    postcard: { ja: 'チュオタンで温まる', ko: '추어탕으로 몸 녹이기' },
+    src: { ja: '金井区文化観光', ko: '금정구 문화관광' },
+    gpid: 'ChIJ-wmJKgCRaDURf7vz-S0Em8g', lat: 35.272288, lng: 129.085297 }),
+  mini({ id: 'neuru', no: 4, type: 'food', sign: '느루한정식', reading: 'ヌル・ハンジョンシク',
+    reason: { ja: '韓定食をひと膳。', ko: '한정식 한 상.' },
+    lead: { ja: 'セットメニュー中心の韓定食。化学調味料を使わない店として紹介されています。', ko: '세트 메뉴 중심의 한정식. 화학조미료를 쓰지 않는 곳으로 소개돼 있어요.' },
+    postcard: { ja: '韓定食をひと膳', ko: '한정식 한 상' },
+    src: { ja: '韓国観光公社「대한민국 구석구석」', ko: '한국관광공사 「대한민국 구석구석」' },
+    gpid: 'ChIJg1juKT-RaDURZsIsqdjqKmk', lat: 35.265663, lng: 129.085641 }),
+  mini({ id: 'coffeemoms', no: 6, type: 'cafe', sign: '커피맘스', reading: 'コーヒーマムス',
+    reason: { ja: 'ロースタリーのコーヒー。', ko: '로스터리 카페의 커피.' },
+    lead: { ja: 'エスプレッソとアメリカーノが主なメニューのロースタリーカフェ。', ko: '에스프레소·아메리카노가 주요 메뉴인 로스터리 카페.' },
+    postcard: { ja: 'ロースタリーの一杯', ko: '로스터리 커피 한 잔' },
+    src: { ja: '金井区文化観光', ko: '금정구 문화관광' },
+    gpid: 'ChIJzf4jfzqRaDURbbPha-xAClg', lat: 35.259038, lng: 129.083891 }),
+  mini({ id: 'sagye', no: 7, type: 'cafe', sign: '금정사계', reading: 'クムジョンサゲ',
+    reason: { ja: '塩パンと「石まんじゅう」。', ko: '소금빵과 금정돌만쥬.' },
+    lead: { ja: '製菓名匠のベーカリーカフェ。塩パンと「金井トルマンジュ」が主なメニュー。', ko: '제과명장의 베이커리 카페. 소금빵과 금정돌만쥬가 주요 메뉴.' },
+    postcard: { ja: '塩パンを買う', ko: '소금빵 사기' },
+    src: { ja: '金井区文化観光', ko: '금정구 문화관광' },
+    gpid: 'ChIJ4SoAj-eRaDURI0tQg6S1Mas', lat: 35.257037, lng: 129.084328 }),
+  mini({ id: 'bufs', no: 8, type: 'spot', sign: '부산외국어대학교', reading: 'プサン外国語大学',
+    reason: { ja: '芝生広場から朝日を。', ko: '잔디광장에서 보는 일출.' },
+    lead: { ja: '芝生広場から、会東水源地のあいだに昇る朝日が見られると大学が紹介しています。', ko: '잔디광장에서 회동수원지 사이로 떠오르는 일출을 볼 수 있다고 대학이 소개했어요.' },
+    postcard: { ja: '芝生広場で朝日', ko: '잔디광장 일출' },
+    src: { ja: '釜山外国語大学（メトロ新聞 2023年12月）', ko: '부산외국어대학교 (메트로신문 2023년 12월)' },
+    gpid: 'ChIJ9SDOYEr5IBURJUMErOuy4-s', photoPick: { main: [{ i: 6, a: 'Seung won Jeong (Alexandroseikof)' }, { i: 4 }] },
+    lat: 35.267387, lng: 129.078766 }),
+  mini({ id: 'yosan', no: 9, type: 'spot', sign: '요산김정한문학관', reading: 'ヨサン キム・ジョンハン文学館',
+    reason: { ja: '作家の家と、壁画の道。', ko: '작가의 생가와 벽화 골목.' },
+    lead: { ja: '小説家・金廷漢の文学館と生家。近くの約664mは壁画が並ぶ「ヨサン文学路」。', ko: '소설가 김정한의 문학관과 생가. 근처 약 664m는 벽화가 있는 요산문학로.' },
+    postcard: { ja: '壁画の道を歩く', ko: '벽화길 걷기' },
+    src: { ja: '金井区文化観光', ko: '금정구 문화관광' },
+    gpid: 'ChIJmZS4kzuRaDURDdLdhbMl2Dg', lat: 35.272413, lng: 129.085859 }),
+  mini({ id: 'geumjeongsan', no: 10, type: 'spot', sign: '금정산', reading: 'クムジョンサン（金井山）',
+    reason: { ja: '大学の裏山は、国立公園。', ko: '학교 뒷산은 국립공원.' },
+    lead: { ja: '2025年に韓国24番目の国立公園になりました。釜山外大のキャンパスはその斜面にあります。', ko: '2025년 한국의 24번째 국립공원이 됐어요. 부산외대 캠퍼스가 그 비탈에 있어요.' },
+    postcard: { ja: '金井山を見上げる', ko: '금정산 올려다보기' },
+    src: { ja: '釜山広域市（2025年11月）', ko: '부산광역시 (2025년 11월)' },
+    gpid: 'ChIJWyOTUgCXaDURIVSd8zW81uk', approx: true, lat: 35.278087, lng: 129.054047 })
 ];
 
 export const ALL = [HELLO, GUPOCHON, OTHERS[0], OTHERS[1], SELLAS, ...OTHERS.slice(2)];
