@@ -173,13 +173,13 @@ function Card(props) {
           {(voiceInPhoto || view) && <div className="mt-3 md:mt-5"><MiniPlace p={p} /></div>}
           {/* PC は場所が広いので、店の説明（出典のある文）を 3 行まで */}
           {!voiceInPhoto && !view && p.lead && (
-            <p className="hidden md:block text-[13.5px] leading-[1.75] text-ink/80 mt-4">
+            <p className="hidden md:block text-[13.5px] leading-[1.7] text-ink/80 mt-3">
               <span className="line-clamp-3">{p.lead.ja}</span>
               <span lang="ko" className="ko block text-[12px] text-muted mt-1 line-clamp-2">{p.lead.ko}</span></p>
           )}
           <div className="md:mt-auto md:pt-5">
             {/* PC：南山駅・釜山外大からの直線距離 */}
-            {!voiceInPhoto && !view && <div className="hidden md:block mb-4 pt-4 border-t border-ink/10"><Distances p={p} compact /></div>}
+            {!voiceInPhoto && !view && <div className="hidden md:block mb-3 pt-3 border-t border-ink/10"><Distances p={p} compact /></div>}
           <div className="mt-4 md:mt-0 flex gap-1.5">
             <button ref={btn} type="button" onClick={toggle} aria-pressed={inWalk}
               className={`flex-[1.4] min-w-0 min-h-[52px] inline-flex items-center justify-center gap-1.5 rounded-full px-3 whitespace-nowrap ${inWalk ? 'bg-ink text-paper' : 'bg-blue text-white hover:bg-blue-dark'}`}>
