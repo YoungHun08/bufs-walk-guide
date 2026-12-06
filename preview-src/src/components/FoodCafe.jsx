@@ -118,9 +118,9 @@ function StudentSticker() {
 // 小さな位置の案内（写真がない店）：小さな地図 ＋ 南山駅からの直線距離
 function MiniPlace({ p }) {
   return (
-    <div className="flex items-center md:items-start md:flex-col gap-3 md:gap-2">
-      {/* PC では地図の下の Google 表記がつぶれない大きさに */}
-      <div className="relative w-[104px] h-[68px] md:w-full md:h-[132px] shrink-0 overflow-hidden rounded-md border border-ink/10"><NoPhoto p={p} bare mapOnly /></div>
+    <div className="flex flex-col gap-2">
+      {/* 地図の下の Google 表記がつぶれない大きさに（スマホも PC も、横いっぱい） */}
+      <div className="relative w-full h-[112px] md:h-[132px] shrink-0 overflow-hidden rounded-md border border-ink/10"><NoPhoto p={p} bare mapOnly /></div>
       <p className="text-[12px] leading-snug text-ink/80">
         <b className="font-bold">南山駅から約{fmt(straight(p))}</b><span className="text-muted">（直線）</span>
         <span lang="ko" className="ko block text-muted text-[11px] mt-0.5">남산역에서 약 {fmt(straight(p))} (직선거리)</span>
