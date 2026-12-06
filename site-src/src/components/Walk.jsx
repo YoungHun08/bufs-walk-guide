@@ -69,7 +69,7 @@ function Stamp({ p, i, n, onMove, onRemove, onGoto }) {
         <div className="yd-stamp-in">
         <div className="relative aspect-[4/5] overflow-hidden bg-paper2">
           {ph ? <img src={photoSrc(ph, 1100)} alt="" className="absolute inset-0 w-full h-full object-cover" />
-            : (!p.gpid || phErr) ? <NoPhoto p={p} bare failed={!!p.gpid} kvView={p.kv?.stamp} /> : null}
+            : (!p.gpid || phErr) ? <NoPhoto p={p} bare failed={!!p.gpid} kvView={typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches ? p.kv?.stampNarrow : p.kv?.stamp} /> : null}
           <span className="absolute z-10 left-1.5 top-1.5 w-7 h-7 rounded-full bg-blue text-white grid place-items-center text-[13px] font-bold shadow">{i + 1}</span>
           <span className="absolute z-10 right-1.5 top-1.5 w-6 h-6 rounded-full grid place-items-center" style={{ background: KIND[p.type].color }} dangerouslySetInnerHTML={{ __html: kindIcon(p.type, 13) }} />
         </div>

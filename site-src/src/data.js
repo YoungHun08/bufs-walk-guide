@@ -35,7 +35,7 @@ export const HELLO = {
   id: 'hello', no: 1, type: 'food', pick: 'student',
   sign: '헬로우 삼겹살', reading: 'ハロー・サムギョプサル',
   // 写真の代わり：カカオマップのロードビュー（2025年11月9日撮影、店の正面）
-  kv: { pano: 1202533631, lat: 35.266897, lng: 129.090355, pan: 165, tilt: 0, zoom: -2, stamp: { pan: 200, zoom: -2 }, date: '2025年11月', dateKo: '2025년 11월' },
+  kv: { pano: 1202533631, lat: 35.266897, lng: 129.090355, pan: 165, tilt: 0, zoom: -2, stamp: { pan: 186, zoom: -1 }, stampNarrow: { pan: 200, zoom: -2 }, date: '2025年11月', dateKo: '2025년 11월' },
   quote: { ja: 'サムギョプサルがおいしくて、何度も通いました。', ko: '삼겹살이 맛있어서 여러 번 찾았어요.' },
   who: { ja: '釜山外大の日本人留学生（インタビューより）', ko: '부산외대 일본인 유학생 인터뷰' },
   reason: { ja: '留学生が通いつめた、サムギョプサルの店。', ko: '유학생이 몇 번이고 찾은 삼겹살집.' },
