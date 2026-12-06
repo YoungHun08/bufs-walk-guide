@@ -74,3 +74,6 @@ body {
 }
 @media (min-width: 768px) { .yd-postmark { width: 128px; height: 128px; } .yd-postmark b { font-size: 16px; } }
 .yd-postmark { font-size: 10px; background: rgba(251,248,241,.35); }
+/* 横スライド：スクロールバーは隠す（指・矢印・キーで動かす） */
+.yd-track { scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.yd-track::-webkit-scrollbar { display: none; }

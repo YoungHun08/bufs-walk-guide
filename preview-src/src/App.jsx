@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import FoodCafe from './components/FoodCafe.jsx';
+import { NavCtx } from './nav.jsx';
 import Bi from './components/Bi.jsx';
 import Hero from './components/Hero.jsx';
 import Spread from './components/Spread.jsx';
@@ -19,7 +21,7 @@ function Header({ onMapAll, onPostcard }) {
           <span lang="ko" className="ko text-[11px] text-muted hidden sm:inline">잠깐 동네 한 바퀴</span>
         </a>
         <nav className="flex items-center gap-1">
-          <button type="button" onClick={() => go('places')} className="px-2.5 min-h-[44px] rounded-full hover:bg-paper2"><Bi ja="街をのぞく" ko="동네 둘러보기" className="text-[13px] font-bold leading-tight" subClass="text-[10px]" /></button>
+          <button type="button" onClick={() => go('sec-foodcafe')} className="px-2.5 min-h-[44px] rounded-full hover:bg-paper2"><Bi ja="街をのぞく" ko="동네 둘러보기" className="text-[13px] font-bold leading-tight" subClass="text-[10px]" /></button>
           <button type="button" onClick={onMapAll} className="px-2.5 min-h-[44px] rounded-full hover:bg-paper2"><Bi ja="地図" ko="지도" className="text-[13px] font-bold leading-tight" subClass="text-[10px]" /></button>
           <button type="button" onClick={onPostcard} disabled={!walk.length} className="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 min-h-[44px] rounded-full border border-ink/20 disabled:opacity-40">
             <Bi ja="私の散歩" ko="내 산책" className="text-[13px] font-bold leading-tight" subClass="text-[10px]" />
@@ -50,8 +52,11 @@ function Inner() {
       el.classList.remove('yd-flash'); void el.offsetWidth; el.classList.add('yd-flash');
     }
   };
+  const [focus, setFocus] = useState(null);
   const gotoPlace = id => {
     setMap(null);
+    const p = ALL.find(x => x.id === id);
+    if (p && (p.type === 'food' || p.type === 'cafe')) { setFocus({ id, n: Date.now() }); return; }
     const el = document.getElementById(`place-${id}`);
     if (!el) return;
     el.scrollIntoView({ block: 'start' });
@@ -59,7 +64,7 @@ function Inner() {
   };
 
   return (
-    <>
+    <NavCtx.Provider value={{ goPlace: gotoPlace, focus }}>
       <Header onMapAll={() => openMap(null, null)} onPostcard={() => setCard(true)} />
       <main className={walk.length ? 'pb-28' : ''}>
         <Hero onMap={openMap} reduce={reduce} />
@@ -72,34 +77,26 @@ function Inner() {
             </h2>
             <p className="text-[12px] font-bold tracking-[.3em] text-muted">TOWN</p>
           </header>
-          {/* 種類へのジャンプ */}
-          <nav aria-label="種類" className="-mt-4 mb-14 flex flex-wrap gap-2">
-            {['food', 'cafe', 'spot'].map(k => (
-              <a key={k} href={`#sec-${k}`} onClick={e => { e.preventDefault(); document.getElementById(`sec-${k}`)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); }}
-                className="inline-flex items-center gap-2 rounded-full border border-ink/20 bg-paper px-4 min-h-[44px] hover:border-ink">
-                <span className="w-5 h-5 rounded-full grid place-items-center" style={{ background: KIND[k].color }} dangerouslySetInnerHTML={{ __html: kindIcon(k, 12) }} />
-                <Bi ja={`${KIND[k].ja} ${ALL.filter(p => p.type === k).length}`} ko={KIND[k].ko} className="text-[14px] font-bold leading-tight" subClass="text-[10px]" />
-              </a>
-            ))}
-          </nav>
-          {/* 種類ごとに、すべての場所を誌面で（写真の左右を交互に） */}
-          {['food', 'cafe', 'spot'].map((k, si) => {
-            const list = ALL.filter(p => p.type === k);
+          {/* ごはんとカフェ：ひとつのセクションで横にめくる */}
+          <FoodCafe onMap={openMap} reduce={reduce} />
+          {/* 名所：これまでどおりの見開き */}
+          {(() => {
+            const list = ALL.filter(p => p.type === 'spot');
             return (
-              <div key={k} id={`sec-${k}`} className="scroll-mt-24 mb-24 md:mb-32">
+              <div id="sec-spot" className="scroll-mt-24 mb-24 md:mb-32">
                 <div className="flex items-center gap-3 mb-10 md:mb-14">
-                  <span className="w-9 h-9 rounded-full grid place-items-center" style={{ background: KIND[k].color }} dangerouslySetInnerHTML={{ __html: kindIcon(k, 18) }} />
-                  <p className="font-mincho font-extrabold text-[clamp(22px,2.4vw,32px)] leading-none">{KIND[k].ja}
-                    <span lang="ko" className="ko font-sans font-bold text-muted text-[13px] ml-2">{KIND[k].ko} · {list.length}곳</span></p>
+                  <span className="w-9 h-9 rounded-full grid place-items-center" style={{ background: KIND.spot.color }} dangerouslySetInnerHTML={{ __html: kindIcon('spot', 18) }} />
+                  <p className="font-mincho font-extrabold text-[clamp(22px,2.4vw,32px)] leading-none">{KIND.spot.ja}
+                    <span lang="ko" className="ko font-sans font-bold text-muted text-[13px] ml-2">{KIND.spot.ko} · {list.length}곳</span></p>
                   <span aria-hidden className="flex-1 h-px bg-rule" />
-                  <span className="text-[11px] font-bold tracking-[.25em] text-muted">{['EAT', 'CAFE', 'SEE'][si]}</span>
+                  <span className="text-[11px] font-bold tracking-[.25em] text-muted">SEE</span>
                 </div>
                 <div className="flex flex-col gap-20 md:gap-28">
                   {list.map((p, i) => <Spread key={p.id} p={p} flip={i % 2 === 1} onMap={openMap} reduce={reduce} />)}
                 </div>
               </div>
             );
-          })}
+          })()}
         </section>
       </main>
       <footer className="border-t border-rule">
@@ -118,7 +115,7 @@ function Inner() {
       <WalkTray onOpen={() => setCard(true)} hidden={!!map || card} />
       {card && <Postcard onClose={() => setCard(false)} onMapWalk={() => { setCard(false); setMap({ walk: true }); }} reduce={reduce} />}
       {map && <MapSheet mode={map} onClose={closeMap} onGoto={gotoPlace} reduce={reduce} />}
-    </>
+    </NavCtx.Provider>
   );
 }
 

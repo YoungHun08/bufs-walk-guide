@@ -9,6 +9,7 @@ import { loadPhotoList, photoSrc, pickBy } from '../google.js';
 import { useWalk } from '../walk.jsx';
 import { flyToTray } from '../fly.js';
 import { useMedia } from '../hooks.js';
+import { useNav } from '../nav.jsx';
 
 const SPREAD_PAGES = new Proxy({}, { get: () => true }); // すべての場所に下の誌面がある
 
@@ -70,14 +71,15 @@ function CoverFront() {
 }
 
 // ================= 表紙の裏：この号の目次＋インタビューのひとこと =================
-function InsideQuote({ onJump }) {
+function InsideQuote() {
+  const { goPlace } = useNav();
   return (
     <div className="absolute inset-0 bg-paper2 flex flex-col p-[7%]">
-      <p className="text-[12px] font-bold text-blue tracking-[.15em]">この号の目次<span lang="ko" className="ko block tracking-normal font-normal text-muted text-[11px]">이번 호 차례 · 누르면 그 쪽으로</span></p>
+      <p className="text-[12px] font-bold text-blue tracking-[.15em]">この号の目次<span lang="ko" className="ko block tracking-normal font-normal text-muted text-[11px]">이번 호 차례 · 누르면 그 장소로</span></p>
       <ol className="mt-2 text-[12px] leading-[1.5] columns-2 gap-4">
         {ALL.map((p, i) => (
           <li key={p.id} className="break-inside-avoid">
-            <button type="button" onClick={e => { e.stopPropagation(); onJump(i + 1); }} className="text-left hover:text-blue py-0.5 inline-flex items-center gap-1.5">
+            <button type="button" onClick={e => { e.stopPropagation(); goPlace(p.id); }} className="text-left hover:text-blue py-0.5 inline-flex items-center gap-1.5">
               <span className="w-3.5 h-3.5 rounded-full grid place-items-center shrink-0" style={{ background: KIND[p.type].color }} dangerouslySetInnerHTML={{ __html: kindIcon(p.type, 8) }} />
               <span className="font-bold text-muted">{noOf(p)}</span><span lang="ko" className="ko font-bold">{p.sign}</span>
             </button>
@@ -106,7 +108,8 @@ function PlacePage({ p, showQuote, onMap, reduce }) {
     add(p.id);
     requestAnimationFrame(() => flyToTray({ from: btn.current, img: ph ? photoSrc(ph, 1000) : null, target: trayTarget.current, reduce, onDone: () => setPulse(x => x + 1) }));
   };
-  const toSpread = e => { e.stopPropagation(); document.getElementById(`place-${p.id}`)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); };
+  const { goPlace } = useNav();
+  const toSpread = e => { e.stopPropagation(); goPlace(p.id); };
   return (
     <div id={`book-${p.id}`} tabIndex={-1} className="yd-card absolute inset-0 bg-paper flex flex-col outline-none">
       {/* 写真 */}
@@ -193,7 +196,8 @@ export default function Hero({ onMap, reduce }) {
   const [page, setPage] = useState(0);        // デスクトップ：見開きの左ページ（偶数）／スマホ：表示中のページ
   const [turn, setTurn] = useState(null);     // めくっている最中 { d: 1|-1, to }
   const leaf = useRef(null), book = useRef(null);
-  const goPlaces = () => document.getElementById('places')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  // 「動네 둘러보기」：ごはんとカフェのタブとカードがすぐ見える位置へ
+  const goPlaces = () => document.getElementById('sec-foodcafe')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
 
   // スマホは 1 ページずつ。表紙の裏（目次）は使わず、最初は 헬로우 삼겹살
   const first = mobile ? 1 : 0;
@@ -225,9 +229,15 @@ export default function Hero({ onMap, reduce }) {
   }, [turn]);
 
   // キーボード（← →）
+  const bookInView = useRef(false);
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => { bookInView.current = e.intersectionRatio > 0.4; }, { threshold: [0, 0.4, 1] });
+    if (book.current) io.observe(book.current);
+    return () => io.disconnect();
+  }, []);
   useEffect(() => {
     if (!open) return;
-    const k = e => { if (document.querySelector('[role=dialog]')) return; if (e.key === 'ArrowRight') flip(1); if (e.key === 'ArrowLeft') flip(-1); };
+    const k = e => { if (!bookInView.current || document.querySelector('[role=dialog]')) return; if (e.key === 'ArrowRight') flip(1); if (e.key === 'ArrowLeft') flip(-1); };
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
   });
@@ -243,7 +253,7 @@ export default function Hero({ onMap, reduce }) {
 
   const render = id => {
     if (!id) return null;
-    if (id === 'inside') return <InsideQuote onJump={jump} />;
+    if (id === 'inside') return <InsideQuote />;
     if (id === 'end') return <EndPage onMap={onMap} />;
     if (id === 'back') return <BackCover />;
     const p = ALL.find(x => x.id === id);
@@ -293,7 +303,7 @@ export default function Hero({ onMap, reduce }) {
                   className={`absolute top-0 bottom-0 right-0 z-30 text-left cursor-pointer ${mobile ? 'left-0' : 'left-1/2'} ${open && mobile ? 'pointer-events-none' : ''}`}
                   style={{ transformOrigin: 'left center', transformStyle: 'preserve-3d', transform: `rotateY(${open ? -180 : 0}deg)`, transition: reduce ? 'none' : 'transform 1s cubic-bezier(.65,0,.35,1), opacity .4s .6s', opacity: open && mobile ? 0 : 1 }}>
                   <span className="absolute inset-0 shadow-paper" style={{ backfaceVisibility: 'hidden' }}><CoverFront /></span>
-                  <span className="absolute inset-0" style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}><InsideQuote onJump={jump} /></span>
+                  <span className="absolute inset-0" style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}><InsideQuote /></span>
                 </div>
               )}
             </div>

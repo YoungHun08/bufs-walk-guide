@@ -188,7 +188,7 @@ function SingleStage({ p, reduce, onMainSrc }) {
 }
 
 // ---- 右側：行くかどうかを決めるための情報 ----
-function InfoCard({ p, onMap, reduce, mainSrc }) {
+export function InfoCard({ p, onMap, reduce, mainSrc }) {
   const { has, add, remove, trayTarget, setPulse } = useWalk();
   const inWalk = has(p.id);
   const btn = useRef(null);
