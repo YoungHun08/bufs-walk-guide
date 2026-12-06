@@ -36,12 +36,20 @@ function CoverFront() {
   const counts = ['food', 'cafe', 'spot'].map(k => [k, ALL.filter(p => p.type === k && p.pick !== 'student').length]);
   return (
     <div className="absolute inset-0 bg-[#f8f4ec] text-ink overflow-hidden flex flex-col px-[7%] pt-[6%] pb-[5%] border border-ink/10">
+      {/* 背（とじ側）の折り目と影 */}
+      <span aria-hidden className="absolute inset-y-0 left-0 w-[14px] bg-gradient-to-r from-black/[.14] via-black/[.04] to-transparent pointer-events-none" />
+      <span aria-hidden className="absolute inset-y-0 left-[14px] w-px bg-black/[.08] pointer-events-none" />
       {/* 上：号数 */}
       <div className="flex items-baseline justify-between text-[10px] tracking-[.28em] font-bold">
         <span>VOL.01</span>
         <span className="text-muted">2026 WINTER</span>
       </div>
       <span aria-hidden className="block h-px bg-ink mt-2" />
+      {/* 特集の見出し（雑誌の表紙の「コピー」） */}
+      <div className="mt-1.5 flex items-baseline justify-between gap-2 text-[10.5px]">
+        <span className="font-bold"><span className="bg-ink text-paper px-1.5 py-px mr-1.5 tracking-[.15em]">特集</span>南山駅から歩く、{ALL.length}の寄り道</span>
+        <span className="text-muted tracking-[.1em]">日本語 · <span lang="ko" className="ko">한국어</span></span>
+      </div>
 
       <div className="relative flex-1 min-h-0 grid grid-cols-[auto_1fr] gap-[6%] mt-[6%]">
         {/* 縦書きのタイトル */}
@@ -68,7 +76,7 @@ function CoverFront() {
           ))}
           <li className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-blue" />留学生の行きつけ 1</li>
         </ul>
-        <span className="shrink-0 w-12 h-12 rounded-full bg-blue text-white grid place-items-center text-[10px] font-bold leading-tight text-center">めくる<br /><span lang="ko" className="ko font-normal text-[9px]">넘기기</span></span>
+        <span className="shrink-0 w-[60px] h-[60px] rounded-full bg-blue text-white grid place-items-center text-[11px] font-bold leading-tight text-center shadow-[0_6px_14px_-6px_rgba(0,0,0,.55)] rotate-[-10deg] transition-transform duration-300 group-hover:rotate-[4deg] group-hover:scale-110">めくる<br /><span lang="ko" className="ko font-normal text-[9.5px]">넘기기</span></span>
       </div>
     </div>
   );
@@ -196,6 +204,7 @@ export default function Hero({ onMap, reduce }) {
   // 画面の幅が 1100px より狭いときは、見開きではなく 1 ページずつ
   const mobile = useMedia('(max-width: 1099px)');
   const [open, setOpen] = useState(false);
+  const [peek, setPeek] = useState(false);     // 閉じた表紙にマウスを乗せると、少しだけめくれる
   const [page, setPage] = useState(0);        // デスクトップ：見開きの左ページ（偶数）／スマホ：表示中のページ
   const [turn, setTurn] = useState(null);     // めくっている最中 { d: 1|-1, to }
   const leaf = useRef(null), book = useRef(null);
@@ -275,10 +284,16 @@ export default function Hero({ onMap, reduce }) {
           <div className="relative mx-auto w-full md:w-[min(100%,880px)] touch-pan-y" style={{ perspective: '2400px' }} onPointerDown={onDown} onPointerUp={onUp}>
             <div ref={book} className={`relative ${mobile ? 'w-[min(100%,380px)] mx-auto aspect-[5/7]' : 'w-full aspect-[10/7]'}`}
               style={{ transform: mobile ? undefined : 'translateX(-25%)', transformStyle: 'preserve-3d' }}>
+              {/* 閉じた本：机に置いた影と、紙の厚み（小口） */}
+              {!mobile && !open && <>
+                <span aria-hidden className="absolute left-[53%] right-[1%] -bottom-7 h-12 rounded-[50%] bg-black/25 blur-2xl pointer-events-none" />
+                <span aria-hidden className="absolute top-[6px] bottom-[-6px] left-1/2 right-[-6px] bg-[#ece4d4] border border-ink/10 pointer-events-none" />
+                <span aria-hidden className="absolute top-[3px] bottom-[-3px] left-1/2 right-[-3px] bg-[#f3ecdf] border border-ink/10 pointer-events-none" />
+              </>}
               {/* 左ページ（デスクトップ。最初の見開きでは表紙の裏が左ページになる） */}
-              {!mobile && open && !atCover && <div className="absolute top-0 bottom-0 left-0 w-1/2 shadow-paper">{render(leftId)}</div>}
+              {!mobile && open && !atCover && <div className="absolute top-0 bottom-0 left-0 w-1/2 shadow-paper">{render(leftId)}<span aria-hidden className="yd-gutter-l" /></div>}
               {/* 右ページ（スマホは 1 ページ） */}
-              <div className={`absolute top-0 bottom-0 right-0 shadow-paper ${mobile ? 'left-0' : 'left-1/2'}`}>{render(rightId)}</div>
+              <div className={`absolute top-0 bottom-0 right-0 shadow-paper ${mobile ? 'left-0' : 'left-1/2'}`}>{render(rightId)}{!mobile && open && <span aria-hidden className="yd-gutter-r" />}</div>
               {/* めくれている紙 */}
               {turn && (
                 <div ref={leaf} className={`absolute top-0 bottom-0 z-20 ${mobile ? 'inset-x-0' : turn.d > 0 ? 'left-1/2 right-0' : 'left-0 right-1/2'}`}
@@ -292,8 +307,9 @@ export default function Hero({ onMap, reduce }) {
                 <div role="button" tabIndex={0} onClick={e => { if (!e.target.closest('a,button')) open ? closeBook() : setOpen(true); }}
                   onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open ? closeBook() : setOpen(true); } }}
                   aria-expanded={open} aria-label={open ? '表紙を閉じる' : '表紙をめくる'}
-                  className={`absolute top-0 bottom-0 right-0 z-30 text-left cursor-pointer ${mobile ? 'left-0' : 'left-1/2'} ${open && mobile ? 'pointer-events-none' : ''}`}
-                  style={{ transformOrigin: 'left center', transformStyle: 'preserve-3d', transform: `rotateY(${open ? -180 : 0}deg)`, transition: reduce ? 'none' : 'transform 1s cubic-bezier(.65,0,.35,1), opacity .4s .6s', opacity: open && mobile ? 0 : 1 }}>
+                  onMouseEnter={() => !mobile && setPeek(true)} onMouseLeave={() => setPeek(false)}
+                  className={`group absolute top-0 bottom-0 right-0 z-30 text-left cursor-pointer ${mobile ? 'left-0' : 'left-1/2'} ${open && mobile ? 'pointer-events-none' : ''}`}
+                  style={{ transformOrigin: 'left center', transformStyle: 'preserve-3d', transform: `rotateY(${open ? -180 : peek && !reduce ? -16 : 0}deg)`, transition: reduce ? 'none' : `transform ${open ? '1s cubic-bezier(.65,0,.35,1)' : '.6s cubic-bezier(.3,.7,.2,1)'}, opacity .4s .6s`, opacity: open && mobile ? 0 : 1 }}>
                   <span className="absolute inset-0 shadow-paper" style={{ backfaceVisibility: 'hidden' }}><CoverFront /></span>
                   <span className="absolute inset-0" style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}><InsideQuote /></span>
                 </div>
