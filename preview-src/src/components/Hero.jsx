@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import NoPhoto from './NoPhoto.jsx';
 import { useArrowKeys } from '../carousel.jsx';
 import { busy } from '../busy.js';
+import CurlBook from './CurlBook.jsx';
 import gsap from 'gsap';
 import Bi from './Bi.jsx';
 import Credit from './Credit.jsx';
@@ -250,6 +251,21 @@ export default function Hero({ onMap, reduce }) {
   const [page, setPage] = useState(0);        // デスクトップ：見開きの左ページ（偶数）／スマホ：表示中のページ
   const [turn, setTurn] = useState(null);     // めくっている最中 { d: 1|-1, to }
   const leaf = useRef(null), book = useRef(null);
+  // PC：表紙が開ききったら、本物の紙のようにめくれる本（CurlBook）に切り替える
+  const [curl, setCurl] = useState(false);
+  const pf = useRef(null);
+  // 画面の幅が変わったら、めくれる本を作り直す（ライブラリはページの大きさを固定で持つため）
+  const [bw, setBw] = useState(0);
+  useEffect(() => {
+    const el = book.current; if (!el) return;
+    const ro = new ResizeObserver(() => setBw(Math.round(el.clientWidth / 8) * 8));
+    ro.observe(el); return () => ro.disconnect();
+  }, []);
+  useEffect(() => {
+    if (mobile || !open) { setCurl(false); return; }
+    const t = setTimeout(() => setCurl(true), reduce ? 0 : 1050);   // 表紙のめくれ（1 秒）が終わってから
+    return () => clearTimeout(t);
+  }, [open, mobile, reduce]);
   // 「動네 둘러보기」：ごはんとカフェのタブとカードがすぐ見える位置へ
   const goPlaces = () => document.getElementById('sec-foodcafe')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
 
@@ -274,6 +290,11 @@ export default function Hero({ onMap, reduce }) {
   }, [open, page]);
 
   const flip = (d, target) => {
+    if (curl && pf.current) {
+      if (d < 0 && page <= first) return closeBook();
+      try { if (target != null) pf.current.flip(target); else if (d > 0) pf.current.flipNext(); else pf.current.flipPrev(); } catch {}
+      return;
+    }
     if (turn) return;
     const to = target ?? page + d * step;
     if (to < first || to > last || to === page) return;
@@ -318,7 +339,7 @@ export default function Hero({ onMap, reduce }) {
   const sw = useRef(null);
   const onDown = e => { sw.current = { x: e.clientX, y: e.clientY }; };
   const onUp = e => {
-    if (!sw.current || !open) return;
+    if (!sw.current || !open || curl) return;
     const dx = e.clientX - sw.current.x, dy = e.clientY - sw.current.y; sw.current = null;
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) flip(dx < 0 ? 1 : -1);
   };
@@ -346,7 +367,11 @@ export default function Hero({ onMap, reduce }) {
   const atCover = page === first && !turn;
   const total = mobile ? PAGES.indexOf('end') : PAGES.length / 2;
   const idx = mobile ? page : page / 2 + 1;
-  const closeBook = () => { setPage(first); setOpen(false); };
+  const closeBook = () => {
+    // めくれる本から、表紙の裏が見えている見開きにいったん戻してから、表紙を閉じる（閉じる動きを見せるため）
+    if (curl) { setCurl(false); setPage(first); requestAnimationFrame(() => requestAnimationFrame(() => setOpen(false))); return; }
+    setPage(first); setOpen(false);
+  };
 
   return (
     <section id="top" className="mx-auto max-w-[1360px] px-4 md:px-8 pt-6 md:pt-10 pb-16 md:pb-24">
@@ -361,6 +386,13 @@ export default function Hero({ onMap, reduce }) {
                 <span aria-hidden className="absolute top-[6px] bottom-[-6px] left-1/2 right-[-6px] bg-[#ece4d4] border border-ink/10 pointer-events-none" />
                 <span aria-hidden className="absolute top-[3px] bottom-[-3px] left-1/2 right-[-3px] bg-[#f3ecdf] border border-ink/10 pointer-events-none" />
               </>}
+              {/* PC：開いたあとは、紙が曲がってめくれる本 */}
+              {curl && <>
+                <span aria-hidden className="absolute inset-0 shadow-paper pointer-events-none" />
+                <CurlBook key={bw} pages={PAGES} startPage={page} renderPage={id => render(id)} reduce={reduce}
+                  onReady={x => { pf.current = x; }} onFlip={i => setPage(i - (i % 2))} />
+              </>}
+              {!curl && <>
               {/* 左ページ（デスクトップ。最初の見開きでは表紙の裏が左ページになる） */}
               {!mobile && open && !atCover && <div className="absolute top-0 bottom-0 left-0 w-1/2 shadow-paper">{render(leftId)}<span aria-hidden className="yd-gutter-l" />
                 {turn && <span ref={turn.d > 0 ? shLand : shUnder} aria-hidden className="absolute inset-0 z-10 pointer-events-none opacity-0" style={{ background: 'linear-gradient(to left, rgba(0,0,0,.30), rgba(0,0,0,.08) 55%, transparent)' }} />}</div>}
@@ -381,8 +413,9 @@ export default function Hero({ onMap, reduce }) {
                       style={{ background: `linear-gradient(${turn.d > 0 ? 'to left' : 'to right'}, rgba(0,0,0,.26), rgba(0,0,0,.08) 45%, transparent)` }} /></div>
                 </div>
               )}
+              </>}
               {/* 表紙（左端を軸にめくる。裏は目次とひとこと）*/}
-              {(atCover || !open) && (
+              {!curl && (atCover || !open) && (
                 <div role="button" tabIndex={0} onClick={e => { if (!e.target.closest('a,button')) open ? closeBook() : setOpen(true); }}
                   onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open ? closeBook() : setOpen(true); } }}
                   aria-expanded={open} aria-label={open ? '表紙を閉じる' : '表紙をめくる'}

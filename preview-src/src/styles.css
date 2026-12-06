@@ -87,3 +87,8 @@ body {
 .yd-gutter-l, .yd-gutter-r { position: absolute; top: 0; bottom: 0; width: 9%; pointer-events: none; z-index: 5; }
 .yd-gutter-l { right: 0; background: linear-gradient(to left, rgba(0,0,0,.14), rgba(0,0,0,.04) 35%, transparent); }
 .yd-gutter-r { left: 0; background: linear-gradient(to right, rgba(0,0,0,.16), rgba(0,0,0,.05) 35%, transparent); }
+
+/* めくれる本（page-flip）：ページの中のボタンは、ボタンそのものがクリックを受けるように
+   （ライブラリはクリックされた要素が button / a のときだけ、めくらずにそのまま通す） */
+.yd-pf-page button *, .yd-pf-page a * { pointer-events: none; }
+.yd-pf-page { background: #f8f4ec; overflow: hidden; }
