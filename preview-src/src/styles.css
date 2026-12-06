@@ -79,3 +79,6 @@ body {
 .yd-track::-webkit-scrollbar { display: none; }
 .yd-fadein { animation: yd-fadein .3s ease-out; }
 @keyframes yd-fadein { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+/* カカオのロードビュー：写真として見せるので、操作ボタン・道の矢印・道路名の札は出さない（著作権表示はそのまま） */
+.yd-kv [id^="_box_util_"], .yd-kv [id^="_ar_"], .yd-kv [id^="_at_"], .yd-kv [id^="_str_"] { display: none !important; }

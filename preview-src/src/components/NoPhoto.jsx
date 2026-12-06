@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { loadMaps } from '../google.js';
+import { loadKakao } from '../kakao.js';
 import { STYLE } from './MapSheet.jsx';
 import { KIND, kindIcon } from '../data.js';
 
 // 写真がまだない場所の代わり。
-//  - p.sv があれば Google ストリートビュー（通りそのものを見せる場所向け）
+//  - p.kv があればカカオマップのロードビュー（Google より新しい）、だめなら p.sv の Google ストリートビュー
 //  - なければ、その場所を真ん中にした小さな Google マップ
 // 画面に入ってから読み込む。指でなぞっても動かない（カードのスワイプをじゃましない）。
 // bare：説明の札を出さない（はがきの切手など小さい枠）／ failed：写真を読み込めなかったときの代わり
@@ -12,6 +13,7 @@ export default function NoPhoto({ p, small = false, bare = false, failed = false
   const box = useRef(null);
   const target = useRef(null);
   const [state, setState] = useState('idle'); // idle | ok | err
+  const [kind, setKind] = useState(null);       // 'kv' | 'sv' | 'map'
 
   useEffect(() => {
     const el = box.current; if (!el) return;
@@ -19,7 +21,7 @@ export default function NoPhoto({ p, small = false, bare = false, failed = false
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
       io.disconnect();
-      loadMaps().then(g => {
+      const google = () => loadMaps().then(g => {
         if (!alive || !target.current) return;
         if (p.sv && !failed) {
           new g.StreetViewPanorama(target.current, {
@@ -27,22 +29,33 @@ export default function NoPhoto({ p, small = false, bare = false, failed = false
             disableDefaultUI: true, clickToGo: false, linksControl: false, scrollwheel: false,
             showRoadLabels: false, motionTracking: false, motionTrackingControl: false
           });
+          setKind('sv');
         } else {
           new g.Map(target.current, {
             center: { lat: p.lat, lng: p.lng }, zoom: bare ? 15 : small ? 16 : 17, styles: STYLE,
             disableDefaultUI: true, gestureHandling: 'none', keyboardShortcuts: false, clickableIcons: false
           });
+          setKind('map');
         }
         setState('ok');
       }).catch(() => alive && setState('err'));
+      if (p.kv && !failed) {
+        loadKakao().then(k => {
+          if (!alive || !target.current) return;
+          const rv = new k.maps.Roadview(target.current);
+          rv.setPanoId(p.kv.pano, new k.maps.LatLng(p.kv.lat, p.kv.lng));
+          k.maps.event.addListener(rv, 'init', () => rv.setViewpoint({ pan: p.kv.pan ?? 0, tilt: p.kv.tilt ?? 0, zoom: 0 }));
+          setKind('kv'); setState('ok');
+        }).catch(() => { if (alive) google(); });
+      } else google();
     }, { rootMargin: '200px' });
     io.observe(el);
     return () => { alive = false; io.disconnect(); };
   }, [p.id]);
 
-  const sv = !!p.sv && !failed;
+  const sv = kind === 'sv' || kind === 'kv';
   return (
-    <div ref={box} className="absolute inset-0 overflow-hidden bg-[repeating-linear-gradient(135deg,#ebe4d6_0_12px,#e5ddcd_12px_24px)]">
+    <div ref={box} className="yd-kv absolute inset-0 overflow-hidden bg-[repeating-linear-gradient(135deg,#ebe4d6_0_12px,#e5ddcd_12px_24px)]">
       <div ref={target} className="absolute inset-0" />
       {/* 地図・ストリートビューを指で動かさないための覆い（下の Google 表記は押せるように空ける） */}
       {state === 'ok' && <div className="absolute inset-x-0 top-0 bottom-7 z-[5]" aria-hidden />}
@@ -65,7 +78,9 @@ export default function NoPhoto({ p, small = false, bare = false, failed = false
       {/* 何を見せているかの説明 */}
       {state === 'ok' && !bare && (
         <span className={`absolute z-[5] right-2 ${small ? 'bottom-8' : 'bottom-9'} max-w-[70%] bg-paper/95 text-ink border border-ink/20 px-2 py-1 leading-tight pointer-events-none`}>
-          {sv ? (
+          {kind === 'kv' ? (
+            <span className="block text-[11px] font-bold">カカオマップ ロードビュー（{p.kv.date}）<span lang="ko" className="ko block font-normal text-[10px]">카카오맵 로드뷰 ({p.kv.dateKo})</span></span>
+          ) : kind === 'sv' ? (
             <span className="block text-[11px] font-bold">ストリートビュー（{p.sv.date}）<span lang="ko" className="ko block font-normal text-[10px]">스트리트뷰 ({p.sv.dateKo}) · 사진 촬영 예정</span></span>
           ) : failed ? (
             <span className="block text-[11px] font-bold">写真の代わりに地図で<span lang="ko" className="ko block font-normal text-[10px]">사진 대신 지도로 보여 줘요</span></span>
