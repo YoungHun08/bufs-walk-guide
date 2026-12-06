@@ -7,7 +7,7 @@ import Credit from './Credit.jsx';
 import { IconArrow, IconMap, IconHeartPlus, IconCheck, IconLeft, IconRight } from './Icons.jsx';
 import { ALL, HELLO, COVER_PHOTO, KIND, kindIcon, noOf } from '../data.js';
 import { Distances } from './Spread.jsx';
-import { loadPhotoList, peekPhotoList, photoSrc, pickBy } from '../google.js';
+import { loadPhotoList, peekPhotoList, peekPhotoUrl, resolvePhotoUrl, photoSrc, pickBy } from '../google.js';
 import { useWalk } from '../walk.jsx';
 import { flyToTray } from '../fly.js';
 import { useMedia } from '../hooks.js';
@@ -16,6 +16,21 @@ import { useNav } from '../nav.jsx';
 const SPREAD_PAGES = new Proxy({}, { get: () => true }); // すべての場所に下の誌面がある
 
 // ================= 写真 =================
+// 写真の行き先 URL（一度わかれば次からは最初の描画ですぐ出る）
+function usePhotoUrl(ph, w = 1000) {
+  const [u, setU] = useState(() => (ph ? peekPhotoUrl(ph, w) : null));
+  useEffect(() => {
+    if (!ph) { setU(null); return; }
+    const now = peekPhotoUrl(ph, w);
+    if (now) { setU(now); return; }
+    setU(null);
+    let alive = true;
+    resolvePhotoUrl(ph, w).then(x => alive && setU(x));
+    return () => { alive = false; };
+  }, [ph?.name, w]);
+  return u;
+}
+
 function usePhoto(p, want) {
   // もう読み込んである写真は、最初の描画からすぐ出す（めくるたびに一瞬消えて「チカッ」としないように）
   const cached = () => { const l = p?.gpid && peekPhotoList(p.gpid); return l ? pickBy(l, want) : null; };
@@ -36,6 +51,7 @@ function usePhoto(p, want) {
 // ================= 表紙（表）：紙の地に縦書きの「寄り道」、アーチ形の窓に大学の風景 =================
 function CoverFront() {
   const [ph, err] = usePhoto({ gpid: COVER_PHOTO.gpid }, COVER_PHOTO.want);
+  const src = usePhotoUrl(ph, 1000);
   const counts = ['food', 'cafe', 'spot'].map(k => [k, ALL.filter(p => p.type === k && p.pick !== 'student').length]);
   return (
     <div className="absolute inset-0 bg-[#f8f4ec] text-ink overflow-hidden flex flex-col px-[7%] pt-[6%] pb-[5%] border border-ink/10">
@@ -60,7 +76,7 @@ function CoverFront() {
         {/* アーチ形の写真 */}
         <div className="flex flex-col min-h-0">
           <figure className="relative flex-1 min-h-0 overflow-hidden rounded-t-full bg-paper2">
-            {ph ? <img src={photoSrc(ph, 1000)} alt="釜山外大の芝生広場" decoding="sync" className="absolute inset-0 w-full h-full object-cover" draggable="false" />
+            {ph && src ? <img src={src} alt="釜山外大の芝生広場" decoding="sync" className="absolute inset-0 w-full h-full object-cover" draggable="false" />
               : <span className="absolute inset-0 grid place-items-center text-muted text-[11px]">{err ? '写真を読み込めませんでした' : '写真を読み込み中…'}</span>}
           </figure>
           {ph && <Credit authors={ph.authors} className="mt-1.5" />}
@@ -115,13 +131,14 @@ function InsideQuote() {
 function PlacePage({ p, showQuote, onMap, reduce }) {
   const { has, add, remove, trayTarget, setPulse } = useWalk();
   const [ph, phErr] = usePhoto(p, p.photoPick?.main);
+  const src = usePhotoUrl(ph, 1000);
   const inWalk = has(p.id);
   const btn = useRef(null);
   const toggle = e => {
     e.stopPropagation();
     if (inWalk) return remove(p.id);
     add(p.id);
-    requestAnimationFrame(() => flyToTray({ from: btn.current, img: ph ? photoSrc(ph, 1000) : null, target: trayTarget.current, reduce, onDone: () => setPulse(x => x + 1) }));
+    requestAnimationFrame(() => flyToTray({ from: btn.current, img: src || null, target: trayTarget.current, reduce, onDone: () => setPulse(x => x + 1) }));
   };
   const { goPlace } = useNav();
   const toSpread = e => { e.stopPropagation(); goPlace(p.id); };
@@ -129,7 +146,7 @@ function PlacePage({ p, showQuote, onMap, reduce }) {
     <div id={`book-${p.id}`} tabIndex={-1} className="yd-card absolute inset-0 bg-paper flex flex-col outline-none">
       {/* 写真 */}
       <div className="relative h-[40%] shrink-0 overflow-hidden bg-paper2">
-        {ph ? <img src={photoSrc(ph, 1000)} alt="" decoding="sync" className="absolute inset-0 w-full h-full object-cover" draggable="false" />
+        {ph && src ? <img src={src} alt="" decoding="sync" className="absolute inset-0 w-full h-full object-cover" draggable="false" />
           : p.gpid && !phErr ? <span className="absolute inset-0 grid place-items-center text-[11px] text-muted animate-pulse">写真を読み込み中…</span>
             : <NoPhoto p={p} small failed={!!p.gpid} />}
         {ph && <span aria-hidden className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black/45 to-transparent" />}
@@ -225,6 +242,14 @@ export default function Hero({ onMap, reduce }) {
     if (!book.current || mobile) return;
     gsap.to(book.current, { x: open ? 0 : '-25%', duration: reduce ? 0 : 0.9, ease: 'power3.inOut' });
   }, [open, mobile, reduce]);
+
+  // 次・前の見開きの写真を先に用意しておく（めくった瞬間に写真がそろっているように）
+  useEffect(() => {
+    if (!open) return;
+    const ids = PAGES.slice(Math.max(0, page - 2), page + 4);
+    ids.map(id => ALL.find(x => x.id === id)).filter(x => x?.gpid).forEach(x =>
+      loadPhotoList(x.gpid).then(list => { const ph = pickBy(list, x.photoPick?.main); if (ph) resolvePhotoUrl(ph, 1000); }).catch(() => {}));
+  }, [open, page]);
 
   const flip = (d, target) => {
     if (turn) return;

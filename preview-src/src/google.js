@@ -51,6 +51,28 @@ export function loadPhotoList(gpid) {
 
 export const photoSrc = (ph, w = 1000) => `https://places.googleapis.com/v1/${ph.name}/media?maxWidthPx=${w}&key=${GOOGLE_KEY}`;
 
+// 写真の「行き先の URL」を先に聞いておく（skipHttpRedirect）。
+// ふつうの URL は毎回転送（リダイレクト）されるので、同じ写真でも新しい <img> を置くたびに一瞬空になる。
+// 行き先の URL ならブラウザのキャッシュからすぐ出るので、本をめくってもチカッとしない。
+const urlDone = new Map(), urlWait = new Map(), keep = [];
+export const peekPhotoUrl = (ph, w = 1000) => urlDone.get(`${ph.name}|${w}`);
+export function resolvePhotoUrl(ph, w = 1000) {
+  const k = `${ph.name}|${w}`;
+  if (urlDone.has(k)) return Promise.resolve(urlDone.get(k));
+  if (!urlWait.has(k)) {
+    urlWait.set(k, fetch(`${photoSrc(ph, w)}&skipHttpRedirect=true`)
+      .then(r => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then(j => {
+        const u = j.photoUri || photoSrc(ph, w);
+        // 先に読み込んでデコードしておく（img を置いた瞬間に描ける）
+        const im = new Image(); im.src = u; keep.push(im);
+        return (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => { urlDone.set(k, u); return u; });
+      })
+      .catch(() => { const u = photoSrc(ph, w); urlDone.set(k, u); return u; }));
+  }
+  return urlWait.get(k);
+}
+
 // 写真を選ぶ：{ i: 番号, a: 撮影者名 } の両方が合う写真を優先。順番が変わっていたら撮影者名で探し、
 // それもなければ、まだ使っていない写真を先頭から使う。
 export function pickBy(list, wants, used = new Set()) {
