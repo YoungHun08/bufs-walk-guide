@@ -116,7 +116,7 @@ function CoverFront() {
               <span className="w-2 h-2 rounded-full" style={{ background: KIND[k].color }} />{KIND[k].ja} {n}<span lang="ko" className="ko font-normal text-muted">{KIND[k].ko}</span>
             </li>
           ))}
-          <li className="basis-full inline-flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-blue" />ごはんのうち 1 軒は留学生の行きつけ<span lang="ko" className="ko font-normal text-muted">식당 중 1곳은 유학생 단골집</span></li>
+          <li className="basis-full flex items-start gap-1"><span className="w-2 h-2 mt-[5px] shrink-0 rounded-full bg-blue" /><span className="whitespace-nowrap">ごはんのうち 1 軒は留学生の行きつけ<span lang="ko" className="ko block font-normal text-muted">식당 중 1곳은 유학생 단골집</span></span></li>
         </ul>
         <span className="shrink-0 w-[60px] h-[60px] rounded-full bg-blue text-white grid place-items-center text-[11px] font-bold leading-tight text-center shadow-[0_6px_14px_-6px_rgba(0,0,0,.55)] rotate-[-10deg] transition-transform duration-300 group-hover:rotate-[4deg] group-hover:scale-110">めくる<br /><span lang="ko" className="ko font-normal text-[9.5px]">넘기기</span></span>
       </div>
