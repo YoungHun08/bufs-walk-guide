@@ -20,9 +20,11 @@ function usePhoto(p, want) {
   const [ph, setPh] = useState(null);
   const [err, setErr] = useState(false);
   useEffect(() => {
+    // 場所が変わったら、前の場所の写真を残さない（写真のない場所に別の店の写真が出ないように）
+    setPh(null); setErr(false);
     if (!p?.gpid) return;
     let alive = true;
-    loadPhotoList(p.gpid).then(list => alive && setPh(pickBy(list, want))).catch(() => alive && setErr(true));
+    loadPhotoList(p.gpid).then(list => { if (!alive) return; const x = pickBy(list, want); x ? setPh(x) : setErr(true); }).catch(() => alive && setErr(true));
     return () => { alive = false; };
   }, [p?.gpid]);
   return [ph, err];
@@ -101,7 +103,7 @@ function InsideQuote() {
 // ================= 場所の 1 ページ（どの場所も同じ形）=================
 function PlacePage({ p, showQuote, onMap, reduce }) {
   const { has, add, remove, trayTarget, setPulse } = useWalk();
-  const [ph] = usePhoto(p, p.photoPick?.main);
+  const [ph, phErr] = usePhoto(p, p.photoPick?.main);
   const inWalk = has(p.id);
   const btn = useRef(null);
   const toggle = e => {
@@ -117,11 +119,11 @@ function PlacePage({ p, showQuote, onMap, reduce }) {
       {/* 写真 */}
       <div className="relative h-[40%] shrink-0 overflow-hidden bg-paper2">
         {ph ? <img src={photoSrc(ph, 1000)} alt="" className="absolute inset-0 w-full h-full object-cover" draggable="false" />
-          : p.gpid ? <span className="absolute inset-0 grid place-items-center text-[11px] text-muted animate-pulse">写真を読み込み中…</span>
-            : <NoPhoto p={p} small />}
+          : p.gpid && !phErr ? <span className="absolute inset-0 grid place-items-center text-[11px] text-muted animate-pulse">写真を読み込み中…</span>
+            : <NoPhoto p={p} small failed={!!p.gpid} />}
         {ph && <span aria-hidden className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black/45 to-transparent" />}
         {ph && <div className="absolute inset-x-0 bottom-0 px-3 py-1.5"><Credit authors={ph.authors} dark /></div>}
-        <span className={`absolute left-3 top-3 text-[11px] font-bold px-2 py-0.5 ${p.pick === 'student' ? 'border-2 border-blue bg-paper text-blue' : 'bg-paper/95 text-ink border border-ink/30'}`}>
+        <span className={`absolute z-10 left-3 top-3 text-[11px] font-bold px-2 py-0.5 ${p.pick === 'student' ? 'border-2 border-blue bg-paper text-blue' : 'bg-paper/95 text-ink border border-ink/30'}`}>
           {p.pick === 'student' ? '留学生のおすすめ' : '制作者のおすすめ'} <span lang="ko" className="ko font-normal">{p.pick === 'student' ? '유학생 추천' : '제작자 추천'}</span>
         </span>
       </div>
@@ -247,7 +249,7 @@ export default function Hero({ onMap, reduce }) {
     if (id === 'end') return <EndPage onMap={onMap} />;
     if (id === 'back') return <BackCover />;
     const p = ALL.find(x => x.id === id);
-    return <PlacePage p={p} showQuote={p.id === 'hello' && mobile} onMap={onMap} reduce={reduce} />;
+    return <PlacePage key={p.id} p={p} showQuote={p.id === 'hello' && mobile} onMap={onMap} reduce={reduce} />;
   };
 
   // いま見えるページと、めくれている紙の表・裏

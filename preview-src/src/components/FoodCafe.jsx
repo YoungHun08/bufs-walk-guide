@@ -33,6 +33,7 @@ function CardPhoto({ p, load, reduce, onSrc }) {
       const used = new Set();
       const main = pickBy(list, p.photoPick?.main, used);
       const s = p.photoPick?.sign ? pickBy(list, p.photoPick.sign, used) : null;
+      if (!main) { setErr(true); return; }
       setSet({ main, sign: s });
       if (main) onSrc?.(photoSrc(main, 1100));
     }).catch(() => alive && setErr(true));
@@ -45,7 +46,8 @@ function CardPhoto({ p, load, reduce, onSrc }) {
   }, [sign]);
   const cur = sign && set?.sign ? set.sign : set?.main;
 
-  if (!p.gpid) return <div className="relative w-full h-full"><NoPhoto p={p} /></div>;
+  // 写真がない・読み込めないときは、その場所の地図で
+  if (!p.gpid || err) return <div className="relative w-full h-full"><NoPhoto p={p} failed={!!p.gpid} /></div>;
   return (
     <div className="relative w-full h-full bg-paper2 overflow-hidden">
       {!set && <span className="absolute inset-0 grid place-items-center text-[12px] text-muted">{err ? '写真を読み込めませんでした' : load ? '写真を読み込み中…' : ''}</span>}
@@ -82,7 +84,7 @@ function Card({ p, i, n, load, reduce, onMap, onMore }) {
         {/* 写真 */}
         <div className="relative aspect-[16/10] md:aspect-auto md:col-span-7 md:h-[min(460px,52vh)] overflow-hidden">
           <CardPhoto p={p} load={load} reduce={reduce} onSrc={setSrc} />
-          {p.pick === 'student' && <span className="absolute left-3 top-3 border-2 border-blue bg-paper text-blue text-[11px] font-bold px-2 py-0.5">留学生のおすすめ <span lang="ko" className="ko font-normal">유학생 추천</span></span>}
+          {p.pick === 'student' && <span className="absolute z-10 left-3 top-3 border-2 border-blue bg-paper text-blue text-[11px] font-bold px-2 py-0.5">留学生のおすすめ <span lang="ko" className="ko font-normal">유학생 추천</span></span>}
         </div>
         {/* 文：상호・한 줄 추천・버튼 */}
         <div className="md:col-span-5 flex flex-col pt-4 md:pt-2 md:pb-2">

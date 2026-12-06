@@ -25,6 +25,7 @@ function SpotPhoto({ p, load, onSrc }) {
     loadPhotoList(p.gpid).then(list => {
       if (!alive) return;
       const main = pickBy(list, p.photoPick?.main);
+      if (!main) { setErr(true); return; }
       setPh(main);
       if (main) onSrc(p.id, photoSrc(main, 1100));
     }).catch(() => alive && setErr(true));
@@ -33,6 +34,7 @@ function SpotPhoto({ p, load, onSrc }) {
 
   // 写真がまだない場所は、これまでと同じ代わりの表示（ストリートビュー／地図）を同じ大きさで
   if (!p.gpid) return <NoPhoto p={p} />;
+  if (err) return <NoPhoto p={p} failed />;
   return (
     <>
       {!ph && <span className="absolute inset-0 grid place-items-center text-[12px] text-muted text-center">{err ? <span>写真を読み込めませんでした<span lang="ko" className="ko block text-[11px]">사진을 불러오지 못했어요</span></span> : load ? <span className="animate-pulse">写真を読み込み中…</span> : ''}</span>}

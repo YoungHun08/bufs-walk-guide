@@ -5,6 +5,7 @@ import Bi from './Bi.jsx';
 import Credit from './Credit.jsx';
 import { IconLeft, IconRight, IconX, IconMap, IconExt, IconStamp } from './Icons.jsx';
 import { byId, noOf, routeUrl, KIND, kindIcon } from '../data.js';
+import NoPhoto from './NoPhoto.jsx';
 import { loadPhotoList, photoSrc, pickBy } from '../google.js';
 import { useWalk } from '../walk.jsx';
 
@@ -48,15 +49,17 @@ export function WalkTray({ onOpen, hidden }) {
 // 切手に入れる写真（Google マップの写真。なければ撮影予定の枠）
 function useStampPhoto(p) {
   const [ph, setPh] = useState(null);
+  const [err, setErr] = useState(false);
   useEffect(() => {
+    setPh(null); setErr(false);
     if (!p.gpid) return;
-    loadPhotoList(p.gpid).then(list => setPh(pickBy(list, p.photoPick?.main))).catch(() => {});
+    loadPhotoList(p.gpid).then(list => { const x = pickBy(list, p.photoPick?.main); x ? setPh(x) : setErr(true); }).catch(() => setErr(true));
   }, [p.id]);
-  return ph;
+  return [ph, err];
 }
 
 function Stamp({ p, i, n, onMove, onRemove, onGoto }) {
-  const ph = useStampPhoto(p);
+  const [ph, phErr] = useStampPhoto(p);
   return (
     <li data-flip-id={p.id} className="yd-stamp-wrap list-none">
       <div className="yd-stamp relative">
@@ -64,9 +67,9 @@ function Stamp({ p, i, n, onMove, onRemove, onGoto }) {
         <div className="yd-stamp-in">
         <div className="relative aspect-[4/5] overflow-hidden bg-paper2">
           {ph ? <img src={photoSrc(ph, 1100)} alt="" className="absolute inset-0 w-full h-full object-cover" />
-            : <span className="absolute inset-0 grid place-items-center text-center text-[10px] text-muted bg-[repeating-linear-gradient(135deg,#ebe4d6_0_8px,#e5ddcd_8px_16px)] p-2">写真は撮影予定<br /><span lang="ko" className="ko">촬영 예정</span></span>}
-          <span className="absolute left-1.5 top-1.5 w-7 h-7 rounded-full bg-blue text-white grid place-items-center text-[13px] font-bold shadow">{i + 1}</span>
-          <span className="absolute right-1.5 top-1.5 w-6 h-6 rounded-full grid place-items-center" style={{ background: KIND[p.type].color }} dangerouslySetInnerHTML={{ __html: kindIcon(p.type, 13) }} />
+            : (!p.gpid || phErr) ? <NoPhoto p={p} bare failed={!!p.gpid} /> : null}
+          <span className="absolute z-10 left-1.5 top-1.5 w-7 h-7 rounded-full bg-blue text-white grid place-items-center text-[13px] font-bold shadow">{i + 1}</span>
+          <span className="absolute z-10 right-1.5 top-1.5 w-6 h-6 rounded-full grid place-items-center" style={{ background: KIND[p.type].color }} dangerouslySetInnerHTML={{ __html: kindIcon(p.type, 13) }} />
         </div>
         <p className="mt-2 text-[13px] font-bold leading-snug">{p.postcard.ja}<span lang="ko" className="ko block font-normal text-[11px] text-muted">{p.postcard.ko}</span></p>
         <p lang="ko" className="ko font-extrabold text-[18px] leading-tight mt-1">{p.sign}</p>

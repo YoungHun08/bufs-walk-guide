@@ -7,7 +7,8 @@ import { KIND, kindIcon } from '../data.js';
 //  - p.sv があれば Google ストリートビュー（通りそのものを見せる場所向け）
 //  - なければ、その場所を真ん中にした小さな Google マップ
 // 画面に入ってから読み込む。指でなぞっても動かない（カードのスワイプをじゃましない）。
-export default function NoPhoto({ p, small = false }) {
+// bare：説明の札を出さない（はがきの切手など小さい枠）／ failed：写真を読み込めなかったときの代わり
+export default function NoPhoto({ p, small = false, bare = false, failed = false }) {
   const box = useRef(null);
   const target = useRef(null);
   const [state, setState] = useState('idle'); // idle | ok | err
@@ -20,7 +21,7 @@ export default function NoPhoto({ p, small = false }) {
       io.disconnect();
       loadMaps().then(g => {
         if (!alive || !target.current) return;
-        if (p.sv) {
+        if (p.sv && !failed) {
           new g.StreetViewPanorama(target.current, {
             pano: p.sv.pano, pov: { heading: p.sv.heading ?? 0, pitch: p.sv.pitch ?? 0 }, zoom: 0,
             disableDefaultUI: true, clickToGo: false, linksControl: false, scrollwheel: false,
@@ -28,7 +29,7 @@ export default function NoPhoto({ p, small = false }) {
           });
         } else {
           new g.Map(target.current, {
-            center: { lat: p.lat, lng: p.lng }, zoom: small ? 16 : 17, styles: STYLE,
+            center: { lat: p.lat, lng: p.lng }, zoom: bare ? 15 : small ? 16 : 17, styles: STYLE,
             disableDefaultUI: true, gestureHandling: 'none', keyboardShortcuts: false, clickableIcons: false
           });
         }
@@ -39,7 +40,7 @@ export default function NoPhoto({ p, small = false }) {
     return () => { alive = false; io.disconnect(); };
   }, [p.id]);
 
-  const sv = !!p.sv;
+  const sv = !!p.sv && !failed;
   return (
     <div ref={box} className="absolute inset-0 overflow-hidden bg-[repeating-linear-gradient(135deg,#ebe4d6_0_12px,#e5ddcd_12px_24px)]">
       <div ref={target} className="absolute inset-0" />
@@ -53,14 +54,16 @@ export default function NoPhoto({ p, small = false }) {
       )}
       {state !== 'ok' && (
         <span className="absolute inset-0 grid place-items-center text-center px-6">
-          <span className={`${small ? 'text-[12px]' : 'text-[13px]'} font-bold text-muted leading-snug`}>写真は撮影予定<span lang="ko" className="ko block font-normal text-[11px]">사진 촬영 예정</span></span>
+          <span className={`${small ? 'text-[12px]' : 'text-[13px]'} font-bold text-muted leading-snug`}>{failed ? '写真を読み込めませんでした' : '写真は撮影予定'}<span lang="ko" className="ko block font-normal text-[11px]">{failed ? '사진을 불러오지 못했어요' : '사진 촬영 예정'}</span></span>
         </span>
       )}
       {/* 何を見せているかの説明 */}
-      {state === 'ok' && (
+      {state === 'ok' && !bare && (
         <span className={`absolute z-[5] right-2 ${small ? 'bottom-8' : 'bottom-9'} max-w-[70%] bg-paper/95 text-ink border border-ink/20 px-2 py-1 leading-tight pointer-events-none`}>
           {sv ? (
             <span className="block text-[11px] font-bold">ストリートビュー（{p.sv.date}）<span lang="ko" className="ko block font-normal text-[10px]">스트리트뷰 ({p.sv.dateKo}) · 사진 촬영 예정</span></span>
+          ) : failed ? (
+            <span className="block text-[11px] font-bold">写真の代わりに地図で<span lang="ko" className="ko block font-normal text-[10px]">사진 대신 지도로 보여 줘요</span></span>
           ) : (
             <span className="block text-[11px] font-bold">写真は撮影予定・場所はここ<span lang="ko" className="ko block font-normal text-[10px]">사진 촬영 예정 · 위치는 여기</span></span>
           )}
