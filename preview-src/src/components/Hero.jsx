@@ -28,7 +28,7 @@ function usePhoto(p, want) {
 // ================= 表紙（表）：紙の地に縦書きの「寄り道」、アーチ形の窓に大学の風景 =================
 function CoverFront() {
   const [ph, err] = usePhoto({ gpid: COVER_PHOTO.gpid }, COVER_PHOTO.want);
-  const counts = [['food', 3], ['cafe', 3], ['spot', 3]];
+  const counts = ['food', 'cafe', 'spot'].map(k => [k, ALL.filter(p => p.type === k && p.pick !== 'student').length]);
   return (
     <div className="absolute inset-0 bg-[#f8f4ec] text-ink overflow-hidden flex flex-col px-[7%] pt-[6%] pb-[5%] border border-ink/10">
       {/* 上：号数 */}
@@ -164,8 +164,19 @@ function EndPage({ onMap }) {
         <p lang="ko" className="ko text-paper/60 text-[13px] mt-2">마음에 드는 곳을 찾았나요?</p>
       </div>
       <button type="button" onClick={e => { e.stopPropagation(); onMap(null, null); }} className="inline-flex items-center justify-center gap-2 rounded-full bg-paper text-ink min-h-[52px] px-5">
-        <IconMap className="w-5 h-5" /><Bi ja="10か所を地図で見る" ko="10곳 지도에서 보기" className="text-[14px] font-bold leading-tight text-left" subClass="text-[10px]" />
+        <IconMap className="w-5 h-5" /><Bi ja={`${ALL.length}か所を地図で見る`} ko={`${ALL.length}곳 지도에서 보기`} className="text-[14px] font-bold leading-tight text-left" subClass="text-[10px]" />
       </button>
+    </div>
+  );
+}
+
+// 裏表紙
+function BackCover() {
+  return (
+    <div className="absolute inset-0 bg-[#f8f4ec] border border-ink/10 flex flex-col items-center justify-center gap-2 text-center p-[8%]">
+      <span className="font-mincho font-extrabold text-[40px] leading-none">寄り道</span>
+      <span className="text-[10px] tracking-[.28em] font-bold text-muted">VOL.01 · 2026 WINTER</span>
+      <span lang="ko" className="ko text-[11px] text-muted mt-2">부산외국어대학교 IT 프로젝트</span>
     </div>
   );
 }
@@ -173,6 +184,7 @@ function EndPage({ onMap }) {
 // ================= 本 =================
 // ページの並び：0 表紙の裏（目次・ひとこと）, 1〜10 場所（No.01〜10）, 11 おわり
 const PAGES = ['inside', ...ALL.map(p => p.id), 'end'];
+if (PAGES.length % 2) PAGES.push('back'); // 見開きの数をそろえる（最後は裏表紙）
 
 export default function Hero({ onMap, reduce }) {
   // 画面の幅が 1100px より狭いときは、見開きではなく 1 ページずつ
@@ -185,7 +197,7 @@ export default function Hero({ onMap, reduce }) {
 
   // スマホは 1 ページずつ。表紙の裏（目次）は使わず、最初は 헬로우 삼겹살
   const first = mobile ? 1 : 0;
-  const last = mobile ? PAGES.length - 1 : PAGES.length - 2;
+  const last = mobile ? PAGES.indexOf('end') : PAGES.length - 2; // スマホは「おわり」まで、デスクトップは最後の見開き
   const step = mobile ? 1 : 2;
   useEffect(() => { setPage(p => (mobile ? Math.max(1, p) : p - (p % 2))); }, [mobile]);
 
@@ -233,6 +245,7 @@ export default function Hero({ onMap, reduce }) {
     if (!id) return null;
     if (id === 'inside') return <InsideQuote onJump={jump} />;
     if (id === 'end') return <EndPage onMap={onMap} />;
+    if (id === 'back') return <BackCover />;
     const p = ALL.find(x => x.id === id);
     return <PlacePage p={p} showQuote={p.id === 'hello' && mobile} onMap={onMap} reduce={reduce} />;
   };
@@ -249,7 +262,7 @@ export default function Hero({ onMap, reduce }) {
   } else { leftId = PAGES[page]; rightId = PAGES[page + 1]; }
 
   const atCover = page === first && !turn;
-  const total = mobile ? PAGES.length - 1 : PAGES.length / 2;
+  const total = mobile ? PAGES.indexOf('end') : PAGES.length / 2;
   const idx = mobile ? page : page / 2 + 1;
   const closeBook = () => { setPage(first); setOpen(false); };
 
@@ -305,7 +318,7 @@ export default function Hero({ onMap, reduce }) {
               <Bi ja={open ? '表紙を閉じる' : '表紙をめくる'} ko={open ? '표지 닫기' : '표지 넘기기'} className="text-[15px] font-bold leading-tight text-left" subClass="text-[11px]" />
             </button>
           </div>
-          <p className="mt-4 text-[12px] text-muted">表紙をめくると、10か所を 1 ページずつ見られます。最初は留学生の行きつけです。<span lang="ko" className="ko block text-[11px]">표지를 넘기면 10곳을 한 쪽씩 볼 수 있어요. 첫 쪽은 유학생 단골집이에요.</span></p>
+          <p className="mt-4 text-[12px] text-muted">表紙をめくると、{ALL.length}か所を 1 ページずつ見られます。最初は留学生の行きつけです。<span lang="ko" className="ko block text-[11px]">표지를 넘기면 {ALL.length}곳을 한 쪽씩 볼 수 있어요. 첫 쪽은 유학생 단골집이에요.</span></p>
         </div>
       </div>
     </section>
