@@ -11,8 +11,13 @@ const STYLE = [
   { elementType: 'geometry', stylers: [{ color: '#f1ece2' }] },
   { elementType: 'labels.text.fill', stylers: [{ color: '#6b665c' }] },
   { elementType: 'labels.text.stroke', stylers: [{ color: '#f6f2ea' }] },
-  { featureType: 'poi', stylers: [{ visibility: 'off' }] },
-  { featureType: 'poi.park', elementType: 'geometry', stylers: [{ visibility: 'on' }, { color: '#dfe6cf' }] },
+  // お店などの Google の目印は消す（このサイトのピンと重なるため）。大学・公園の敷地と名前は残す
+  { featureType: 'poi', elementType: 'labels', stylers: [{ visibility: 'off' }] },
+  { featureType: 'poi.business', stylers: [{ visibility: 'off' }] },
+  { featureType: 'poi.school', elementType: 'geometry', stylers: [{ color: '#e7dcc6' }] },
+  { featureType: 'poi.school', elementType: 'labels.text', stylers: [{ visibility: 'on' }] },
+  { featureType: 'poi.park', elementType: 'geometry', stylers: [{ color: '#dfe6cf' }] },
+  { featureType: 'poi.park', elementType: 'labels.text', stylers: [{ visibility: 'on' }] },
   { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#ffffff' }] },
   { featureType: 'road.arterial', elementType: 'geometry', stylers: [{ color: '#fbf3df' }] },
   { featureType: 'road.highway', elementType: 'geometry', stylers: [{ color: '#f3dfb2' }] },
@@ -121,7 +126,11 @@ export default function MapSheet({ mode, onClose, onGoto, reduce }) {
     const b = new g.LatLngBounds();
     [...pts, STATION].forEach(x => b.extend(x));
     map.fitBounds(b, { top: 170, bottom: 40, left: 40, right: 40 });
-    g.event.addListenerOnce(map, 'idle', () => { if (map.getZoom() > 17) map.setZoom(17); });
+    const focusFirst = mode.focusId && pts.length === 1;
+    g.event.addListenerOnce(map, 'idle', () => {
+      if (map.getZoom() > 17) map.setZoom(17);
+      if (focusFirst && map.getZoom() < 16) { map.setZoom(16); map.panTo(pts[0]); map.panBy(0, -80); }
+    });
     fitted.current = true;
   }, [status, filter]);
 
