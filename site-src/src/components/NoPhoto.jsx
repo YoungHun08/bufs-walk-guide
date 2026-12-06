@@ -16,7 +16,8 @@ import { whenIdle } from '../busy.js';
 // （本をめくるとページの入れ物が変わるので、毎回つくり直すと灰色の画面が一瞬見えてチカチカする）
 const pool = new Map();   // key → { node, kind, inst, busy }
 
-export default function NoPhoto({ p, small = false, bare = false, failed = false, mapOnly = false }) {
+// kvView：ロードビューの向き・広さをこの枠だけ変える（例：縦長の切手）
+export default function NoPhoto({ p, small = false, bare = false, failed = false, mapOnly = false, kvView = null }) {
   const box = useRef(null);
   const target = useRef(null);
   const key = `${p.id}|${small ? 's' : ''}${bare ? 'b' : ''}${failed ? 'f' : ''}${mapOnly ? 'm' : ''}`;
@@ -75,8 +76,7 @@ export default function NoPhoto({ p, small = false, bare = false, failed = false
           make('kv', node => {
             const rv = new k.maps.Roadview(node);
             rv.setPanoId(p.kv.pano, new k.maps.LatLng(p.kv.lat, p.kv.lng));
-            // 幅のせまい枠（スマホのカード）では、看板が切れない向き・広さに
-            const v = p.kv.narrow && node.clientWidth && node.clientWidth < 560 ? { ...p.kv, ...p.kv.narrow } : p.kv;
+            const v = kvView ? { ...p.kv, ...kvView } : p.kv;
             k.maps.event.addListener(rv, 'init', () => rv.setViewpoint({ pan: v.pan ?? 0, tilt: v.tilt ?? 0, zoom: v.zoom ?? 0 }));
             return rv;
           });

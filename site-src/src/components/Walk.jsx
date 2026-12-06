@@ -6,6 +6,7 @@ import Credit from './Credit.jsx';
 import { IconLeft, IconRight, IconX, IconMap, IconExt, IconStamp } from './Icons.jsx';
 import { byId, noOf, routeUrl, KIND, kindIcon } from '../data.js';
 import NoPhoto from './NoPhoto.jsx';
+import JaName from './JaName.jsx';
 import { loadPhotoList, photoSrc, pickBy } from '../google.js';
 import { useWalk } from '../walk.jsx';
 
@@ -60,6 +61,7 @@ function useStampPhoto(p) {
 
 function Stamp({ p, i, n, onMove, onRemove, onGoto }) {
   const [ph, phErr] = useStampPhoto(p);
+  const one = n === 1;
   return (
     <li data-flip-id={p.id} className="yd-stamp-wrap list-none">
       <div className="yd-stamp relative">
@@ -67,19 +69,22 @@ function Stamp({ p, i, n, onMove, onRemove, onGoto }) {
         <div className="yd-stamp-in">
         <div className="relative aspect-[4/5] overflow-hidden bg-paper2">
           {ph ? <img src={photoSrc(ph, 1100)} alt="" className="absolute inset-0 w-full h-full object-cover" />
-            : (!p.gpid || phErr) ? <NoPhoto p={p} bare failed={!!p.gpid} /> : null}
+            : (!p.gpid || phErr) ? <NoPhoto p={p} bare failed={!!p.gpid} kvView={p.kv?.stamp} /> : null}
           <span className="absolute z-10 left-1.5 top-1.5 w-7 h-7 rounded-full bg-blue text-white grid place-items-center text-[13px] font-bold shadow">{i + 1}</span>
           <span className="absolute z-10 right-1.5 top-1.5 w-6 h-6 rounded-full grid place-items-center" style={{ background: KIND[p.type].color }} dangerouslySetInnerHTML={{ __html: kindIcon(p.type, 13) }} />
         </div>
-        <p className="mt-2 text-[13px] font-bold leading-snug">{p.postcard.ja}<span lang="ko" className="ko block font-normal text-[11px] text-muted">{p.postcard.ko}</span></p>
-        <p lang="ko" className="ko font-extrabold text-[18px] leading-tight mt-1">{p.sign}</p>
-        {onGoto && <button type="button" onClick={() => onGoto(p.id)} className="mt-1 text-[11px] font-bold text-blue underline underline-offset-2 text-left">この場所のページへ<span lang="ko" className="ko font-normal ml-1">이 장소 보기</span></button>}
         {ph && <Credit authors={ph.authors} className="mt-1" />}
+        {/* 切手には「どこか」を：日本語の名前 → その下に現地で見比べる韓国語の看板名 */}
+        <p className="mt-2"><JaName text={p.reading} className={`block font-mincho font-extrabold leading-[1.3] ${one ? 'text-[20px]' : 'text-[15px]'}`} /></p>
+        <p lang="ko" className={`ko font-bold leading-tight mt-0.5 ${one ? 'text-[15px]' : 'text-[13px]'}`}>{p.sign}</p>
+        {onGoto && <button type="button" onClick={() => onGoto(p.id)} className="mt-1.5 text-[11.5px] font-bold text-blue underline underline-offset-2 text-left leading-snug">この場所の紹介を見る<span lang="ko" className="ko block font-normal">이 장소 소개 보기</span></button>}
         </div>
       </div>
       <div className="mt-2 flex items-center justify-center gap-1">
-        <button type="button" onClick={() => onMove(p.id, -1)} disabled={i === 0} aria-label={`${p.sign}を前へ`} className="w-11 h-11 grid place-items-center rounded-full border border-ink/15 disabled:opacity-25 hover:border-ink"><IconLeft className="w-4 h-4" /></button>
-        <button type="button" onClick={() => onMove(p.id, 1)} disabled={i === n - 1} aria-label={`${p.sign}を後ろへ`} className="w-11 h-11 grid place-items-center rounded-full border border-ink/15 disabled:opacity-25 hover:border-ink"><IconRight className="w-4 h-4" /></button>
+        {!one && <>
+          <button type="button" onClick={() => onMove(p.id, -1)} disabled={i === 0} aria-label={`${p.sign}を前へ`} className="w-11 h-11 grid place-items-center rounded-full border border-ink/15 disabled:opacity-25 hover:border-ink"><IconLeft className="w-4 h-4" /></button>
+          <button type="button" onClick={() => onMove(p.id, 1)} disabled={i === n - 1} aria-label={`${p.sign}を後ろへ`} className="w-11 h-11 grid place-items-center rounded-full border border-ink/15 disabled:opacity-25 hover:border-ink"><IconRight className="w-4 h-4" /></button>
+        </>}
         <button type="button" onClick={() => onRemove(p.id)} aria-label={`${p.sign}をはがきから外す`} className="w-11 h-11 grid place-items-center rounded-full border border-ink/15 hover:border-ink"><IconX className="w-4 h-4" /></button>
       </div>
     </li>
@@ -137,7 +142,7 @@ export function Postcard({ onClose, onMapWalk, onGoto, reduce }) {
               {list.length ? list.map((p, i) => <span key={p.id} className="inline-block">{p.postcard.ja}{i < list.length - 1 && <span className="mx-2 text-blue">→</span>}</span>) : '場所がまだありません'}
             </h2>
             <p lang="ko" className="ko text-muted text-[14px] mt-1">{list.length ? chain(list, 'ko') : '아직 담은 곳이 없어요'}</p>
-            <ol ref={grid} className={`mt-6 grid gap-x-4 gap-y-4 grid-cols-2 ${list.length > 2 ? 'sm:grid-cols-3' : 'sm:max-w-[520px]'}`}>
+            <ol ref={grid} className={`mt-6 grid gap-x-4 gap-y-4 ${list.length === 1 ? 'grid-cols-1 w-[66%] max-w-[270px] md:w-[340px] md:max-w-none md:mx-auto' : `grid-cols-2 ${list.length > 2 ? 'sm:grid-cols-3' : 'sm:max-w-[520px]'}`}`}>
               {list.map((p, i) => (
                 <Stamp key={p.id} p={p} i={i} n={list.length} onGoto={onGoto} onMove={(id, d) => { capture(); move(id, d); }} onRemove={id => { capture(); remove(id); }} />
               ))}
@@ -146,21 +151,22 @@ export function Postcard({ onClose, onMapWalk, onGoto, reduce }) {
           <div className="hidden md:block bg-rule" />
           {/* 宛名の面 */}
           <div className="relative p-5 md:p-8 md:pt-44 border-t md:border-t-0 border-rule flex flex-col gap-4">
-            <div className="text-[13px] leading-relaxed">
-              <p className="font-bold">番号は「選んだ順」です</p>
-              <p className="text-muted">実際に歩く道順や近さとは関係ありません。所要時間はこのサイトでは出していません。</p>
-              <p lang="ko" className="ko text-muted text-[12px] mt-1">번호는 ‘고른 순서’예요. 실제로 걷는 길 순서와는 관계없고, 걸리는 시간은 표시하지 않아요.</p>
-            </div>
+            {list.length > 1 && (
+              <p className="text-[13px] leading-relaxed">番号は選んだ順で、歩く道順ではありません。<span lang="ko" className="ko block text-muted text-[12px] mt-0.5">번호는 고른 순서이고, 걷는 길 순서는 아니에요.</span></p>
+            )}
             <div className="mt-auto flex flex-col gap-2">
               <button type="button" onClick={onMapWalk} disabled={!list.length} className="inline-flex items-center justify-center gap-2 rounded-full bg-ink text-paper min-h-[52px] px-5 hover:bg-blue disabled:opacity-40">
                 <IconMap className="w-5 h-5" /><Bi ja="選んだ場所を地図で見る" ko="고른 곳 지도에서 보기" className="text-[14px] font-bold leading-tight text-left" subClass="text-[10px] text-paper/70" />
               </button>
               {list.length > 0 && (
                 <a href={routeUrl(list)} target="_blank" rel="noopener" className="inline-flex items-center justify-center gap-2 rounded-full border border-ink/25 min-h-[52px] px-5 hover:border-ink">
-                  <Bi ja="実際の道順はGoogleマップで" ko="실제 길 안내는 구글 지도에서" className="text-[13px] font-bold leading-tight text-left" subClass="text-[10px]" /><IconExt className="w-4 h-4" />
+                  {/* 1 か所だけ：Google マップでその場所を開く ／ 2 か所以上：選んだ順の道案内を開く */}
+                  {list.length === 1
+                    ? <Bi ja="Google マップで場所を見る" ko="구글 지도에서 위치 보기" className="text-[13px] font-bold leading-tight text-left" subClass="text-[10px]" />
+                    : <Bi ja="実際の道順は Google マップで" ko="실제 길 안내는 구글 지도에서" className="text-[13px] font-bold leading-tight text-left" subClass="text-[10px]" />}
+                  <IconExt className="w-4 h-4" />
                 </a>
               )}
-              <p className="text-[11px] text-muted">選んだ順にピンを結んだ道ではありません。<span lang="ko" className="ko block">고른 순서대로 이은 길이 아니에요.</span></p>
             </div>
           </div>
         </div>
