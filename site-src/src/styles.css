@@ -92,3 +92,6 @@ body {
    （ライブラリはクリックされた要素が button / a のときだけ、めくらずにそのまま通す） */
 .yd-pf-page button *, .yd-pf-page a * { pointer-events: none; }
 .yd-pf-page { background: #f8f4ec; overflow: hidden; }
+/* 地図の吹き出し（PC）：日本語の名前を大きく → 韓国語の看板名 */
+.yd-pop-ja { font: 800 19px/1.3 "Shippori Mincho B1", serif; color: #1b1a17; margin-top: 3px !important; word-break: keep-all; overflow-wrap: anywhere; }
+.yd-pop-ko { font: 700 13px/1.4 "Noto Sans KR", sans-serif; color: #1b1a17; letter-spacing: .02em; }

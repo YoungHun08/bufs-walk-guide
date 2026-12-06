@@ -75,7 +75,9 @@ export default function NoPhoto({ p, small = false, bare = false, failed = false
           make('kv', node => {
             const rv = new k.maps.Roadview(node);
             rv.setPanoId(p.kv.pano, new k.maps.LatLng(p.kv.lat, p.kv.lng));
-            k.maps.event.addListener(rv, 'init', () => rv.setViewpoint({ pan: p.kv.pan ?? 0, tilt: p.kv.tilt ?? 0, zoom: p.kv.zoom ?? 0 }));
+            // 幅のせまい枠（スマホのカード）では、看板が切れない向き・広さに
+            const v = p.kv.narrow && node.clientWidth && node.clientWidth < 560 ? { ...p.kv, ...p.kv.narrow } : p.kv;
+            k.maps.event.addListener(rv, 'init', () => rv.setViewpoint({ pan: v.pan ?? 0, tilt: v.tilt ?? 0, zoom: v.zoom ?? 0 }));
             return rv;
           });
         }).catch(() => { if (alive) google(); });

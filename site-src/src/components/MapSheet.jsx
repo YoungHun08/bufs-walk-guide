@@ -4,6 +4,7 @@ import Bi from './Bi.jsx';
 import { IconBack, IconExt } from './Icons.jsx';
 import { ALL, STATION, KIND, kindIcon, noOf, byId, routeUrl, straight, fmt, BUFS_POINT } from '../data.js';
 import { loadMaps, onMapsAuthFailure } from '../google.js';
+import { nameParts } from './JaName.jsx';
 import { useWalk } from '../walk.jsx';
 
 // 地図の色を紙の誌面に合わせて落ち着かせる（Google マップの「スタイル」機能）
@@ -63,8 +64,10 @@ export default function MapSheet({ mode, onClose, onGoto, reduce }) {
   const [selected, setSelected] = useState(mode.focusId || null);
 
   const visible = p => filter === 'all' || (filter === 'walk' ? walk.includes(p.id) : p.type === filter);
+  // PC：下のボタンは「地図を開いたカードに戻る」ことがはっきりわかる言葉に
+  const pc = typeof window !== 'undefined' && window.matchMedia('(min-width: 1100px)').matches;
   const back = mode.walk ? { ja: 'はがきに戻る', ko: '엽서로 돌아가기' }
-    : mode.focusId ? { ja: `${byId(mode.focusId)?.reading}に戻る`, ko: `${byId(mode.focusId)?.sign}(으)로 돌아가기` }
+    : mode.focusId ? (pc ? { ja: '元のカードに戻る', ko: `이전 카드로 돌아가기 · ${byId(mode.focusId)?.sign}` } : { ja: `${byId(mode.focusId)?.reading}に戻る`, ko: `${byId(mode.focusId)?.sign}(으)로 돌아가기` })
       : { ja: '誌面に戻る', ko: '페이지로 돌아가기' };
 
   useEffect(() => {
@@ -149,15 +152,17 @@ export default function MapSheet({ mode, onClose, onGoto, reduce }) {
     el.className = 'yd-pop';
     el.innerHTML = `
       <p class="yd-pop-no">No.${noOf(p)} · ${KIND[p.type].ja}${p.pick === 'student' ? ' · 留学生のおすすめ' : ''}</p>
-      <p lang="ko" class="yd-pop-sign">${p.sign}</p>
-      <p class="yd-pop-read">${p.reading}</p>
+      ${pc
+        ? `<p class="yd-pop-ja">${nameParts(p.reading).map(t => `${t}<wbr>`).join('')}</p><p lang="ko" class="yd-pop-ko">${p.sign}</p>`
+        : `<p lang="ko" class="yd-pop-sign">${p.sign}</p><p class="yd-pop-read">${p.reading}</p>`}
       <p class="yd-pop-title">${p.reason.ja}<span lang="ko">${p.reason.ko}</span></p>
       <p class="yd-pop-dist">${p.id === 'bufs' ? '' : `釜山外大から約${fmt(straight(p, BUFS_POINT))} · `}南山駅から約${fmt(straight(p))}<span lang="ko">직선거리 · 부산외대 ${p.id === 'bufs' ? '-' : fmt(straight(p, BUFS_POINT))} / 남산역 ${fmt(straight(p))}</span></p>`;
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'yd-pop-go';
     if (PAGES[p.id]) {
-      btn.innerHTML = p.id === mode.focusId ? 'このページに戻る ›<span lang="ko">이 페이지로 돌아가기</span>' : 'この場所のページへ ›<span lang="ko">이 장소 페이지로</span>';
+      btn.innerHTML = pc ? 'この場所の紹介を見る ›<span lang="ko">이 장소 소개 보기</span>'
+        : p.id === mode.focusId ? 'このページに戻る ›<span lang="ko">이 페이지로 돌아가기</span>' : 'この場所のページへ ›<span lang="ko">이 장소 페이지로</span>';
       btn.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); onGoto(p.id); });
     } else {
       btn.disabled = true;

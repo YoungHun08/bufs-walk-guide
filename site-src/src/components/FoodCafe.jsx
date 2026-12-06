@@ -72,7 +72,7 @@ function CardPhoto({ p, load, reduce, onSrc }) {
 //  - 色は「行きたい」だけ。地図・くわしくは軽く（押せる広さはそのまま）
 
 // 留学生の声（写真がまだない店は、写真の場所を声に使う）
-function Voice({ p, big }) {
+function Voice({ p, big, short = false }) {
   return (
     <figure className={`relative m-0 ${big ? 'h-full flex flex-col justify-center px-4 md:px-10 pt-12 pb-5 md:py-12' : 'pt-4'}`}>
       <span aria-hidden className={`block font-mincho font-extrabold text-blue leading-none ${big ? 'text-[44px] md:text-[64px] -mb-2' : 'text-[32px] -mb-1'}`}>“</span>
@@ -82,7 +82,7 @@ function Voice({ p, big }) {
           {p.quote.ja.split(/(?<=、)/).map((t, k) => <span key={k} className="inline-block">{t}</span>)}</p>
         <p lang="ko" className="ko text-[14px] md:text-[15px] text-ink/75 mt-2 leading-snug">“{p.quote.ko}”</p>
       </blockquote>
-      <figcaption className="mt-3 text-[11px] md:text-[12px] text-muted leading-snug">— {p.who.ja}<span lang="ko" className="ko block">{p.who.ko}</span></figcaption>
+      <figcaption className="mt-3 text-[11px] md:text-[12px] text-muted leading-snug">{short ? <>— インタビューより<span lang="ko" className="ko"> · 인터뷰</span></> : <>— {p.who.ja}<span lang="ko" className="ko block">{p.who.ko}</span></>}</figcaption>
     </figure>
   );
 }

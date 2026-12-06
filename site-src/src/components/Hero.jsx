@@ -3,6 +3,7 @@ import NoPhoto from './NoPhoto.jsx';
 import { useArrowKeys } from '../carousel.jsx';
 import { busy } from '../busy.js';
 import CurlBook from './CurlBook.jsx';
+import JaName from './JaName.jsx';
 import gsap from 'gsap';
 import Bi from './Bi.jsx';
 import Credit from './Credit.jsx';
@@ -125,33 +126,34 @@ function CoverFront() {
 }
 
 // ================= 表紙の裏：この号の目次＋インタビューのひとこと =================
-function InsideQuote() {
+function InsideQuote({ compact = false }) {
   const { goPlace } = useNav();
   return (
-    <div className="absolute inset-0 bg-paper2 flex flex-col p-[7%]">
-      <p className="text-[12px] font-bold text-blue tracking-[.15em]">この号の目次<span lang="ko" className="ko block tracking-normal font-normal text-muted text-[11px]">이번 호 차례 · 누르면 그 장소로</span></p>
-      <ol className="mt-2 text-[12px] leading-[1.5] columns-2 gap-4">
-        {ALL.map((p, i) => (
-          <li key={p.id} className="break-inside-avoid">
-            <button type="button" onClick={e => { e.stopPropagation(); goPlace(p.id); }} className="text-left hover:text-blue py-0.5 inline-flex items-center gap-1.5">
-              <span className="w-3.5 h-3.5 rounded-full grid place-items-center shrink-0" style={{ background: KIND[p.type].color }} dangerouslySetInnerHTML={{ __html: kindIcon(p.type, 8) }} />
-              <span className="font-bold text-muted">{noOf(p)}</span><span lang="ko" className="ko font-bold">{p.sign}</span>
+    <div className={`absolute inset-0 bg-paper2 flex flex-col ${compact ? 'px-[6%] pt-[6%] pb-[5%]' : 'p-[7%]'}`}>
+      <p className="text-[12px] font-bold text-blue tracking-[.15em]">この号の目次<span lang="ko" className="ko tracking-normal font-normal text-muted text-[11px] ml-2">이번 호 차례 · 누르면 그 장소로</span></p>
+      {/* 「동네 둘러보기」のカードと同じ順番：日本語の名前（明朝・太字）→ その下に韓国語の看板名 */}
+      <ol className={`grid grid-cols-2 gap-x-3 ${compact ? 'mt-2 gap-y-1' : 'mt-4 gap-y-3'}`}>
+        {ALL.map(p => (
+          <li key={p.id} className="min-w-0">
+            <button type="button" onClick={e => { e.stopPropagation(); goPlace(p.id); }} className="group w-full text-left flex items-start gap-1.5 py-0.5">
+              {/* 番号は種類の色の丸の中に（名前の幅を広く使うため） */}
+              <span className="mt-[1px] w-[18px] h-[18px] rounded-full grid place-items-center shrink-0 text-white text-[9.5px] font-bold tabular-nums" style={{ background: KIND[p.type].color }}>{noOf(p)}</span>
+              <span className="min-w-0">
+                {/* 区切り（・ や（）のところで自然に改行する */}
+                <JaName text={p.reading} className={`block font-mincho font-extrabold leading-[1.28] group-hover:text-blue ${compact ? 'text-[12px]' : 'text-[14px]'}`} />
+                <span lang="ko" className={`ko block font-bold text-ink/70 leading-tight ${compact ? 'text-[10.5px]' : 'text-[11.5px]'}`}>{p.sign}</span>
+              </span>
             </button>
           </li>
         ))}
       </ol>
-      <blockquote className="mt-auto">
-        <span aria-hidden className="block font-mincho text-[56px] leading-[.6] text-blue">“</span>
-        <p className="font-mincho font-extrabold text-[clamp(18px,1.9vw,26px)] leading-[1.5]">{HELLO.quote.ja}</p>
-        <p lang="ko" className="ko text-muted text-[12px] mt-1">“{HELLO.quote.ko}”</p>
-        <footer className="mt-2 text-[11px] text-muted">— {HELLO.who.ja}<span lang="ko" className="ko block">{HELLO.who.ko}</span></footer>
-      </blockquote>
+      {/* 留学生の声は、となりの「헬로우 삼겹살」のページに載せる（目次は目次だけ） */}
     </div>
   );
 }
 
 // ================= 場所の 1 ページ（どの場所も同じ形）=================
-function PlacePage({ p, showQuote, onMap, reduce }) {
+function PlacePage({ p, showQuote, onMap, reduce, pc = false }) {
   const { has, add, remove, trayTarget, setPulse } = useWalk();
   const [ph, phErr] = usePhoto(p, p.photoPick?.main);
   const src = usePhotoUrl(ph, 1000);
@@ -184,8 +186,14 @@ function PlacePage({ p, showQuote, onMap, reduce }) {
           <span className="w-4 h-4 rounded-full grid place-items-center" style={{ background: KIND[p.type].color }} dangerouslySetInnerHTML={{ __html: kindIcon(p.type, 10) }} />
           No.{noOf(p)} · {KIND[p.type].ja}<span lang="ko" className="ko font-normal">{KIND[p.type].ko}</span>
         </p>
-        <p lang="ko" className={`ko font-extrabold leading-none ${p.sign.length > 6 ? 'text-[clamp(22px,2.1vw,30px)]' : 'text-[clamp(28px,2.6vw,38px)]'}`}>{p.sign}</p>
-        <p className="text-[11px] font-bold text-muted">{p.reading}</p>
+        {pc ? <>
+          {/* PC：「동네 둘러보기」のカードと同じ順番 — 日本語の名前を大きく、その下に韓国語の看板名 */}
+          <h4 className="m-0"><JaName text={p.reading} className="block font-mincho font-extrabold leading-[1.25] text-[clamp(22px,2vw,28px)]" /></h4>
+          <p lang="ko" className="ko text-[14px] font-bold tracking-wide">{p.sign}</p>
+        </> : <>
+          <p lang="ko" className={`ko font-extrabold leading-none ${p.sign.length > 6 ? 'text-[clamp(22px,2.1vw,30px)]' : 'text-[clamp(28px,2.6vw,38px)]'}`}>{p.sign}</p>
+          <p className="text-[11px] font-bold text-muted">{p.reading}</p>
+        </>}
         {showQuote && p.quote
           ? <p className="font-mincho font-extrabold text-[15px] leading-snug mt-1">“{p.quote.ja}”<span lang="ko" className="ko block font-sans font-normal text-muted text-[11px]">“{p.quote.ko}” — 유학생 인터뷰</span></p>
           : <p className="font-mincho font-extrabold text-[15px] leading-snug mt-1">{p.reason.ja}<span lang="ko" className="ko block font-sans font-normal text-muted text-[11px]">{p.reason.ko}</span></p>}
@@ -355,11 +363,11 @@ export default function Hero({ onMap, reduce }) {
 
   const render = id => {
     if (!id) return null;
-    if (id === 'inside') return <InsideQuote />;
+    if (id === 'inside') return <InsideQuote compact={mobile} />;
     if (id === 'end') return <EndPage onMap={onMap} />;
     if (id === 'back') return <BackCover />;
     const p = ALL.find(x => x.id === id);
-    return <PlacePage key={p.id} p={p} showQuote={p.id === 'hello' && mobile} onMap={onMap} reduce={reduce} />;
+    return <PlacePage key={p.id} p={p} showQuote={p.id === 'hello'} onMap={onMap} reduce={reduce} pc={!mobile} />;
   };
 
   // いま見えるページと、めくれている紙の表・裏
@@ -432,7 +440,7 @@ export default function Hero({ onMap, reduce }) {
                   className={`group absolute top-0 bottom-0 right-0 z-30 text-left cursor-pointer ${mobile ? 'left-0' : 'left-1/2'} ${open && mobile ? 'pointer-events-none' : ''}`}
                   style={{ transformOrigin: 'left center', transformStyle: 'preserve-3d', transform: `rotateY(${open ? -180 : peek && !reduce ? -16 : 0}deg)`, transition: reduce ? 'none' : `transform ${open ? '1s cubic-bezier(.65,0,.35,1)' : '.6s cubic-bezier(.3,.7,.2,1)'}, opacity .4s .6s`, opacity: open && mobile ? 0 : 1 }}>
                   <span className="absolute inset-0 shadow-paper" style={{ backfaceVisibility: 'hidden' }}><CoverFront /></span>
-                  <span className="absolute inset-0" style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}><InsideQuote /></span>
+                  <span className="absolute inset-0" style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}><InsideQuote compact={mobile} /></span>
                 </div>
               )}
             </div>
