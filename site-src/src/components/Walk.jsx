@@ -130,15 +130,15 @@ export function Postcard({ onClose, onMapWalk, onGoto, reduce }) {
       <div ref={card} tabIndex={-1} role="dialog" aria-modal="true" aria-label="行きたい場所" onClick={e => e.stopPropagation()}
         className="yd-postcard relative w-full md:max-w-[1000px] max-h-[94vh] overflow-y-auto bg-[#fbf8f1] outline-none rounded-t-2xl md:rounded-none">
         {/* 消印：スマホでも見えるよう、切手の右上にかかる位置に押す */}
-        <div ref={mark} className="yd-postmark absolute z-10 right-3 top-[132px] md:right-[96px] md:top-8 pointer-events-none" aria-hidden>
+        <div ref={mark} className="yd-postmark absolute z-10 right-[66px] top-2.5 md:right-[96px] md:top-8 pointer-events-none" aria-hidden>
           <span>寄り道</span><b>{date}</b><span>BUFS · 南山洞</span>
         </div>
         <button type="button" onClick={onClose} aria-label="閉じる" className="absolute right-3 top-3 z-20 w-12 h-12 grid place-items-center rounded-full bg-paper hover:bg-paper2"><IconX className="w-5 h-5" /></button>
         <div className="grid md:grid-cols-[1fr_1px_300px]">
           {/* 写真の面 */}
           <div className="p-5 md:p-8">
-            <p className="text-[15px] font-bold text-blue leading-tight">行きたい場所<span className="ml-2 text-[11px] tracking-[.2em] text-muted">POSTCARD · 寄り道</span><span lang="ko" className="ko block font-normal text-muted text-[11px]">가고 싶은 곳</span></p>
-            <h2 className="font-mincho font-extrabold text-[clamp(20px,2.6vw,30px)] leading-snug mt-2 pr-12">
+            <p className="text-[15px] font-bold text-blue leading-tight">行きたい場所<span className="hidden md:inline ml-2 text-[11px] tracking-[.2em] text-muted">POSTCARD · 寄り道</span><span lang="ko" className="ko block font-normal text-muted text-[11px]">가고 싶은 곳</span></p>
+            <h2 className="font-mincho font-extrabold text-[clamp(20px,2.6vw,30px)] leading-snug mt-5 md:mt-2 pr-12">
               {list.length ? list.map((p, i) => <span key={p.id} className="inline-block">{p.postcard.ja}{i < list.length - 1 && <span className="mx-2 text-blue">→</span>}</span>) : '場所がまだありません'}
             </h2>
             <p lang="ko" className="ko text-muted text-[14px] mt-1">{list.length ? chain(list, 'ko') : '아직 담은 곳이 없어요'}</p>
