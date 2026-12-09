@@ -17,7 +17,7 @@ import { whenIdle } from '../busy.js';
 const pool = new Map();   // key → { node, kind, inst, busy }
 
 // kvView：ロードビューの向き・広さをこの枠だけ変える（例：縦長の切手）
-export default function NoPhoto({ p, small = false, bare = false, failed = false, mapOnly = false, kvView = null }) {
+export default function NoPhoto({ p, small = false, bare = false, failed = false, mapOnly = false, kvView = null, chipTop = false }) {
   const box = useRef(null);
   const target = useRef(null);
   const key = `${p.id}|${small ? 's' : ''}${bare ? 'b' : ''}${failed ? 'f' : ''}${mapOnly ? 'm' : ''}`;
@@ -118,7 +118,7 @@ export default function NoPhoto({ p, small = false, bare = false, failed = false
       )}
       {/* 何を見せているかの説明 */}
       {state === 'ok' && !bare && (
-        <span className={`absolute z-[5] right-2 ${small ? 'bottom-8' : 'bottom-9'} max-w-[70%] bg-paper/95 text-ink border border-ink/20 px-2 py-1 leading-tight pointer-events-none`}>
+        <span className={`absolute z-[5] right-2 ${chipTop ? 'top-2' : small ? 'bottom-8' : 'bottom-9'} max-w-[70%] bg-paper/95 text-ink border border-ink/20 px-2 py-1 leading-tight pointer-events-none`}>
           {kind === 'kv' ? (
             <span className="block text-[11px] font-bold">カカオマップ ロードビュー（{p.kv.date}）<span lang="ko" className="ko block font-normal text-[10px]">카카오맵 로드뷰 ({p.kv.dateKo})</span></span>
           ) : kind === 'sv' ? (

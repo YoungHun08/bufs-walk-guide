@@ -90,17 +90,17 @@ function Voice({ p, big, short = false }) {
 // 写真の上に貼る「留学生の声」のメモ（雑誌の切り抜き風）
 function VoiceNote({ p }) {
   return (
-    <figure className="absolute z-[6] left-6 bottom-12 m-0 w-max max-w-[60%] pointer-events-none" style={{ transform: 'rotate(-1.2deg)' }}>
+    <figure className="absolute z-[6] left-4 bottom-4 m-0 w-max max-w-[38%] pointer-events-none" style={{ transform: 'rotate(-1.2deg)' }}>
       {/* マスキングテープ */}
-      <span aria-hidden className="absolute -top-3 left-8 w-24 h-6 bg-[#e9dcc0]/85 shadow-sm" style={{ transform: 'rotate(-4deg)' }} />
-      <div className="bg-paper shadow-[0_10px_30px_-8px_rgba(0,0,0,.45)] px-6 pt-6 pb-5">
-        <span aria-hidden className="block font-mincho font-extrabold text-blue text-[44px] leading-none -mb-3">“</span>
+      <span aria-hidden className="absolute -top-2.5 left-6 w-16 h-5 bg-[#e9dcc0]/85 shadow-sm" style={{ transform: 'rotate(-4deg)' }} />
+      <div className="bg-paper shadow-[0_10px_30px_-8px_rgba(0,0,0,.45)] px-4 pt-4 pb-3.5">
+        <span aria-hidden className="block font-mincho font-extrabold text-blue text-[32px] leading-none -mb-2">“</span>
         <blockquote className="m-0">
-          <p className="font-mincho font-extrabold leading-[1.5] text-[clamp(17px,1.55vw,24px)]">
+          <p className="font-mincho font-extrabold leading-[1.5] text-[clamp(14px,1.2vw,18px)]">
             {p.quote.ja.split(/(?<=、)/).map((t, k) => <span key={k} className="inline-block">{t}</span>)}</p>
-          <p lang="ko" className="ko text-[14px] text-ink/75 mt-2 leading-snug">“{p.quote.ko}”</p>
+          <p lang="ko" className="ko text-[12px] text-ink/75 mt-1 leading-snug">“{p.quote.ko}”</p>
         </blockquote>
-        <figcaption className="mt-3 text-[11px] text-muted leading-snug">— {p.who.ja}<span lang="ko" className="ko block">{p.who.ko}</span></figcaption>
+        <figcaption className="mt-2 text-[10px] text-muted leading-snug">— {p.who.ja}<span lang="ko" className="ko block">{p.who.ko}</span></figcaption>
       </div>
     </figure>
   );
@@ -149,7 +149,7 @@ function Card(props) {
       <div className="md:grid md:grid-cols-12 md:gap-10 md:items-stretch md:bg-paper">
         {/* 写真（または留学生の声） */}
         <div className={`relative md:col-span-7 md:h-[min(460px,52vh)] ${voiceInPhoto ? 'bg-paper2 min-h-[200px]' : 'aspect-[16/10] md:aspect-auto overflow-hidden'}`}>
-          {voiceInPhoto ? <Voice p={p} big /> : view ? <NoPhoto p={p} /> : <CardPhoto p={p} load={load} reduce={reduce} onSrc={setSrc} />}
+          {voiceInPhoto ? <Voice p={p} big /> : view ? <NoPhoto p={p} chipTop={!!p.quote} /> : <CardPhoto p={p} load={load} reduce={reduce} onSrc={setSrc} />}
           {/* ロードビューの上に、留学生の声のメモと青いシール（PC） */}
           {view && p.quote && <div className="hidden md:block"><VoiceNote p={p} /></div>}
           {view && p.pick === 'student' && <div className="hidden md:block"><StudentSticker /></div>}
