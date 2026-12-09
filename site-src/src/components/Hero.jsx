@@ -390,7 +390,7 @@ export default function Hero({ onMap, reduce }) {
 
   return (
     <section id="sec-book" className="scroll-mt-20 mx-auto max-w-[1360px] px-4 md:px-8 pb-20 md:pb-28">
-      <header className="border-t-2 border-ink pt-5 mb-10 md:mb-14 flex items-end justify-between gap-2">
+      <header className="border-t-2 border-ink pt-5 mb-6 md:mb-8 flex items-end justify-between gap-2">
         <h2 className="flex items-baseline gap-4">
           <span className="font-mincho font-extrabold text-blue text-[clamp(28px,3vw,40px)] leading-none">03</span>
           <span className="font-mincho font-extrabold text-[clamp(28px,3.2vw,44px)] leading-tight">誌面
