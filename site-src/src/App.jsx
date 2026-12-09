@@ -23,7 +23,7 @@ function Header({ onMapAll, onPostcard }) {
         </a>
         <nav className="flex items-center gap-1">
           <button type="button" onClick={() => go('sec-foodcafe')} className="px-2.5 min-h-[44px] rounded-full hover:bg-paper2"><Bi ja="街をのぞく" ko="동네 둘러보기" className="text-[13px] font-bold leading-tight" subClass="text-[10px]" /></button>
-          <button type="button" onClick={() => go('sec-book')} className="px-2.5 min-h-[44px] rounded-full hover:bg-paper2"><Bi ja="誌面" ko="지면" className="text-[13px] font-bold leading-tight" subClass="text-[10px]" /></button>
+          <button type="button" onClick={() => go('sec-book')} className="px-2.5 min-h-[44px] rounded-full hover:bg-paper2"><Bi ja="誌面" ko="책자" className="text-[13px] font-bold leading-tight" subClass="text-[10px]" /></button>
           <button type="button" onClick={onMapAll} className="px-2.5 min-h-[44px] rounded-full hover:bg-paper2"><Bi ja="地図" ko="지도" className="text-[13px] font-bold leading-tight" subClass="text-[10px]" /></button>
           <button type="button" onClick={onPostcard} disabled={!walk.length} className="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 min-h-[44px] rounded-full border border-ink/20 disabled:opacity-40">
             <Bi ja="私の散歩" ko="내 산책" className="text-[13px] font-bold leading-tight" subClass="text-[10px]" />

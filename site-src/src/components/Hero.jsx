@@ -394,7 +394,7 @@ export default function Hero({ onMap, reduce }) {
         <h2 className="flex items-baseline gap-4">
           <span className="font-mincho font-extrabold text-blue text-[clamp(28px,3vw,40px)] leading-none">03</span>
           <span className="font-mincho font-extrabold text-[clamp(28px,3.2vw,44px)] leading-tight">誌面
-            <span lang="ko" className="ko block font-sans font-bold text-muted text-[15px]">지면</span></span>
+            <span lang="ko" className="ko block font-sans font-bold text-muted text-[15px]">책자</span></span>
         </h2>
         <p className="text-[12px] font-bold tracking-[.3em] text-muted">MAGAZINE</p>
       </header>

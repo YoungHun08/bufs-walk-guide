@@ -141,7 +141,7 @@ export default function StampRally({ reduce, onPostcard, onVisible }) {
               </button>
             )}
             <button type="button" onClick={goBook} className="inline-flex items-center gap-1.5 min-h-[44px] px-1 text-[14px] font-bold underline underline-offset-4 decoration-ink/30 hover:decoration-ink">
-              誌面で読む<span lang="ko" className="ko font-normal text-[12px] text-muted no-underline">지면으로 읽기</span>
+              誌面で読む<span lang="ko" className="ko font-normal text-[12px] text-muted no-underline">책자로 보기</span>
             </button>
           </div>
         </div>
