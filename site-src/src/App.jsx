@@ -17,13 +17,13 @@ function Header({ onMapAll, onPostcard }) {
   return (
     <header className="sticky top-0 z-30 bg-paper/90 backdrop-blur border-b border-rule">
       <div className="mx-auto max-w-[1360px] h-[60px] md:h-[68px] px-4 md:px-8 flex items-center justify-between gap-3">
-        <a href="#top" onClick={e => { e.preventDefault(); go('top'); }} className="flex items-baseline gap-2">
+        <a href="#top" onClick={e => { e.preventDefault(); go('top'); }} className="shrink-0 flex items-baseline gap-2 whitespace-nowrap">
           <span className="font-mincho font-extrabold text-[24px] md:text-[28px] leading-none">寄り道</span>
           <span lang="ko" className="ko text-[11px] text-muted hidden sm:inline">잠깐 동네 한 바퀴</span>
         </a>
-        <nav className="flex items-center gap-1">
-          <button type="button" onClick={() => go('sec-foodcafe')} className="px-2.5 min-h-[44px] rounded-full hover:bg-paper2"><Bi ja="街をのぞく" ko="동네 둘러보기" className="text-[13px] font-bold leading-tight" subClass="text-[10px]" /></button>
-          <button type="button" onClick={() => go('sec-book')} className="px-2.5 min-h-[44px] rounded-full hover:bg-paper2"><Bi ja="誌面" ko="책자" className="text-[13px] font-bold leading-tight" subClass="text-[10px]" /></button>
+        <nav className="flex items-center gap-0.5 sm:gap-1 whitespace-nowrap">
+          <button type="button" onClick={() => go('sec-foodcafe')} className="hidden sm:block px-2.5 min-h-[44px] rounded-full hover:bg-paper2"><Bi ja="街をのぞく" ko="동네 둘러보기" className="text-[13px] font-bold leading-tight" subClass="text-[10px]" /></button>
+          <button type="button" onClick={() => go('sec-book')} className="hidden sm:block px-2.5 min-h-[44px] rounded-full hover:bg-paper2"><Bi ja="誌面" ko="책자" className="text-[13px] font-bold leading-tight" subClass="text-[10px]" /></button>
           <button type="button" onClick={onMapAll} className="px-2.5 min-h-[44px] rounded-full hover:bg-paper2"><Bi ja="地図" ko="지도" className="text-[13px] font-bold leading-tight" subClass="text-[10px]" /></button>
           <button type="button" onClick={onPostcard} disabled={!walk.length} className="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 min-h-[44px] rounded-full border border-ink/20 disabled:opacity-40">
             <Bi ja="行きたい場所" ko="가고 싶은 곳" className="text-[13px] font-bold leading-tight" subClass="text-[10px]" />
