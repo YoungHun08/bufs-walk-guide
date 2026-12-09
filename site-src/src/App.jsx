@@ -3,6 +3,7 @@ import FoodCafe from './components/FoodCafe.jsx';
 import { NavCtx } from './nav.jsx';
 import Bi from './components/Bi.jsx';
 import Hero from './components/Hero.jsx';
+import StampRally from './components/StampRally.jsx';
 import Spots from './components/Spots.jsx';
 import MapSheet from './components/MapSheet.jsx';
 import { WalkTray, Postcard } from './components/Walk.jsx';
@@ -22,6 +23,7 @@ function Header({ onMapAll, onPostcard }) {
         </a>
         <nav className="flex items-center gap-1">
           <button type="button" onClick={() => go('sec-foodcafe')} className="px-2.5 min-h-[44px] rounded-full hover:bg-paper2"><Bi ja="街をのぞく" ko="동네 둘러보기" className="text-[13px] font-bold leading-tight" subClass="text-[10px]" /></button>
+          <button type="button" onClick={() => go('sec-book')} className="px-2.5 min-h-[44px] rounded-full hover:bg-paper2"><Bi ja="誌面" ko="지면" className="text-[13px] font-bold leading-tight" subClass="text-[10px]" /></button>
           <button type="button" onClick={onMapAll} className="px-2.5 min-h-[44px] rounded-full hover:bg-paper2"><Bi ja="地図" ko="지도" className="text-[13px] font-bold leading-tight" subClass="text-[10px]" /></button>
           <button type="button" onClick={onPostcard} disabled={!walk.length} className="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 min-h-[44px] rounded-full border border-ink/20 disabled:opacity-40">
             <Bi ja="私の散歩" ko="내 산책" className="text-[13px] font-bold leading-tight" subClass="text-[10px]" />
@@ -63,7 +65,7 @@ function Inner() {
     <NavCtx.Provider value={{ goPlace: gotoPlace, focus }}>
       <Header onMapAll={() => openMap(null, null)} onPostcard={() => setCard(true)} />
       <main className={walk.length ? 'pb-28' : ''}>
-        <Hero onMap={openMap} reduce={reduce} />
+        <StampRally reduce={reduce} onPostcard={() => setCard(true)} />
         <section id="places" className="scroll-mt-20 mx-auto max-w-[1360px] px-4 md:px-8 pb-20">
           <header className="border-t-2 border-ink pt-5 mb-10 md:mb-14 flex items-end justify-between gap-2">
             <h2 className="flex items-baseline gap-4">
@@ -78,6 +80,8 @@ function Inner() {
           {/* 名所：散歩の写真帖（1 か所ずつ横にめくる） */}
           <Spots onMap={openMap} reduce={reduce} />
         </section>
+        {/* 誌面：同じ場所を旅行誌のページで（めくれる本） */}
+        <Hero onMap={openMap} reduce={reduce} />
       </main>
       <footer className="border-t border-rule">
         <div className="mx-auto max-w-[1360px] px-4 md:px-8 py-10 pb-32 text-[12px] text-muted leading-relaxed grid md:grid-cols-12 gap-6 md:gap-10">

@@ -22,7 +22,7 @@ const SPREAD_PAGES = new Proxy({}, { get: () => true }); // すべての場所�
 // 本のページは、めくるたびに入れ物が変わって作り直される。
 // 新しい <img> を置くと一瞬空になるので、読み込み済みの <img> 自体を取っておいて付け替える。
 const imgPool = new Map();   // src → { el, busy }
-function PooledImg({ src, alt = '', className }) {
+export function PooledImg({ src, alt = '', className }) {
   const box = useRef(null);
   useLayoutEffect(() => {
     let e = imgPool.get(src);
@@ -40,7 +40,7 @@ function PooledImg({ src, alt = '', className }) {
 }
 
 // 写真の行き先 URL（一度わかれば次からは最初の描画ですぐ出る）
-function usePhotoUrl(ph, w = 1000) {
+export function usePhotoUrl(ph, w = 1000) {
   const [u, setU] = useState(() => (ph ? peekPhotoUrl(ph, w) : null));
   useEffect(() => {
     if (!ph) { setU(null); return; }
@@ -54,7 +54,7 @@ function usePhotoUrl(ph, w = 1000) {
   return u;
 }
 
-function usePhoto(p, want) {
+export function usePhoto(p, want) {
   // もう読み込んである写真は、最初の描画からすぐ出す（めくるたびに一瞬消えて「チカッ」としないように）
   const cached = () => { const l = p?.gpid && peekPhotoList(p.gpid); return l ? pickBy(l, want) : null; };
   const [ph, setPh] = useState(cached);
@@ -283,8 +283,6 @@ export default function Hero({ onMap, reduce }) {
     const t = setTimeout(() => setCurl(true), reduce ? 0 : 1050);   // 表紙のめくれ（1 秒）が終わってから
     return () => clearTimeout(t);
   }, [open, mobile, reduce]);
-  // 「動네 둘러보기」：ごはんとカフェのタブとカードがすぐ見える位置へ
-  const goPlaces = () => document.getElementById('sec-foodcafe')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
 
   // スマホは 1 ページずつ。表紙の裏（目次）は使わず、最初は 헬로우 삼겹살
   const first = mobile ? 1 : 0;
@@ -391,7 +389,15 @@ export default function Hero({ onMap, reduce }) {
   };
 
   return (
-    <section id="top" className="mx-auto max-w-[1360px] px-4 md:px-8 pt-6 md:pt-10 pb-16 md:pb-24">
+    <section id="sec-book" className="scroll-mt-20 mx-auto max-w-[1360px] px-4 md:px-8 pb-20 md:pb-28">
+      <header className="border-t-2 border-ink pt-5 mb-10 md:mb-14 flex items-end justify-between gap-2">
+        <h2 className="flex items-baseline gap-4">
+          <span className="font-mincho font-extrabold text-blue text-[clamp(28px,3vw,40px)] leading-none">03</span>
+          <span className="font-mincho font-extrabold text-[clamp(28px,3.2vw,44px)] leading-tight">誌面
+            <span lang="ko" className="ko block font-sans font-bold text-muted text-[15px]">지면</span></span>
+        </h2>
+        <p className="text-[12px] font-bold tracking-[.3em] text-muted">MAGAZINE</p>
+      </header>
       <div className="grid md:grid-cols-12 gap-6 md:gap-10 items-center">
         <div className="md:col-span-8">
           <div className="relative mx-auto w-full md:w-[min(100%,880px)] touch-pan-y" style={{ perspective: '3200px' }} onPointerDown={onDown} onPointerUp={onUp}>
@@ -456,20 +462,15 @@ export default function Hero({ onMap, reduce }) {
         </div>
         {/* 右：短い案内と操作 */}
         <div className="md:col-span-4">
-          <p className="text-[15px] leading-[1.9]">釜山外大のまわりを歩く日本人のための、小さな旅行誌。写真で行き先を選び、韓国語の看板と地図をたよりに歩けます。
-            <span lang="ko" className="ko block text-muted text-[12.5px] leading-[1.7] mt-1">부산외대 주변을 걷는 일본인을 위한 작은 여행 잡지. 사진으로 고르고, 한글 간판과 지도를 따라 걸어요.</span></p>
-          <div className="mt-5 md:mt-6 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-1 sm:gap-x-5 sm:gap-y-2">
-            {/* 主な操作：街をのぞく */}
-            <button type="button" onClick={goPlaces} className="w-full sm:w-auto inline-flex items-center justify-between sm:justify-start gap-3 rounded-full bg-ink text-paper pl-6 pr-5 min-h-[56px] hover:bg-blue transition-colors">
-              <Bi ja="街をのぞく" ko="동네 둘러보기" className="text-[16px] font-bold leading-tight text-left" subClass="text-[11px] text-paper/70" />
+          <p className="text-[15px] leading-[1.9]">同じ{ALL.length}か所を、小さな旅行誌のページで。表紙をめくると、写真と韓国語の看板を 1 ページずつ読めます。
+            <span lang="ko" className="ko block text-muted text-[12.5px] leading-[1.7] mt-1">같은 {ALL.length}곳을 작은 여행 잡지 페이지로. 표지를 넘기면 사진과 한글 간판을 한 쪽씩 볼 수 있어요.</span></p>
+          <div className="mt-5 md:mt-6 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 sm:gap-x-5">
+            <button type="button" onClick={() => (open ? closeBook() : setOpen(true))} className="w-full sm:w-auto inline-flex items-center justify-between sm:justify-start gap-3 rounded-full bg-ink text-paper pl-6 pr-5 min-h-[56px] hover:bg-blue transition-colors">
+              <Bi ja={open ? '表紙を閉じる' : '表紙をめくる'} ko={open ? '표지 닫기' : '표지 넘기기'} className="text-[16px] font-bold leading-tight text-left" subClass="text-[11px] text-paper/70" />
               <IconArrow className="w-5 h-5" />
             </button>
-            {/* 表紙をめくる：軽い文字リンク（押せる広さは 44px のまま） */}
-            <button type="button" onClick={() => (open ? closeBook() : setOpen(true))} className="self-start inline-flex items-center gap-1.5 min-h-[44px] px-1 text-[14px] font-bold underline underline-offset-4 decoration-ink/30 hover:decoration-ink">
-              {open ? '表紙を閉じる' : '表紙をめくる'}<span lang="ko" className="ko font-normal text-[12px] text-muted no-underline">{open ? '표지 닫기' : '표지 넘기기'}</span>
-            </button>
           </div>
-          <p className="mt-2 sm:mt-4 text-[12px] text-muted">表紙をめくると、{ALL.length}か所を 1 ページずつ見られます。最初は留学生の行きつけです。<span lang="ko" className="ko block text-[11px]">표지를 넘기면 {ALL.length}곳을 한 쪽씩 볼 수 있어요. 첫 쪽은 유학생 단골집이에요.</span></p>
+          <p className="mt-3 sm:mt-4 text-[12px] text-muted">最初のページは留学生の行きつけです。<span lang="ko" className="ko block text-[11px]">첫 쪽은 유학생 단골집이에요.</span></p>
         </div>
       </div>
     </section>
