@@ -66,7 +66,7 @@ export default function StampRally({ reduce, onPostcard, onVisible }) {
           <div className="mt-5 grid grid-cols-[auto_1fr] gap-6 md:gap-8 flex-1 min-h-0">
             <h1 className="font-mincho font-extrabold leading-[.95] text-[clamp(64px,7vw,104px)] [writing-mode:vertical-rl] tracking-[.06em] select-none">寄り道</h1>
             <div className="flex flex-col min-h-0">
-              <figure className="relative w-full aspect-[5/6] max-h-[330px] overflow-hidden rounded-t-full bg-paper2">
+              <figure className="relative w-full flex-1 min-h-[280px] overflow-hidden rounded-t-full bg-paper2">
                 {ph && src ? <PooledImg src={src} alt="釜山外大の芝生広場" className="absolute inset-0 w-full h-full object-cover" />
                   : <span className="absolute inset-0 grid place-items-center text-muted text-[11px]">{err ? '写真を読み込めませんでした' : '写真を読み込み中…'}</span>}
               </figure>
