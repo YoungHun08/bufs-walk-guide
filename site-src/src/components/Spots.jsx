@@ -10,6 +10,7 @@ import { useWalk } from '../walk.jsx';
 import { flyToTray } from '../fly.js';
 import { useNav } from '../nav.jsx';
 import { useTrack, useArrowKeys, SlideControls, EASE, flash } from '../carousel.jsx';
+import { scrollToEl } from '../scroll.js';
 
 // 名所 5 か所を「散歩の写真帖」として、1 か所ずつ横にめくる
 //  部산외대 → 남산로 → 요산김정한문학관 → 범어사 → 금정산（No. の順）
@@ -118,10 +119,11 @@ export default function Spots({ onMap, reduce }) {
     const j = LIST.findIndex(x => x.id === focus.id);
     if (j < 0) return;
     setCur(j);
-    section.current?.scrollIntoView({ behavior: 'auto', block: 'start' });
     requestAnimationFrame(() => requestAnimationFrame(() => {
       const t = track.current; const c = t?.querySelectorAll(':scope > [data-card]')[j];
-      if (c) { t.scrollLeft = leftOf(j); onFrame(t); c.focus({ preventScroll: true }); flash(c); }
+      if (!c) return;
+      t.scrollLeft = leftOf(j); onFrame(t);
+      scrollToEl(section.current, { onDone: () => { c.focus({ preventScroll: true }); flash(c); } });
     }));
   }, [focus]);
 

@@ -8,6 +8,7 @@ import { PooledImg, usePhoto, usePhotoUrl } from './Hero.jsx';
 import { ALL, COVER_PHOTO, KIND, noOf } from '../data.js';
 import { useWalk } from '../walk.jsx';
 import { useNav } from '../nav.jsx';
+import { scrollToId } from '../scroll.js';
 
 // ================= いちばん上：スタンプラリーの台紙 =================
 // 17 か所ぶんの空の丸。カードで「行きたい」を押すと、その丸に青いスタンプが押される。
@@ -50,8 +51,8 @@ export default function StampRally({ reduce, onPostcard, onVisible }) {
 
   const groups = ['food', 'cafe', 'spot'].map(k => [k, ALL.filter(p => p.type === k)]);
   const n = walk.filter(id => ALL.some(p => p.id === id)).length;
-  const goPlaces = () => document.getElementById('sec-foodcafe')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-  const goBook = () => document.getElementById('sec-book')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  const goPlaces = () => scrollToId('sec-foodcafe');
+  const goBook = () => scrollToId('sec-book');
 
   return (
     <section id="top" className="mx-auto max-w-[1360px] px-4 md:px-8 pt-6 md:pt-8 pb-16 md:pb-24">

@@ -11,6 +11,7 @@ import { useWalk } from '../walk.jsx';
 import { flyToTray } from '../fly.js';
 import { useNav } from '../nav.jsx';
 import { useTrack, useArrowKeys, SlideControls, EASE, flash } from '../carousel.jsx';
+import { scrollToEl } from '../scroll.js';
 
 // ごはん（식당）とカフェ（카페）を、ひとつのセクションで横にめくって見る
 const TABS = [
@@ -265,10 +266,12 @@ export default function FoodCafe({ onMap, reduce }) {
     const j = listOf(p.type).findIndex(x => x.id === p.id);
     setIdx(o => ({ ...o, [p.type]: j }));
     setTab(p.type);
-    section.current?.scrollIntoView({ behavior: 'auto', block: 'start' });
+    // カードを先に合わせてから、ページをなめらかにそこまで運び、着いたらカードを光らせる
     requestAnimationFrame(() => requestAnimationFrame(() => {
       const t = track.current; const c = t?.querySelectorAll(':scope > [data-card]')[j];
-      if (c) { t.scrollLeft = leftOf(j); c.focus({ preventScroll: true }); flash(c); }
+      if (!c) return;
+      t.scrollLeft = leftOf(j);
+      scrollToEl(section.current, { onDone: () => { c.focus({ preventScroll: true }); flash(c); } });
     }));
   }, [focus]);
 

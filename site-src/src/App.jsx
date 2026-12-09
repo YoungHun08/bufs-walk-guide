@@ -10,10 +10,11 @@ import { WalkTray, Postcard } from './components/Walk.jsx';
 import { WalkProvider, useWalk } from './walk.jsx';
 import { useReducedMotion } from './hooks.js';
 import { ALL } from './data.js';
+import { scrollToEl, scrollToId } from './scroll.js';
 
 function Header({ onMapAll, onPostcard }) {
   const { walk } = useWalk();
-  const go = id => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const go = id => scrollToId(id);
   return (
     <header className="sticky top-0 z-30 bg-paper/90 backdrop-blur border-b border-rule">
       <div className="mx-auto max-w-[1360px] h-[60px] md:h-[68px] px-4 md:px-8 flex items-center justify-between gap-3">
@@ -51,7 +52,7 @@ function Inner() {
     if (el) {
       el.focus({ preventScroll: true });
       const r = el.getBoundingClientRect();
-      if (r.bottom < 80 || r.top > window.innerHeight - 80) el.scrollIntoView({ block: 'center' });
+      if (r.bottom < 80 || r.top > window.innerHeight - 80) scrollToEl(el, { block: 'center' });
       el.classList.remove('yd-flash'); void el.offsetWidth; el.classList.add('yd-flash');
     }
   };
