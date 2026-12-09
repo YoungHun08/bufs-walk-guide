@@ -39,6 +39,7 @@ function Inner() {
   const reduce = useReducedMotion();
   const [map, setMap] = useState(null);       // { focusId, returnTo, walk }
   const [card, setCard] = useState(false);
+  const [topVis, setTopVis] = useState(false);
   const { walk } = useWalk();
 
   const openMap = (focusId, returnTo) => setMap({ focusId, returnTo });
@@ -65,7 +66,7 @@ function Inner() {
     <NavCtx.Provider value={{ goPlace: gotoPlace, focus }}>
       <Header onMapAll={() => openMap(null, null)} onPostcard={() => setCard(true)} />
       <main className={walk.length ? 'pb-28' : ''}>
-        <StampRally reduce={reduce} onPostcard={() => setCard(true)} />
+        <StampRally reduce={reduce} onPostcard={() => setCard(true)} onVisible={setTopVis} />
         <section id="places" className="scroll-mt-20 mx-auto max-w-[1360px] px-4 md:px-8 pb-20">
           <header className="border-t-2 border-ink pt-5 mb-10 md:mb-14 flex items-end justify-between gap-2">
             <h2 className="flex items-baseline gap-4">
@@ -112,7 +113,7 @@ function Inner() {
           </dl>
         </div>
       </footer>
-      <WalkTray onOpen={() => setCard(true)} hidden={!!map || card} />
+      <WalkTray onOpen={() => setCard(true)} hidden={!!map || card || topVis} />
       {card && <Postcard onClose={() => setCard(false)} onGoto={gotoPlace} onMapWalk={() => { setCard(false); setMap({ walk: true }); }} reduce={reduce} />}
       {map && <MapSheet mode={map} onClose={closeMap} onGoto={gotoPlace} reduce={reduce} />}
     </NavCtx.Provider>

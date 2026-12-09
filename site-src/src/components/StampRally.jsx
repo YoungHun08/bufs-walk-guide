@@ -12,9 +12,9 @@ import { useNav } from '../nav.jsx';
 // ================= いちばん上：スタンプラリーの台紙 =================
 // 17 か所ぶんの空の丸。カードで「行きたい」を押すと、その丸に青いスタンプが押される。
 // スタンプは、台紙が画面に見えたときに 1 つずつ「ポン」と押す（下で押して戻ってきたときにも動きが見える）。
-const short = s => s.split('（')[0];
+const short = p => (p.id === 'qingdao' ? 'チンタオ 中華料理店' : p.reading.split('（')[0]);
 
-export default function StampRally({ reduce, onPostcard }) {
+export default function StampRally({ reduce, onPostcard, onVisible }) {
   const { walk } = useWalk();
   const { goPlace } = useNav();
   const [ph, err] = usePhoto({ gpid: COVER_PHOTO.gpid }, COVER_PHOTO.want);
@@ -28,6 +28,8 @@ export default function StampRally({ reduce, onPostcard }) {
     const io = new IntersectionObserver(([e]) => setVis(e.intersectionRatio > 0.35), { threshold: [0, 0.35, 0.6] });
     io.observe(el); return () => io.disconnect();
   }, []);
+  // 台紙が見えているあいだは、下の「私の散歩」バーを隠す（台紙のボタンと重ならないように。はがきは台紙から開ける）
+  useEffect(() => { onVisible?.(vis); }, [vis]);
 
   useEffect(() => {
     // 外したスタンプは、また押せるように忘れる
@@ -52,7 +54,7 @@ export default function StampRally({ reduce, onPostcard }) {
   const goBook = () => document.getElementById('sec-book')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
 
   return (
-    <section id="top" className="mx-auto max-w-[1360px] px-4 md:px-8 pt-6 md:pt-10 pb-16 md:pb-24">
+    <section id="top" className="mx-auto max-w-[1360px] px-4 md:px-8 pt-6 md:pt-8 pb-16 md:pb-24">
       <div ref={card} className="relative bg-[#f8f4ec] border border-ink/10 shadow-paper grid md:grid-cols-[minmax(0,5fr)_1px_minmax(0,7fr)]">
         {/* 左：表紙のような面（縦書きの「寄り道」とアーチの写真） */}
         <div className="relative p-6 md:p-9 flex flex-col">
@@ -61,10 +63,10 @@ export default function StampRally({ reduce, onPostcard }) {
             <span className="text-muted">2026 WINTER</span>
           </div>
           <span aria-hidden className="block h-px bg-ink mt-2" />
-          <div className="mt-6 grid grid-cols-[auto_1fr] gap-6 md:gap-8 flex-1 min-h-0">
+          <div className="mt-5 grid grid-cols-[auto_1fr] gap-6 md:gap-8 flex-1 min-h-0">
             <h1 className="font-mincho font-extrabold leading-[.95] text-[clamp(64px,7vw,104px)] [writing-mode:vertical-rl] tracking-[.06em] select-none">寄り道</h1>
             <div className="flex flex-col min-h-0">
-              <figure className="relative w-full aspect-[4/5] max-h-[400px] overflow-hidden rounded-t-full bg-paper2">
+              <figure className="relative w-full aspect-[5/6] max-h-[330px] overflow-hidden rounded-t-full bg-paper2">
                 {ph && src ? <PooledImg src={src} alt="釜山外大の芝生広場" className="absolute inset-0 w-full h-full object-cover" />
                   : <span className="absolute inset-0 grid place-items-center text-muted text-[11px]">{err ? '写真を読み込めませんでした' : '写真を読み込み中…'}</span>}
               </figure>
@@ -72,7 +74,7 @@ export default function StampRally({ reduce, onPostcard }) {
               {ph && <Credit authors={ph.authors} className="mt-0.5" />}
             </div>
           </div>
-          <p className="mt-6 font-mincho font-extrabold text-[clamp(20px,1.9vw,28px)] leading-snug">釜山外大から、ちょっと寄り道。</p>
+          <p className="mt-5 font-mincho font-extrabold text-[clamp(20px,1.9vw,28px)] leading-snug">釜山外大から、ちょっと寄り道。</p>
           <p lang="ko" className="ko text-muted text-[13px] mt-1">부산외대에서, 잠깐 동네 한 바퀴</p>
         </div>
 
@@ -92,7 +94,7 @@ export default function StampRally({ reduce, onPostcard }) {
             </p>
           </div>
 
-          <div className="mt-6 flex flex-col gap-5">
+          <div className="mt-5 flex flex-col gap-4">
             {groups.map(([k, list]) => (
               <div key={k}>
                 <p className="flex items-center gap-1.5 text-[12px] font-bold">
@@ -117,7 +119,7 @@ export default function StampRally({ reduce, onPostcard }) {
                               </span>
                             )}
                           </span>
-                          <JaName text={short(p.reading)} className="mt-1.5 text-[11px] font-bold leading-snug" />
+                          <JaName text={short(p)} className="mt-1.5 text-[11px] font-bold leading-snug" />
                           <span lang="ko" className="ko text-[10px] text-muted leading-tight">{p.sign}</span>
                         </button>
                       </li>
@@ -128,7 +130,7 @@ export default function StampRally({ reduce, onPostcard }) {
             ))}
           </div>
 
-          <div className="mt-auto pt-7 flex flex-wrap items-center gap-x-5 gap-y-2">
+          <div className="mt-auto pt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
             <button type="button" onClick={goPlaces} className="inline-flex items-center gap-3 rounded-full bg-ink text-paper pl-6 pr-5 min-h-[56px] hover:bg-blue transition-colors">
               <Bi ja="街をのぞく" ko="동네 둘러보기" className="text-[16px] font-bold leading-tight text-left" subClass="text-[11px] text-paper/70" />
               <IconArrow className="w-5 h-5" />
