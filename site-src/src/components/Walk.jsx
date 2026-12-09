@@ -35,11 +35,11 @@ export function WalkTray({ onOpen, hidden }) {
             <b className="absolute -top-1.5 -right-1.5 min-w-[22px] h-[22px] px-1 rounded-full bg-blue text-white text-[12px] grid place-items-center">{list.length}</b>
           </span>
           <button type="button" onClick={onOpen} className="flex-1 min-w-0 text-left min-h-[48px]">
-            <span className="block text-[14px] font-bold leading-tight">私の散歩 · {list.length}か所</span>
-            <span className="block text-[11px] text-paper/70 truncate"><span lang="ko" className="ko">내 산책 {list.length}곳</span> · {chain(list, 'ja')}</span>
+            <span className="block text-[14px] font-bold leading-tight">{list.length}か所 選びました<span lang="ko" className="ko font-normal text-[11px] text-paper/70"> · {list.length}곳 골랐어요</span></span>
+            <span className="block text-[11px] text-paper/70 truncate">{chain(list, 'ja')}</span>
           </button>
           <button type="button" onClick={onOpen} className="shrink-0 inline-flex items-center gap-2 rounded-full bg-blue px-4 min-h-[48px] hover:bg-blue-dark">
-            <Bi ja="はがきを見る" ko="엽서 보기" className="text-[13px] font-bold leading-tight text-left" subClass="text-[10px] text-white/70" />
+            <Bi ja="行きたい場所" ko="가고 싶은 곳" className="text-[13px] font-bold leading-tight text-left" subClass="text-[10px] text-white/70" />
           </button>
         </div>
       </div>
@@ -85,7 +85,7 @@ function Stamp({ p, i, n, onMove, onRemove, onGoto }) {
           <button type="button" onClick={() => onMove(p.id, -1)} disabled={i === 0} aria-label={`${p.sign}を前へ`} className="w-11 h-11 grid place-items-center rounded-full border border-ink/15 disabled:opacity-25 hover:border-ink"><IconLeft className="w-4 h-4" /></button>
           <button type="button" onClick={() => onMove(p.id, 1)} disabled={i === n - 1} aria-label={`${p.sign}を後ろへ`} className="w-11 h-11 grid place-items-center rounded-full border border-ink/15 disabled:opacity-25 hover:border-ink"><IconRight className="w-4 h-4" /></button>
         </>}
-        <button type="button" onClick={() => onRemove(p.id)} aria-label={`${p.sign}をはがきから外す`} className="w-11 h-11 grid place-items-center rounded-full border border-ink/15 hover:border-ink"><IconX className="w-4 h-4" /></button>
+        <button type="button" onClick={() => onRemove(p.id)} aria-label={`${p.reading}を行きたい場所から外す`} className="w-11 h-11 grid place-items-center rounded-full border border-ink/15 hover:border-ink"><IconX className="w-4 h-4" /></button>
       </div>
     </li>
   );
@@ -127,7 +127,7 @@ export function Postcard({ onClose, onMapWalk, onGoto, reduce }) {
 
   return (
     <div ref={root} className="fixed inset-0 z-50 bg-ink/60 backdrop-blur-sm flex items-end md:items-center justify-center md:p-6" onClick={onClose}>
-      <div ref={card} tabIndex={-1} role="dialog" aria-modal="true" aria-label="私の散歩のはがき" onClick={e => e.stopPropagation()}
+      <div ref={card} tabIndex={-1} role="dialog" aria-modal="true" aria-label="行きたい場所" onClick={e => e.stopPropagation()}
         className="yd-postcard relative w-full md:max-w-[1000px] max-h-[94vh] overflow-y-auto bg-[#fbf8f1] outline-none rounded-t-2xl md:rounded-none">
         {/* 消印：スマホでも見えるよう、切手の右上にかかる位置に押す */}
         <div ref={mark} className="yd-postmark absolute z-10 right-3 top-[132px] md:right-[96px] md:top-8 pointer-events-none" aria-hidden>
@@ -137,7 +137,7 @@ export function Postcard({ onClose, onMapWalk, onGoto, reduce }) {
         <div className="grid md:grid-cols-[1fr_1px_300px]">
           {/* 写真の面 */}
           <div className="p-5 md:p-8">
-            <p className="text-[12px] font-bold tracking-[.2em] text-blue">POSTCARD · 寄り道<span lang="ko" className="ko block tracking-normal font-normal text-muted text-[11px]">나의 산책 엽서</span></p>
+            <p className="text-[15px] font-bold text-blue leading-tight">行きたい場所<span className="ml-2 text-[11px] tracking-[.2em] text-muted">POSTCARD · 寄り道</span><span lang="ko" className="ko block font-normal text-muted text-[11px]">가고 싶은 곳</span></p>
             <h2 className="font-mincho font-extrabold text-[clamp(20px,2.6vw,30px)] leading-snug mt-2 pr-12">
               {list.length ? list.map((p, i) => <span key={p.id} className="inline-block">{p.postcard.ja}{i < list.length - 1 && <span className="mx-2 text-blue">→</span>}</span>) : '場所がまだありません'}
             </h2>

@@ -26,7 +26,7 @@ function Header({ onMapAll, onPostcard }) {
           <button type="button" onClick={() => go('sec-book')} className="px-2.5 min-h-[44px] rounded-full hover:bg-paper2"><Bi ja="誌面" ko="책자" className="text-[13px] font-bold leading-tight" subClass="text-[10px]" /></button>
           <button type="button" onClick={onMapAll} className="px-2.5 min-h-[44px] rounded-full hover:bg-paper2"><Bi ja="地図" ko="지도" className="text-[13px] font-bold leading-tight" subClass="text-[10px]" /></button>
           <button type="button" onClick={onPostcard} disabled={!walk.length} className="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 min-h-[44px] rounded-full border border-ink/20 disabled:opacity-40">
-            <Bi ja="私の散歩" ko="내 산책" className="text-[13px] font-bold leading-tight" subClass="text-[10px]" />
+            <Bi ja="行きたい場所" ko="가고 싶은 곳" className="text-[13px] font-bold leading-tight" subClass="text-[10px]" />
             <span className={`min-w-[26px] h-[26px] rounded-full grid place-items-center text-[12px] font-bold ${walk.length ? 'bg-blue text-white' : 'bg-paper2 text-muted'}`}>{walk.length}</span>
           </button>
         </nav>

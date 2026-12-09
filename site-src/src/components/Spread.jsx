@@ -230,8 +230,8 @@ export function InfoCard({ p, onMap, reduce, mainSrc }) {
           className={`flex-1 min-h-[56px] inline-flex items-center justify-center gap-2 rounded-full px-4 transition-colors ${inWalk ? 'bg-ink text-paper' : 'bg-blue text-white hover:bg-blue-dark'}`}>
           {inWalk ? <IconCheck className="w-5 h-5" /> : <IconHeartPlus className="w-5 h-5" />}
           <span className="flex flex-col text-left leading-tight">
-            <span className="text-[15px] font-bold">{inWalk ? '散歩に入れました' : '行きたい'}</span>
-            <span lang="ko" className="ko text-[11px] opacity-80">{inWalk ? '산책에 담았어요' : '가고 싶어요'}</span>
+            <span className="text-[15px] font-bold">{inWalk ? '入れました' : '行きたい'}</span>
+            <span lang="ko" className="ko text-[11px] opacity-80">{inWalk ? '담았어요' : '가고 싶어요'}</span>
           </span>
         </button>
         <button type="button" onClick={() => onMap(p.id, `place-${p.id}`)}

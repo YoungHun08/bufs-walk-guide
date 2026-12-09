@@ -76,6 +76,11 @@ export default function StampRally({ reduce, onPostcard, onVisible }) {
           </div>
           <p className="mt-5 font-mincho font-extrabold text-[clamp(20px,1.9vw,28px)] leading-snug">釜山外大から、ちょっと寄り道。</p>
           <p lang="ko" className="ko text-muted text-[13px] mt-1">부산외대에서, 잠깐 동네 한 바퀴</p>
+          {/* いちばん大事な操作：タイトルのすぐ下（スマホでは 17 個のスタンプより先に見える） */}
+          <button type="button" onClick={goPlaces} className="mt-4 self-start inline-flex items-center gap-3 rounded-full bg-ink text-paper pl-6 pr-5 min-h-[56px] hover:bg-blue transition-colors">
+            <Bi ja="街をのぞく" ko="동네 둘러보기" className="text-[16px] font-bold leading-tight text-left" subClass="text-[11px] text-paper/70" />
+            <IconArrow className="w-5 h-5" />
+          </button>
         </div>
 
         <div aria-hidden className="hidden md:block border-l border-dashed border-ink/25" />
@@ -101,7 +106,7 @@ export default function StampRally({ reduce, onPostcard, onVisible }) {
                   <span className="w-2.5 h-2.5 rounded-full" style={{ background: KIND[k].color }} />{KIND[k].ja} {list.length}
                   <span lang="ko" className="ko font-normal text-muted text-[11px]">{KIND[k].ko}</span>
                 </p>
-                <ul className="mt-2 grid grid-cols-7 gap-x-1.5 gap-y-3">
+                <ul className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(84px,1fr))] gap-x-1.5 gap-y-3">
                   {list.map(p => {
                     const on = walk.includes(p.id);
                     return (
@@ -130,14 +135,10 @@ export default function StampRally({ reduce, onPostcard, onVisible }) {
             ))}
           </div>
 
-          <div className="mt-auto pt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
-            <button type="button" onClick={goPlaces} className="inline-flex items-center gap-3 rounded-full bg-ink text-paper pl-6 pr-5 min-h-[56px] hover:bg-blue transition-colors">
-              <Bi ja="街をのぞく" ko="동네 둘러보기" className="text-[16px] font-bold leading-tight text-left" subClass="text-[11px] text-paper/70" />
-              <IconArrow className="w-5 h-5" />
-            </button>
+          <div className="mt-auto pt-6 flex flex-wrap items-center gap-x-5 gap-y-2 empty:hidden">
             {n > 0 && (
               <button type="button" onClick={onPostcard} className="inline-flex items-center gap-2 rounded-full border border-ink/25 hover:border-ink px-5 min-h-[56px]">
-                <Bi ja="はがきを見る" ko="엽서 보기" className="text-[14px] font-bold leading-tight text-left" subClass="text-[10.5px]" />
+                <Bi ja="行きたい場所" ko="가고 싶은 곳" className="text-[14px] font-bold leading-tight text-left" subClass="text-[10.5px]" />
               </button>
             )}
             <button type="button" onClick={goBook} className="inline-flex items-center gap-1.5 min-h-[44px] px-1 text-[14px] font-bold underline underline-offset-4 decoration-ink/30 hover:decoration-ink">

@@ -66,7 +66,7 @@ export default function MapSheet({ mode, onClose, onGoto, reduce }) {
   const visible = p => filter === 'all' || (filter === 'walk' ? walk.includes(p.id) : p.type === filter);
   // PC：下のボタンは「地図を開いたカードに戻る」ことがはっきりわかる言葉に
   const pc = typeof window !== 'undefined' && window.matchMedia('(min-width: 1100px)').matches;
-  const back = mode.walk ? { ja: 'はがきに戻る', ko: '엽서로 돌아가기' }
+  const back = mode.walk ? { ja: '行きたい場所に戻る', ko: '가고 싶은 곳으로 돌아가기' }
     : mode.focusId ? (pc ? { ja: '元のカードに戻る', ko: `이전 카드로 돌아가기 · ${byId(mode.focusId)?.sign}` } : { ja: `${byId(mode.focusId)?.reading}に戻る`, ko: `${byId(mode.focusId)?.sign}(으)로 돌아가기` })
       : { ja: '誌面に戻る', ko: '페이지로 돌아가기' };
 
@@ -175,7 +175,7 @@ export default function MapSheet({ mode, onClose, onGoto, reduce }) {
   const chips = [
     { k: 'all', ja: 'すべて', ko: '전체' },
     ...Object.entries(KIND).map(([k, v]) => ({ k, ja: v.ja, ko: v.ko, color: v.color })),
-    ...(walkList.length ? [{ k: 'walk', ja: `私の散歩 ${walkList.length}`, ko: '내 산책' }] : [])
+    ...(walkList.length ? [{ k: 'walk', ja: `行きたい場所 ${walkList.length}`, ko: '가고 싶은 곳' }] : [])
   ];
 
   return (

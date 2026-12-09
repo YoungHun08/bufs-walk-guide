@@ -170,7 +170,9 @@ function Card(props) {
             <span lang="ko" className="ko block font-sans font-medium text-muted text-[13px] md:text-[14px] mt-1">{p.reason.ko}</span></p>
           {/* 留学生の声は、インタビューした店だけ（スマホは文の中、PC は写真の上のメモ） */}
           {p.quote && (view ? <div className="md:hidden"><Voice p={p} /></div> : !voiceInPhoto && <Voice p={p} />)}
-          {(voiceInPhoto || view) && <div className="mt-3 md:mt-5"><MiniPlace p={p} /></div>}
+          {/* インタビューの要約（ハロー・サムギョプサル） */}
+          {p.visit && <p className="text-[14px] md:text-[15px] leading-[1.75] mt-3 md:mt-4">{p.visit.ja}<span lang="ko" className="ko block text-[12px] md:text-[12.5px] text-muted mt-0.5 leading-snug">{p.visit.ko}</span></p>}
+          {(voiceInPhoto || view) && <div className="mt-3 md:mt-4"><MiniPlace p={p} /></div>}
           {/* PC は場所が広いので、店の説明（出典のある文）を 3 行まで */}
           {!voiceInPhoto && !view && p.lead && (
             <p className="hidden md:block text-[13.5px] leading-[1.7] text-ink/80 mt-3">
