@@ -149,7 +149,7 @@ function Card(props) {
       <div className="md:grid md:grid-cols-12 md:gap-10 md:items-stretch md:bg-paper">
         {/* 写真（または留学生の声） */}
         <div className={`relative md:col-span-7 md:h-[min(460px,52vh)] ${voiceInPhoto ? 'bg-paper2 min-h-[200px]' : 'aspect-[16/10] md:aspect-auto overflow-hidden'}`}>
-          {voiceInPhoto ? <Voice p={p} big /> : view ? <NoPhoto p={p} chipTop={!!p.quote} /> : <CardPhoto p={p} load={load} reduce={reduce} onSrc={setSrc} />}
+          {voiceInPhoto ? <Voice p={p} big /> : view ? <NoPhoto p={p} chipTop={!!p.quote} kvView={p.kv?.card} /> : <CardPhoto p={p} load={load} reduce={reduce} onSrc={setSrc} />}
           {/* ロードビューの上に、留学生の声のメモと青いシール（PC） */}
           {view && p.quote && <div className="hidden md:block"><VoiceNote p={p} /></div>}
           {view && p.pick === 'student' && <div className="hidden md:block"><StudentSticker /></div>}

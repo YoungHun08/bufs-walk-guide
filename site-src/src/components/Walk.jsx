@@ -35,8 +35,8 @@ export function WalkTray({ onOpen, hidden }) {
             <b className="absolute -top-1.5 -right-1.5 min-w-[22px] h-[22px] px-1 rounded-full bg-blue text-white text-[12px] grid place-items-center">{list.length}</b>
           </span>
           <button type="button" onClick={onOpen} className="flex-1 min-w-0 text-left min-h-[48px]">
-            <span className="block text-[14px] font-bold leading-tight">{list.length}か所 選びました<span lang="ko" className="ko font-normal text-[11px] text-paper/70"> · {list.length}곳 골랐어요</span></span>
-            <span className="block text-[11px] text-paper/70 truncate">{chain(list, 'ja')}</span>
+            <span className="block text-[14px] font-bold leading-tight truncate">{list.length}か所 選びました</span>
+            <span className="block text-[11px] text-paper/70 truncate"><span lang="ko" className="ko">{list.length}곳 골랐어요</span> · {chain(list, 'ja')}</span>
           </button>
           <button type="button" onClick={onOpen} className="shrink-0 inline-flex items-center gap-2 rounded-full bg-blue px-4 min-h-[48px] hover:bg-blue-dark">
             <Bi ja="行きたい場所" ko="가고 싶은 곳" className="text-[13px] font-bold leading-tight text-left" subClass="text-[10px] text-white/70" />
@@ -138,7 +138,7 @@ export function Postcard({ onClose, onMapWalk, onGoto, reduce }) {
           {/* 写真の面 */}
           <div className="p-5 md:p-8">
             <p className="text-[15px] font-bold text-blue leading-tight">行きたい場所<span className="hidden md:inline ml-2 text-[11px] tracking-[.2em] text-muted">POSTCARD · 寄り道</span><span lang="ko" className="ko block font-normal text-muted text-[11px]">가고 싶은 곳</span></p>
-            <h2 className="font-mincho font-extrabold text-[clamp(20px,2.6vw,30px)] leading-snug mt-5 md:mt-2 pr-12">
+            <h2 className="font-mincho font-extrabold text-[clamp(20px,2.6vw,30px)] leading-snug mt-7 md:mt-2 pr-12">
               {list.length ? list.map((p, i) => <span key={p.id} className="inline-block">{p.postcard.ja}{i < list.length - 1 && <span className="mx-2 text-blue">→</span>}</span>) : '場所がまだありません'}
             </h2>
             <p lang="ko" className="ko text-muted text-[14px] mt-1">{list.length ? chain(list, 'ko') : '아직 담은 곳이 없어요'}</p>
