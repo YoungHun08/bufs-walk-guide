@@ -402,7 +402,7 @@ export default function Hero({ onMap, reduce }) {
       </header>
       <div className="grid md:grid-cols-12 gap-6 md:gap-10 items-center">
         <div className="md:col-span-8">
-          <div className="relative mx-auto w-full md:w-[min(100%,880px)] touch-pan-y" style={{ perspective: '3200px' }} onPointerDown={onDown} onPointerUp={onUp}>
+          <div className="relative mx-auto w-full md:w-[min(100%,880px,calc((100vh-200px)*10/7))] touch-pan-y" style={{ perspective: '3200px' }} onPointerDown={onDown} onPointerUp={onUp}>
             <div ref={book} className={`relative ${mobile ? 'w-[min(100%,380px)] mx-auto aspect-[5/7]' : 'w-full aspect-[10/7]'}`}
               style={{ transform: mobile ? undefined : 'translateX(-25%)', transformStyle: 'preserve-3d' }}>
               {/* 閉じた本：机に置いた影と、紙の厚み（小口） */}
