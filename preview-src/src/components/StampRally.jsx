@@ -36,7 +36,7 @@ export default function StampRally({ reduce, onPostcard, onVisible }) {
             <span className="text-muted">2026 WINTER</span>
           </div>
           <span aria-hidden className="block h-px bg-ink mt-2" />
-          <p className="mt-2 text-[12px] font-bold leading-snug">釜山外大のまわりを歩く、日本人のための小さな旅行誌
+          <p className="mt-2 text-[12px] font-bold leading-snug"><span className="inline-block">釜山外大のまわりを歩く、</span><span className="inline-block">日本人のための小さな旅行誌</span>
             <span lang="ko" className="ko block font-normal text-muted text-[11px]">부산외대 주변을 걷는 일본인을 위한 작은 여행 잡지</span></p>
 
           <div className="mt-5 md:mt-6 grid grid-cols-[auto_1fr] gap-6 md:gap-8 items-start">
