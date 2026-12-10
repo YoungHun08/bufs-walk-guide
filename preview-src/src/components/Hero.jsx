@@ -170,7 +170,7 @@ function PlacePage({ p, showQuote, onMap, reduce, pc = false }) {
   return (
     <div id={`book-${p.id}`} tabIndex={-1} className="yd-card absolute inset-0 bg-paper flex flex-col outline-none">
       {/* 写真 */}
-      <div className="relative h-[40%] shrink-0 overflow-hidden bg-paper2">
+      <div className="relative h-[33%] md:h-[40%] shrink-0 overflow-hidden bg-paper2">
         {ph && src ? <PooledImg src={src} className="absolute inset-0 w-full h-full object-cover" />
           : p.gpid && !phErr ? <span className="absolute inset-0 grid place-items-center text-[11px] text-muted animate-pulse">写真を読み込み中…</span>
             : <NoPhoto p={p} small failed={!!p.gpid} />}
@@ -457,7 +457,7 @@ export default function Hero({ onMap, reduce }) {
           {open && (
             <div className={`mt-4 flex items-center justify-center gap-3 ${reduce ? '' : 'yd-fadein'}`}>
               <button type="button" onClick={() => (page === first ? closeBook() : flip(-1))} className="w-12 h-12 grid place-items-center rounded-full border border-ink/25 hover:border-ink" aria-label={page === first ? '表紙を閉じる' : '前のページ'}><IconLeft className="w-5 h-5" /></button>
-              <span className="min-w-[96px] text-center text-[13px] font-bold">{idx} / {total}<span lang="ko" className="ko block font-normal text-[10px] text-muted">{mobile ? '쪽 · 밀어서 넘기기' : '펼침면 · ← → 키로 넘기기'}</span></span>
+              <span className="min-w-[96px] text-center text-[13px] font-bold">{idx} / {total}<span className="block font-normal text-[10.5px]">{mobile ? '左右にスワイプ' : '← → キーでめくる'}</span><span lang="ko" className="ko block font-normal text-[10px] text-muted">{mobile ? '쪽 · 밀어서 넘기기' : '펼침면 · ← → 키로 넘기기'}</span></span>
               <button type="button" onClick={() => flip(1)} disabled={page >= last} className="w-12 h-12 grid place-items-center rounded-full bg-ink text-paper disabled:opacity-30" aria-label="次のページ"><IconRight className="w-5 h-5" /></button>
             </div>
           )}
