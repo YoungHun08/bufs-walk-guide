@@ -79,7 +79,7 @@ export default function StampRally({ reduce, onPostcard, onVisible }) {
           <span aria-hidden className="block h-px bg-ink mt-2" />
           {/* 店の外観：看板と入口の上には何も重ねない（ロードビューの表示は右上の空のほう） */}
           <div className="relative mt-4 w-full aspect-[16/9] overflow-hidden bg-paper2">
-            <NoPhoto p={HELLO} chipTop />
+            <NoPhoto p={HELLO} chipTop kvView={HELLO.kv.feature} />
           </div>
           <h2 id="feature-title" className="m-0 mt-4">
             <span className="block text-[11px] font-bold text-blue">No.{noOf(HELLO)} · 留学生の行きつけ<span lang="ko" className="ko font-normal ml-1">유학생 단골집</span></span>
