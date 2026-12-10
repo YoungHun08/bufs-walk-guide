@@ -1,0 +1,14 @@
+const S = props => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props} />;
+export const IconArrow = p => <S {...p}><path d="M5 12h14M13 6l6 6-6 6" /></S>;
+export const IconMap = p => <S {...p}><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z" /><path d="M9 4v14M15 6v14" /></S>;
+export const IconPlus = p => <S {...p}><path d="M12 5v14M5 12h14" /></S>;
+export const IconCheck = p => <S {...p}><path d="M5 12l5 5 9-10" /></S>;
+export const IconX = p => <S {...p}><path d="M6 6l12 12M18 6L6 18" /></S>;
+export const IconLeft = p => <S {...p}><path d="M15 6l-6 6 6 6" /></S>;
+export const IconRight = p => <S {...p}><path d="M9 6l6 6-6 6" /></S>;
+export const IconExt = p => <S {...p}><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" /></S>;
+export const IconSign = p => <S {...p}><rect x="3" y="5" width="18" height="9" rx="1.5" /><path d="M8 14v6M16 14v6" /></S>;
+export const IconCard = p => <S {...p}><rect x="3" y="5" width="18" height="14" rx="1.5" /><path d="M14 9h4M14 12h4M6 9h5v6H6z" /></S>;
+export const IconStamp = p => <S {...p}><rect x="4" y="4" width="16" height="16" rx="1" strokeDasharray="2 2" /><path d="M8 15l3-4 2 2 3-4" /></S>;
+export const IconHeartPlus = p => <S {...p}><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 1-.2 1.9-.6 2.7" /><path d="M18 15v6M15 18h6" /></S>;
+export const IconBack = p => <S {...p}><path d="M10 6l-6 6 6 6" /><path d="M4 12h16" /></S>;
