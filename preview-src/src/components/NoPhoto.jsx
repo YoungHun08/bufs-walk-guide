@@ -46,6 +46,7 @@ export default function NoPhoto({ p, small = false, bare = false, failed = false
       node.style.cssText = 'position:absolute;inset:0';
       target.current.appendChild(node);
       const inst = build(node);
+      node.__view = inst;   // 確認用（向きの調整）
       const e = { node, kind: kindName, inst, busy: true };
       if (!pool.has(key)) pool.set(key, e);
       mine.current = e;
