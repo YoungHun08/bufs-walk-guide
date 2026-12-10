@@ -170,7 +170,7 @@ function PlacePage({ p, showQuote, onMap, reduce, pc = false }) {
   return (
     <div id={`book-${p.id}`} tabIndex={-1} className="yd-card absolute inset-0 bg-paper flex flex-col outline-none">
       {/* 写真 */}
-      <div className="relative h-[33%] md:h-[40%] shrink-0 overflow-hidden bg-paper2">
+      <div className="relative h-[28%] md:h-[40%] shrink-0 overflow-hidden bg-paper2">
         {ph && src ? <PooledImg src={src} className="absolute inset-0 w-full h-full object-cover" />
           : p.gpid && !phErr ? <span className="absolute inset-0 grid place-items-center text-[11px] text-muted animate-pulse">写真を読み込み中…</span>
             : <NoPhoto p={p} small failed={!!p.gpid} />}
