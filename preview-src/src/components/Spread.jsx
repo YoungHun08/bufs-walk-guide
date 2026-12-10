@@ -127,7 +127,7 @@ function CafeCollageStage({ p, reduce, onMainSrc }) {
 }
 
 // 南山駅と釜山外大からの直線距離（実際に歩く道はこれより長い）
-export function Distances({ p, compact = false }) {
+export function Distances({ p, compact = false, short = false }) {
   const rows = [
     { ja: '南山駅から', ko: '남산역에서', m: straight(p) },
     { ja: '釜山外大から', ko: '부산외대에서', m: straight(p, BUFS_POINT), base: p.id === 'bufs' }
@@ -142,7 +142,9 @@ export function Distances({ p, compact = false }) {
           </li>
         ))}
       </ul>
-      <p className="mt-1 text-[10.5px] text-muted leading-snug">どちらも直線距離。実際に歩く道はもっと長くなります。<span lang="ko" className="ko block">모두 직선거리예요. 실제로 걷는 길은 더 길어요.</span></p>
+      {short
+        ? <p className="mt-0.5 text-[10px] text-muted leading-snug">どちらも直線距離<span lang="ko" className="ko"> · 모두 직선거리</span></p>
+        : <p className="mt-1 text-[10.5px] text-muted leading-snug">どちらも直線距離。実際に歩く道はもっと長くなります。<span lang="ko" className="ko block">모두 직선거리예요. 실제로 걷는 길은 더 길어요.</span></p>}
     </div>
   );
 }

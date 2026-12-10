@@ -194,7 +194,7 @@ function PlacePage({ p, showQuote, onMap, reduce, pc = false }) {
         {p.visit
           ? <p className="text-[13px] leading-[1.6] text-ink/85 border-l-2 border-blue pl-2.5">{p.visit.ja}<span lang="ko" className="ko block text-[11.5px] text-muted leading-snug mt-0.5">{p.visit.ko}</span></p>
           : p.lead && <p className="hidden md:block text-[11.5px] leading-snug text-ink/80 line-clamp-2">{p.lead.ja}</p>}
-        <div className="mt-auto"><Distances p={p} compact /></div>
+        <div className="mt-auto"><Distances p={p} compact short={!pc} /></div>
         <div className="flex gap-1.5 mt-1">
           <button ref={btn} type="button" onClick={toggle} aria-pressed={inWalk}
             className={`flex-1 min-h-[44px] inline-flex items-center justify-center gap-1 rounded-full px-2 ${inWalk ? 'bg-ink text-paper' : 'bg-blue text-white hover:bg-blue-dark'}`}>
@@ -403,7 +403,7 @@ export default function Hero({ onMap, reduce }) {
       <div className="grid md:grid-cols-12 gap-6 md:gap-10 items-center">
         <div className="md:col-span-8">
           <div className="relative mx-auto w-full md:w-[min(100%,880px,calc((100vh-215px)*10/7))] touch-pan-y" style={{ perspective: '3200px' }} onPointerDown={onDown} onPointerUp={onUp}>
-            <div ref={book} className={`relative ${mobile ? 'w-[min(100%,380px)] mx-auto aspect-[5/7]' : 'w-full aspect-[10/7]'}`}
+            <div ref={book} className={`relative ${mobile ? 'w-[min(100%,380px)] mx-auto aspect-[5/7.4]' : 'w-full aspect-[10/7]'}`}
               style={{ transform: mobile ? undefined : 'translateX(-25%)', transformStyle: 'preserve-3d' }}>
               {/* 閉じた本：机に置いた影と、紙の厚み（小口） */}
               {!mobile && !open && <>

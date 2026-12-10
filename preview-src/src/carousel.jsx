@@ -151,7 +151,7 @@ export function SlideControls({ cur, n, onPrev, onNext, onDot, prevLabel = '前�
       {/* 次に何が来るか：次の場所の名前（押しても次へ進む） */}
       {next && (
         <button type="button" onClick={onNext} className="group min-w-0 text-left leading-tight min-h-[44px] pr-1" aria-label={`次は${next.ja}`}>
-          <span className="block text-[14px] font-bold truncate">次は<span className="font-mincho font-extrabold mx-0.5">{next.ja}</span><span className="inline-block transition-transform group-hover:translate-x-0.5">→</span></span>
+          <span className="block text-[13px] md:text-[14px] font-bold [word-break:keep-all]">次は<span className="font-mincho font-extrabold mx-0.5">{next.ja}</span><span className="inline-block transition-transform group-hover:translate-x-0.5">→</span></span>
           <span lang="ko" className="ko block text-[11px] text-muted truncate">다음은 {next.ko}</span>
         </button>
       )}
