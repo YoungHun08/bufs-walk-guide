@@ -59,7 +59,7 @@ export default function StampRally({ reduce, onPostcard, onVisible }) {
             </div>
           </div>
 
-          <p className="mt-6 md:mt-auto md:pt-6 font-mincho font-extrabold text-[clamp(22px,2vw,30px)] leading-snug">釜山外大から、ちょっと寄り道。</p>
+          <p className="mt-6 md:mt-auto md:pt-6 font-mincho font-extrabold text-[clamp(22px,2vw,30px)] leading-snug"><span className="inline-block">釜山外大から、</span><span className="inline-block">ちょっと寄り道。</span></p>
           <p lang="ko" className="ko text-muted text-[13px] mt-1">부산외대에서, 잠깐 동네 한 바퀴</p>
           {/* いちばん大事な操作：タイトルのすぐ下 */}
           <button type="button" onClick={goPlaces} className="mt-4 self-start inline-flex items-center gap-3 rounded-full bg-ink text-paper pl-6 pr-5 min-h-[56px] hover:bg-blue transition-colors">
@@ -78,8 +78,8 @@ export default function StampRally({ reduce, onPostcard, onVisible }) {
           </div>
           <span aria-hidden className="block h-px bg-ink mt-2" />
           {/* 店の外観：看板と入口の上には何も重ねない（ロードビューの表示は右上の空のほう） */}
-          <div className="relative mt-4 w-full aspect-[16/9] overflow-hidden bg-paper2">
-            <NoPhoto p={HELLO} chipTop kvView={HELLO.kv.feature} />
+          <div className="relative mt-4 w-full aspect-[4/3] md:aspect-[16/9] overflow-hidden bg-paper2">
+            <NoPhoto p={HELLO} chipTop="always" kvView={typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches ? HELLO.kv.featureNarrow : HELLO.kv.feature} />
           </div>
           <h2 id="feature-title" className="m-0 mt-4">
             <span className="block text-[11px] font-bold text-blue">No.{noOf(HELLO)} · 留学生の行きつけ<span lang="ko" className="ko font-normal ml-1">유학생 단골집</span></span>
