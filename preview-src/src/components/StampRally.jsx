@@ -81,25 +81,21 @@ export default function StampRally({ reduce, onPostcard, onVisible }) {
             <span className="text-[10px] font-bold tracking-[.28em] text-muted">FEATURE</span>
           </div>
           <span aria-hidden className="block h-px bg-ink mt-2" />
-          {/* 看板の文字：外の写真を読み込まなくても、いつも同じ形で見える（実際の看板の文字を活字で写したもの） */}
-          <figure className="m-0 mt-4">
-            <div aria-label={t('ハロー・サムギョプサルの看板の文字', '헬로우 삼겹살 간판 글자')} role="img"
-              className="relative grid place-items-center bg-[#3a3d42] border-[6px] border-[#ece9e2] outline outline-1 outline-ink/20 shadow-[0_14px_30px_-14px_rgba(0,0,0,.55)] px-4 py-[clamp(18px,2.6vw,34px)] md:py-[clamp(36px,5vw,72px)]">
-              <span lang="ko" className="ko font-extrabold text-white tracking-[.14em] leading-none text-[clamp(30px,4.6vw,64px)] whitespace-nowrap">{HELLO.sign.replace(' ', '')}</span>
-            </div>
-            <figcaption className="mt-1.5 text-[11px] text-muted">{t('店の看板の文字（現地ではこの文字を探してください）', '가게 간판 글자')}</figcaption>
-          </figure>
-          <h2 id="feature-title" className="m-0 mt-5">
-            <span className="block text-[11px] font-bold text-blue">No.{noOf(HELLO)} · {t('留学生の行きつけ', '유학생 단골집')}</span>
-            <span className="block font-mincho font-extrabold text-[clamp(26px,2.6vw,36px)] leading-tight mt-0.5">{lang === 'ko' ? HELLO.sign : HELLO.reading}</span>
-            {lang === 'ja' && <span className="block text-[13px] font-bold mt-0.5"><span className="text-muted font-normal text-[12px] mr-1">看板</span><span lang="ko" className="ko">{HELLO.sign}</span></span>}
-          </h2>
-          {/* インタビューの要約（引用ではないので「」は付けない） */}
-          <div className="mt-4 pl-3 border-l-2 border-blue">
-            <p className="font-mincho font-extrabold text-[clamp(17px,1.6vw,22px)] leading-[1.6]">{t('サムギョプサルがおいしくて、留学生が何度も通ったお店。', '삼겹살이 맛있어서 유학생이 여러 번 찾은 곳.')}</p>
-            <p className="text-[11px] text-muted mt-1">{t('釜山外大の日本人留学生へのインタビューより（要約）', '부산외대 일본인 유학생 인터뷰에서 (요약)')}</p>
+          {/* 店の外観：看板と入口の上には何も重ねない（ロードビューの表示は右上の空のほう） */}
+          <div className="relative mt-4 w-full aspect-[4/3] md:aspect-[16/9] overflow-hidden bg-paper2">
+            <NoPhoto p={HELLO} chipTop="always" kvView={typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches ? HELLO.kv.featureNarrow : HELLO.kv.feature} />
           </div>
-          <button type="button" onClick={() => goPlace(HELLO.id)} className="mt-5 md:mt-auto self-start inline-flex items-center gap-3 rounded-full border-2 border-ink pl-5 pr-4 min-h-[52px] hover:bg-ink hover:text-paper transition-colors">
+          <h2 id="feature-title" className="m-0 mt-4">
+            <span className="block text-[11px] font-bold text-blue">No.{noOf(HELLO)} · {t('留学生の行きつけ', '유학생 단골집')}</span>
+            <span className="block font-mincho font-extrabold text-[clamp(24px,2.3vw,32px)] leading-tight mt-0.5">{lang === 'ko' ? HELLO.sign : HELLO.reading}</span>
+            {lang === 'ja' && <span className="block text-[13px] font-bold mt-0.5">看板：<span lang="ko" className="ko">{HELLO.sign}</span></span>}
+          </h2>
+          {/* 学生の声（引用）は表紙だけに載せる */}
+          <blockquote className="m-0 mt-3 pl-3 border-l-2 border-blue">
+            <p className="font-mincho font-extrabold text-[clamp(16px,1.5vw,20px)] leading-[1.5]">“{t(HELLO.quote.ja, HELLO.quote.ko)}”</p>
+            <footer className="text-[11px] text-muted mt-1">— {t(HELLO.who.ja, HELLO.who.ko)}</footer>
+          </blockquote>
+          <button type="button" onClick={() => goPlace(HELLO.id)} className="mt-4 md:mt-auto self-start inline-flex items-center gap-3 rounded-full border-2 border-ink pl-5 pr-4 min-h-[52px] hover:bg-ink hover:text-paper transition-colors">
             <Bi ja="この店を見る" ko="이 가게 보기" className="text-[15px] font-bold leading-tight text-left" />
             <IconArrow className="w-5 h-5" />
           </button>
