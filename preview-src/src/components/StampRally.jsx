@@ -101,15 +101,19 @@ export default function StampRally({ reduce, onPostcard, onVisible }) {
           </figure>
           {/* 名前と、学生の声 */}
           <div className="mt-5 md:mt-6 grid grid-cols-[auto_1fr] gap-x-4 md:gap-x-5 items-start">
-            <span aria-hidden className="font-mincho font-extrabold leading-[.8] text-[clamp(52px,5.4vw,78px)] text-transparent [-webkit-text-stroke:1.5px_#1f4fd6]">01</span>
+            <span aria-hidden className="font-mincho font-extrabold leading-[.8] text-[40px] md:text-[clamp(52px,5.4vw,78px)] text-transparent [-webkit-text-stroke:1.5px_#1f4fd6]">01</span>
             <div className="min-w-0">
               <h2 id="feature-title" className="m-0">
-                <span className="block font-mincho font-extrabold text-[clamp(24px,2.3vw,32px)] leading-tight">{lang === 'ko' ? HELLO.sign : HELLO.reading}</span>
+                {lang === 'ko' ? <span className="block font-mincho font-extrabold text-[clamp(22px,2.3vw,32px)] leading-tight">{HELLO.sign}</span> : <JaName text={HELLO.reading} className="block font-mincho font-extrabold text-[clamp(22px,2.3vw,32px)] leading-tight" />}
                 {lang === 'ja' && <span className="block text-[13px] font-bold mt-0.5"><span className="text-muted font-normal text-[12px] mr-1">看板</span><span lang="ko" className="ko">{HELLO.sign}</span></span>}
               </h2>
               {/* 学生の声（本人の言葉そのまま） */}
               <blockquote className="relative m-0 mt-3">
-                                <p className="relative font-mincho font-extrabold text-[clamp(17px,1.6vw,22px)] leading-[1.55]"><span className="text-blue">“</span>{lang === 'ko' ? HELLO.quote.ko : HELLO.quote.ja.split(/(?<=、)/).map((x, k) => <span key={k} className="inline-block">{x}</span>)}<span className="text-blue">”</span></p>
+                                <p className="relative font-mincho font-extrabold text-[16px] md:text-[clamp(17px,1.6vw,22px)] leading-[1.55]">{(() => {
+                  // 「、」のまとまりごとに改行。引用符は最初と最後のまとまりにくっつける（引用符だけが 1 行に残らないように）
+                  const parts = lang === 'ko' ? [HELLO.quote.ko] : HELLO.quote.ja.split(/(?<=、)/);
+                  return parts.map((x, k) => <span key={k} className="inline-block">{k === 0 && <span className="text-blue">“</span>}{x}{k === parts.length - 1 && <span className="text-blue">”</span>}</span>);
+                })()}</p>
                 <footer className="text-[11px] text-muted mt-1">— {t(HELLO.who.ja, HELLO.who.ko)}</footer>
               </blockquote>
             </div>
