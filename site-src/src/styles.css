@@ -11,6 +11,9 @@ body {
 }
 :focus-visible { outline: 2px solid #1f4fd6; outline-offset: 3px; }
 .ko, [lang="ko"] { font-family: "Noto Sans KR", sans-serif; word-break: keep-all; }
+/* 한국어を選んだとき：本文は Noto Sans KR、明朝の見出しは Noto Serif KR */
+html[lang="ko"] body { font-family: "Noto Sans KR", sans-serif; word-break: keep-all; }
+html[lang="ko"] .font-mincho, html[lang="ko"] .yd-pop-ja { font-family: "Noto Serif KR", serif; }
 
 /* 表紙の右下の折り返し */
 .yd-corner { clip-path: polygon(100% 0, 100% 100%, 0 100%); }

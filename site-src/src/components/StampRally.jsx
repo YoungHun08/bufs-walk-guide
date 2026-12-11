@@ -1,153 +1,130 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import Bi from './Bi.jsx';
-import Credit from './Credit.jsx';
 import JaName from './JaName.jsx';
+import NoPhoto from './NoPhoto.jsx';
 import { IconArrow } from './Icons.jsx';
-import { PooledImg, usePhoto, usePhotoUrl } from './Hero.jsx';
-import { ALL, COVER_PHOTO, KIND, noOf } from '../data.js';
+import { ALL, HELLO, KIND, noOf } from '../data.js';
 import { useWalk } from '../walk.jsx';
 import { useNav } from '../nav.jsx';
 import { scrollToId } from '../scroll.js';
+import { useLang } from '../lang.jsx';
 
-// ================= いちばん上：スタンプラリーの台紙 =================
-// 17 か所ぶんの空の丸。カードで「行きたい」を押すと、その丸に青いスタンプが押される。
-// スタンプは、台紙が画面に見えたときに 1 つずつ「ポン」と押す（下で押して戻ってきたときにも動きが見える）。
+// ================= いちばん上：雑誌の表紙（左）＋ 今号の特集（右） =================
+// スタンプは「行きたい場所」の中に移した（Walk.jsx）
+// 表紙は写真を使わず、活字だけで組む（掲載してよいキャンパスの写真がないため）。
+// 特集はハロー・サムギョプサル：店の外観（カカオマップのロードビュー）と、留学生の声（引用）をひとつ。
 const short = p => (p.id === 'qingdao' ? 'チンタオ 中華料理店' : p.reading.split('（')[0]);
 
 export default function StampRally({ reduce, onPostcard, onVisible }) {
-  const { walk } = useWalk();
   const { goPlace } = useNav();
-  const [ph, err] = usePhoto({ gpid: COVER_PHOTO.gpid }, COVER_PHOTO.want);
-  const src = usePhotoUrl(ph, 1000);
-  const card = useRef(null);
-  const seen = useRef(new Set());       // もう押し終わったスタンプ
-  const [vis, setVis] = useState(false);
-
+  const { lang } = useLang();
+  const t = (ja, ko) => (lang === 'ko' ? ko : ja);
+  const goPlaces = () => scrollToId('sec-foodcafe');
+  const counts = ['food', 'cafe', 'spot'].map(k => [k, ALL.filter(p => p.type === k).length]);
+  // 表紙・特集・台紙のどこかが見えているあいだは、下の「行きたい場所」バーを隠す（ボタンと重ならないように）
+  const sec = useRef(null);
   useEffect(() => {
-    const el = card.current; if (!el) return;
-    const io = new IntersectionObserver(([e]) => setVis(e.intersectionRatio > 0.35), { threshold: [0, 0.35, 0.6] });
+    const el = sec.current; if (!el) return;
+    const io = new IntersectionObserver(([e]) => onVisible?.(e.isIntersecting && e.boundingClientRect.bottom > window.innerHeight * 0.35), { threshold: [0, 0.1, 0.25, 0.5, 0.75, 1] });
     io.observe(el); return () => io.disconnect();
   }, []);
-  // 台紙が見えているあいだは、下の「私の散歩」バーを隠す（台紙のボタンと重ならないように。はがきは台紙から開ける）
-  useEffect(() => { onVisible?.(vis); }, [vis]);
-
-  useEffect(() => {
-    // 外したスタンプは、また押せるように忘れる
-    [...seen.current].forEach(id => { if (!walk.includes(id)) seen.current.delete(id); });
-    if (reduce) { walk.forEach(id => seen.current.add(id)); return; }
-    if (!vis) return;
-    const fresh = ALL.filter(p => walk.includes(p.id) && !seen.current.has(p.id)).map(p => p.id);
-    if (!fresh.length) return;
-    const els = fresh.map(id => card.current.querySelector(`[data-stamp="${id}"]`)).filter(Boolean);
-    fresh.forEach(id => seen.current.add(id));
-    const tl = gsap.timeline({ delay: 0.25 });
-    els.forEach((el, i) => {
-      tl.fromTo(el, { scale: 2.4, opacity: 0, rotate: -40 }, { scale: 1, opacity: 0.92, rotate: -12, duration: 0.32, ease: 'power4.in' }, i * 0.22)
-        .fromTo(el.parentElement, { y: 0 }, { y: 2, duration: 0.05, yoyo: true, repeat: 1 }, '>');
-    });
-    return () => tl.progress(1).kill();
-  }, [vis, walk, reduce]);
-
-  const groups = ['food', 'cafe', 'spot'].map(k => [k, ALL.filter(p => p.type === k)]);
-  const n = walk.filter(id => ALL.some(p => p.id === id)).length;
-  const goPlaces = () => scrollToId('sec-foodcafe');
-  const goBook = () => scrollToId('sec-book');
 
   return (
-    <section id="top" className="mx-auto max-w-[1360px] px-4 md:px-8 pt-6 md:pt-8 pb-16 md:pb-24">
-      <div ref={card} className="relative bg-[#f8f4ec] border border-ink/10 shadow-paper grid md:grid-cols-[minmax(0,5fr)_1px_minmax(0,7fr)]">
-        {/* 左：表紙のような面（縦書きの「寄り道」とアーチの写真） */}
+    <section ref={sec} id="top" className="mx-auto max-w-[1360px] px-4 md:px-8 pt-5 md:pt-7 pb-14 md:pb-20">
+      <div className="relative bg-[#f8f4ec] border border-ink/10 shadow-paper grid md:grid-cols-[minmax(0,11fr)_1px_minmax(0,13fr)]">
+        {/* ---- 左：表紙（活字だけ） ---- */}
         <div className="relative p-6 md:p-9 flex flex-col">
           <div className="flex items-baseline justify-between text-[10px] tracking-[.28em] font-bold">
-            <span>STAMP RALLY</span>
+            <span>VOL.01</span>
             <span className="text-muted">2026 WINTER</span>
           </div>
           <span aria-hidden className="block h-px bg-ink mt-2" />
-          <div className="mt-5 grid grid-cols-[auto_1fr] gap-6 md:gap-8 flex-1 min-h-0">
-            <h1 className="font-mincho font-extrabold leading-[.95] text-[clamp(64px,7vw,104px)] [writing-mode:vertical-rl] tracking-[.06em] select-none">寄り道</h1>
-            <div className="flex flex-col min-h-0">
-              <figure className="relative w-full flex-1 min-h-[280px] overflow-hidden rounded-t-full bg-paper2">
-                {ph && src ? <PooledImg src={src} alt="釜山外大の芝生広場" className="absolute inset-0 w-full h-full object-cover" />
-                  : <span className="absolute inset-0 grid place-items-center text-muted text-[11px]">{err ? '写真を読み込めませんでした' : '写真を読み込み中…'}</span>}
-              </figure>
-              {ph && <p className="mt-1.5 text-[10.5px] leading-snug"><span className="font-bold">昼の芝生広場。向こうに山の稜線が続く。</span><span lang="ko" className="ko block text-muted text-[10px]">낮의 잔디광장, 그 너머로 산 능선이 이어져요.</span></p>}
-              {ph && <Credit authors={ph.authors} className="mt-0.5" />}
+          <p className="mt-2 text-[12px] font-bold leading-snug">{lang === 'ko'
+            ? <><span className="inline-block">부산외대 주변을 걷는&nbsp;</span><span className="inline-block">일본인을 위한 작은 여행 잡지</span></>
+            : <><span className="inline-block">釜山外大のまわりを歩く、</span><span className="inline-block">日本人のための小さな旅行誌</span></>}</p>
+
+          <div className="mt-5 md:mt-6 grid grid-cols-[auto_1fr] gap-6 md:gap-8 items-start">
+            <h1 className="font-mincho font-extrabold leading-[.95] text-[clamp(72px,8vw,120px)] [writing-mode:vertical-rl] tracking-[.06em] select-none">寄り道</h1>
+            <div className="flex flex-col pt-1">
+              <span className="text-[11px] font-bold"><span className="bg-ink text-paper px-1.5 py-px mr-1.5 tracking-[.15em]">{t('特集', '특집')}</span>{t('南山駅から歩く', '남산역에서 걸어서')}</span>
+              <p className="font-mincho font-extrabold leading-none mt-3 flex items-end gap-2">
+                <span className="text-[clamp(72px,7.6vw,112px)] tracking-tight">{ALL.length}</span>
+                <span className="text-[clamp(20px,2vw,28px)] pb-2">{t('の寄り道', '곳 한 바퀴')}</span>
+              </p>
+              <ul className="mt-4 pt-3 border-t border-ink/20 flex flex-col gap-1.5 text-[13px] font-bold">
+                {counts.map(([k, n]) => (
+                  <li key={k} className="flex items-center gap-2">
+                    <span className="w-2.5 h-2.5 rounded-full" style={{ background: KIND[k].color }} />{t(KIND[k].ja, KIND[k].ko)}<span className="tabular-nums">{n}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
-          <p className="mt-5 font-mincho font-extrabold text-[clamp(20px,1.9vw,28px)] leading-snug">釜山外大から、ちょっと寄り道。</p>
-          <p lang="ko" className="ko text-muted text-[13px] mt-1">부산외대에서, 잠깐 동네 한 바퀴</p>
-          {/* いちばん大事な操作：タイトルのすぐ下（スマホでは 17 個のスタンプより先に見える） */}
+
+          <p className="mt-6 md:mt-auto md:pt-6 font-mincho font-extrabold text-[clamp(22px,2vw,30px)] leading-snug">{lang === 'ko'
+            ? <><span className="inline-block">부산외대에서,&nbsp;</span><span className="inline-block">잠깐 동네 한 바퀴</span></>
+            : <><span className="inline-block">釜山外大から、</span><span className="inline-block">ちょっと寄り道。</span></>}</p>
+          {/* いちばん大事な操作：タイトルのすぐ下 */}
           <button type="button" onClick={goPlaces} className="mt-4 self-start inline-flex items-center gap-3 rounded-full bg-ink text-paper pl-6 pr-5 min-h-[56px] hover:bg-blue transition-colors">
-            <Bi ja="街をのぞく" ko="동네 둘러보기" className="text-[16px] font-bold leading-tight text-left" subClass="text-[11px] text-paper/70" />
+            <Bi ja="街をのぞく" ko="동네 둘러보기" className="text-[16px] font-bold leading-tight text-left" />
             <IconArrow className="w-5 h-5" />
           </button>
         </div>
 
         <div aria-hidden className="hidden md:block border-l border-dashed border-ink/25" />
 
-        {/* 右：スタンプの台紙 */}
-        <div className="relative p-6 md:p-9 flex flex-col border-t md:border-t-0 border-dashed border-ink/25">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <h2 className="font-mincho font-extrabold text-[clamp(24px,2.3vw,32px)] leading-tight">スタンプラリー<span lang="ko" className="ko block font-sans font-bold text-muted text-[13px] mt-0.5">스탬프 랠리</span></h2>
-              <p className="mt-3 text-[14px] leading-relaxed max-w-[460px]">気になる場所で「行きたい」を押すと、この台紙にスタンプが押されます。丸を押すと、その場所の紹介へ。
-                <span lang="ko" className="ko block text-muted text-[12px] mt-0.5">마음에 드는 곳에서 ‘가고 싶어요’를 누르면 이 종이에 도장이 찍혀요. 동그라미를 누르면 그곳 소개로 가요.</span></p>
-            </div>
-            <p className="shrink-0 text-right" aria-live="polite">
-              <span className="font-mincho font-extrabold text-[44px] leading-none"><span className={n ? 'text-blue' : ''}>{n}</span><span className="text-muted text-[24px]"> / {ALL.length}</span></span>
-              <span className="block text-[11px] font-bold mt-1">{n === ALL.length ? '全部そろいました' : 'スタンプ'}<span lang="ko" className="ko block font-normal text-muted text-[10px]">{n === ALL.length ? '모두 모았어요' : '도장'}</span></span>
-            </p>
+        {/* ---- 右：今号の特集 ---- */}
+        <article className="relative p-6 md:p-9 flex flex-col border-t md:border-t-0 border-dashed border-ink/25" aria-labelledby="feature-title">
+          <div className="flex items-baseline justify-between gap-3">
+            <p className="text-[13px] font-bold">{t('今号の特集', '이번 호 특집')}</p>
+            <span className="text-[10px] font-bold tracking-[.28em] text-muted">FEATURE</span>
           </div>
-
-          <div className="mt-5 flex flex-col gap-4">
-            {groups.map(([k, list]) => (
-              <div key={k}>
-                <p className="flex items-center gap-1.5 text-[12px] font-bold">
-                  <span className="w-2.5 h-2.5 rounded-full" style={{ background: KIND[k].color }} />{KIND[k].ja} {list.length}
-                  <span lang="ko" className="ko font-normal text-muted text-[11px]">{KIND[k].ko}</span>
-                </p>
-                <ul className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(84px,1fr))] gap-x-1.5 gap-y-3">
-                  {list.map(p => {
-                    const on = walk.includes(p.id);
-                    return (
-                      <li key={p.id}>
-                        <button type="button" onClick={() => goPlace(p.id)} aria-label={`No.${noOf(p)} ${p.reading}（${p.sign}）${on ? '・スタンプ済み' : ''}`}
-                          className="group w-full flex flex-col items-center text-center rounded-lg pt-1 pb-1.5 hover:bg-paper2/70 focus-visible:bg-paper2/70 transition-colors">
-                          <span className="relative w-[58px] h-[58px] grid place-items-center">
-                            <span className="absolute inset-0 rounded-full border-2 border-dashed transition-transform duration-300 group-hover:scale-105" style={{ borderColor: KIND[k].color + (on ? '55' : 'aa') }} />
-                            <span className="font-mincho font-extrabold text-[17px]" style={{ color: KIND[k].color, opacity: on ? 0.35 : 1 }}>{noOf(p)}</span>
-                            {on && (
-                              <span data-stamp={p.id} aria-hidden style={{ opacity: seen.current.has(p.id) ? 0.92 : 0, transform: 'rotate(-12deg)' }}
-                                className="absolute -inset-1 rounded-full border-[2.5px] border-blue text-blue grid place-content-center text-center bg-[#f8f4ec]/40 outline outline-[1.5px] outline-blue -outline-offset-[7px]">
-                                <span className="font-mincho font-extrabold text-[12px] leading-none">寄り道</span>
-                                <span className="text-[8.5px] font-bold leading-tight mt-0.5">No.{noOf(p)}</span>
-                              </span>
-                            )}
-                          </span>
-                          <JaName text={short(p)} className="mt-1.5 text-[11px] font-bold leading-snug" />
-                          <span lang="ko" className="ko text-[10px] text-muted leading-tight">{p.sign}</span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
+          <span aria-hidden className="block h-px bg-ink mt-2" />
+          {/* 店の外観：プリントした写真のように白い縁とテープ。看板と入口の上には何も重ねない（シールは左上の角だけ） */}
+          <figure className="relative m-0 mt-5 md:mt-6 mx-1">
+            <div className="relative bg-white p-2 md:p-2.5 pb-2 shadow-[0_18px_36px_-18px_rgba(0,0,0,.55)]" style={{ transform: 'rotate(-1.2deg)' }}>
+              <span aria-hidden className="absolute -top-3 left-[18%] w-20 h-6 bg-[#e9dcc0]/85 shadow-sm z-10" style={{ transform: 'rotate(-5deg)' }} />
+              <span aria-hidden className="absolute -top-3 right-[14%] w-16 h-6 bg-[#e9dcc0]/85 shadow-sm z-10" style={{ transform: 'rotate(4deg)' }} />
+              <div className="relative w-full aspect-[4/3] md:aspect-[2/1] overflow-hidden bg-paper2">
+                <NoPhoto p={HELLO} noChip kvView={typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches ? HELLO.kv.featureNarrow : HELLO.kv.feature} />
               </div>
-            ))}
+              <figcaption className="pt-1.5 px-0.5 flex items-baseline justify-between gap-2 text-[10.5px] text-muted">
+                <span className="font-mincho font-extrabold text-ink text-[12px]" lang="ko">{HELLO.sign.replace(' ', '')}</span>
+                <span>{t(`カカオマップ ロードビュー（${HELLO.kv.date}）`, `카카오맵 로드뷰 (${HELLO.kv.dateKo})`)}</span>
+              </figcaption>
+            </div>
+            {/* 青い丸シール（写真の左上の角にかける） */}
+            <span aria-hidden className="absolute -left-3 -top-4 md:-left-5 md:-top-5 z-20 w-[78px] h-[78px] md:w-[96px] md:h-[96px] rounded-full bg-blue text-white grid place-items-center text-center shadow-[0_8px_18px_-8px_rgba(0,0,0,.6)]" style={{ transform: 'rotate(-10deg)' }}>
+              <span className="text-[12px] md:text-[14px] font-bold leading-tight">{lang === 'ko' ? <>유학생<br />단골집</> : <>留学生の<br />行きつけ</>}</span>
+            </span>
+          </figure>
+          {/* 名前と、学生の声 */}
+          <div className="mt-5 md:mt-6 grid md:grid-cols-[auto_1fr] gap-x-5 items-start">
+            <span aria-hidden className="hidden md:block font-mincho font-extrabold leading-[.8] text-[clamp(52px,5.4vw,78px)] text-transparent [-webkit-text-stroke:1.5px_#1f4fd6]">01</span>
+            <div className="min-w-0">
+              <h2 id="feature-title" className="m-0">
+                {lang === 'ko' ? <span className="block font-mincho font-extrabold text-[clamp(22px,2.3vw,32px)] leading-tight">{HELLO.sign}</span> : <JaName text={HELLO.reading} className="block font-mincho font-extrabold text-[clamp(22px,2.3vw,32px)] leading-tight" />}
+                {lang === 'ja' && <span className="block text-[13px] font-bold mt-0.5"><span className="text-muted font-normal text-[12px] mr-1">看板</span><span lang="ko" className="ko">{HELLO.sign}</span></span>}
+              </h2>
+              {/* 学生の声（本人の言葉そのまま） */}
+              <blockquote className="relative m-0 mt-3">
+                                <p className="relative font-mincho font-extrabold text-[16px] md:text-[clamp(17px,1.6vw,22px)] leading-[1.55]">{(() => {
+                  // 「、」のまとまりごとに改行。引用符は最初と最後のまとまりにくっつける（引用符だけが 1 行に残らないように）
+                  const parts = lang === 'ko' ? [HELLO.quote.ko] : HELLO.quote.ja.split(/(?<=、)/);
+                  return parts.map((x, k) => <span key={k} className="inline-block">{k === 0 && <span className="text-blue">“</span>}{x}{k === parts.length - 1 && <span className="text-blue">”</span>}</span>);
+                })()}</p>
+                <footer className="text-[11px] text-muted mt-1">— {t(HELLO.who.ja, HELLO.who.ko)}</footer>
+              </blockquote>
+            </div>
           </div>
-
-          <div className="mt-auto pt-6 flex flex-wrap items-center gap-x-5 gap-y-2 empty:hidden">
-            {n > 0 && (
-              <button type="button" onClick={onPostcard} className="inline-flex items-center gap-2 rounded-full border border-ink/25 hover:border-ink px-5 min-h-[56px]">
-                <Bi ja="行きたい場所" ko="가고 싶은 곳" className="text-[14px] font-bold leading-tight text-left" subClass="text-[10.5px]" />
-              </button>
-            )}
-            <button type="button" onClick={goBook} className="inline-flex items-center gap-1.5 min-h-[44px] px-1 text-[14px] font-bold underline underline-offset-4 decoration-ink/30 hover:decoration-ink">
-              誌面で読む<span lang="ko" className="ko font-normal text-[12px] text-muted no-underline">책자로 보기</span>
-            </button>
-          </div>
-        </div>
+          <button type="button" onClick={() => goPlace(HELLO.id)} className="mt-5 md:mt-auto self-start inline-flex items-center gap-3 rounded-full bg-ink text-paper pl-5 pr-4 min-h-[52px] hover:bg-blue transition-colors">
+            <Bi ja="この店を見る" ko="이 가게 보기" className="text-[15px] font-bold leading-tight text-left" />
+            <IconArrow className="w-5 h-5" />
+          </button>
+        </article>
       </div>
+
     </section>
   );
 }

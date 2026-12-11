@@ -6,6 +6,7 @@ import { ALL, STATION, KIND, kindIcon, noOf, byId, routeUrl, straight, fmt, BUFS
 import { loadMaps, onMapsAuthFailure } from '../google.js';
 import { nameParts } from './JaName.jsx';
 import { useWalk } from '../walk.jsx';
+import { useLang } from '../lang.jsx';
 
 // 地図の色を紙の誌面に合わせて落ち着かせる（Google マップの「スタイル」機能）
 export const STYLE = [
@@ -56,6 +57,8 @@ const PAGES = new Proxy({}, { get: () => true }); // すべての場所に誌面
 
 export default function MapSheet({ mode, onClose, onGoto, reduce }) {
   const { walk } = useWalk();
+  const { lang } = useLang();
+  const t = (ja, ko) => (lang === 'ko' ? ko : ja);
   const walkList = walk.map(byId).filter(Boolean);
   const [filter, setFilter] = useState(mode.walk ? 'walk' : 'all');
   const [status, setStatus] = useState('loading');
@@ -67,8 +70,8 @@ export default function MapSheet({ mode, onClose, onGoto, reduce }) {
   // PC：下のボタンは「地図を開いたカードに戻る」ことがはっきりわかる言葉に
   const pc = typeof window !== 'undefined' && window.matchMedia('(min-width: 1100px)').matches;
   const back = mode.walk ? { ja: '行きたい場所に戻る', ko: '가고 싶은 곳으로 돌아가기' }
-    : mode.focusId ? (pc ? { ja: '元のカードに戻る', ko: `이전 카드로 돌아가기 · ${byId(mode.focusId)?.sign}` } : { ja: `${byId(mode.focusId)?.reading}に戻る`, ko: `${byId(mode.focusId)?.sign}(으)로 돌아가기` })
-      : { ja: '誌面に戻る', ko: '페이지로 돌아가기' };
+    : mode.focusId ? { ja: '元のカードに戻る', ko: '이전 카드로 돌아가기' }
+      : { ja: '地図を閉じる', ko: '지도 닫기' };
 
   useEffect(() => {
     const k = e => e.key === 'Escape' && onClose();
@@ -91,7 +94,7 @@ export default function MapSheet({ mode, onClose, onGoto, reduce }) {
         markers[p.id] = m;
       });
       const station = new Marker(new g.LatLng(STATION.lat, STATION.lng), () => {});
-      station.setHtml('<span class="yd-station">駅</span>');
+      station.setHtml(`<span class="yd-station">${lang === 'ko' ? '역' : '駅'}</span>`);
       station.setMap(map);
       st.current = { g, map, info, markers };
       info.addListener('closeclick', () => setSelected(null));
@@ -100,13 +103,18 @@ export default function MapSheet({ mode, onClose, onGoto, reduce }) {
     return () => { alive = false; off(); window.removeEventListener('keydown', k); };
   }, []);
 
+  // 分類を変えたら、その分類に入らない場所の選択（ピンの強調と説明）は外す
+  useEffect(() => {
+    if (selected && !visible(byId(selected))) setSelected(null);
+  }, [filter]);
+
   // ピンの表示・強調を更新し、選んだ場所の説明を開く
   useEffect(() => {
     const { g, map, info, markers } = st.current;
     if (!map) return;
     ALL.forEach(p => {
       const m = markers[p.id];
-      const show = visible(p) || p.id === selected;
+      const show = visible(p);
       if (show && !m.getMap()) m.setMap(map);
       if (!show && m.getMap()) m.setMap(null);
       m.setHtml(pinHtml(p, { active: p.id === selected, order: filter === 'walk' ? walk.indexOf(p.id) + 1 || null : null }));
@@ -151,22 +159,20 @@ export default function MapSheet({ mode, onClose, onGoto, reduce }) {
     const el = document.createElement('div');
     el.className = 'yd-pop';
     el.innerHTML = `
-      <p class="yd-pop-no">No.${noOf(p)} · ${KIND[p.type].ja}${p.pick === 'student' ? ' · 留学生のおすすめ' : ''}</p>
-      ${pc
-        ? `<p class="yd-pop-ja">${nameParts(p.reading).map(t => `${t}<wbr>`).join('')}</p><p lang="ko" class="yd-pop-ko">${p.sign}</p>`
-        : `<p lang="ko" class="yd-pop-sign">${p.sign}</p><p class="yd-pop-read">${p.reading}</p>`}
-      <p class="yd-pop-title">${p.reason.ja}<span lang="ko">${p.reason.ko}</span></p>
-      <p class="yd-pop-dist">${p.id === 'bufs' ? '' : `釜山外大から約${fmt(straight(p, BUFS_POINT))} · `}南山駅から約${fmt(straight(p))}<span lang="ko">직선거리 · 부산외대 ${p.id === 'bufs' ? '-' : fmt(straight(p, BUFS_POINT))} / 남산역 ${fmt(straight(p))}</span></p>`;
+      <p class="yd-pop-no">No.${noOf(p)} · ${t(KIND[p.type].ja, KIND[p.type].ko)}${p.pick === 'student' ? t(' · 留学生のおすすめ', ' · 유학생 추천') : ''}</p>
+      ${lang === 'ko'
+        ? `<p class="yd-pop-ja" lang="ko">${p.sign}</p>`
+        : `<p class="yd-pop-ja">${nameParts(p.reading).map(x => `${x}<wbr>`).join('')}</p><p class="yd-pop-ko"><span style="font-weight:400;color:#6b665d;font-size:11px;margin-right:4px">看板</span><span lang="ko">${p.sign}</span></p>`}`;
+    // 地図は場所の確認だけ。くわしい紹介（おすすめの理由・距離）はカードにまとめる
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'yd-pop-go';
     if (PAGES[p.id]) {
-      btn.innerHTML = pc ? 'この場所の紹介を見る ›<span lang="ko">이 장소 소개 보기</span>'
-        : p.id === mode.focusId ? 'このページに戻る ›<span lang="ko">이 페이지로 돌아가기</span>' : 'この場所のページへ ›<span lang="ko">이 장소 페이지로</span>';
+      btn.textContent = t('この場所のカードを見る ›', '이 장소 카드 보기 ›');
       btn.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); onGoto(p.id); });
     } else {
       btn.disabled = true;
-      btn.innerHTML = '誌面は次の段階でつくります<span lang="ko">페이지는 다음 단계에서 만들어요</span>';
+      btn.textContent = t('準備中', '준비 중');
     }
     el.appendChild(btn);
     return el;
@@ -175,12 +181,12 @@ export default function MapSheet({ mode, onClose, onGoto, reduce }) {
   const chips = [
     { k: 'all', ja: 'すべて', ko: '전체' },
     ...Object.entries(KIND).map(([k, v]) => ({ k, ja: v.ja, ko: v.ko, color: v.color })),
-    ...(walkList.length ? [{ k: 'walk', ja: `行きたい場所 ${walkList.length}`, ko: '가고 싶은 곳' }] : [])
+    ...(walkList.length ? [{ k: 'walk', ja: `行きたい場所 ${walkList.length}`, ko: `가고 싶은 곳 ${walkList.length}` }] : [])
   ];
 
   return (
     <div className="fixed inset-0 z-[60] bg-ink/50 md:p-[3vh_3vw]" onClick={onClose}>
-      <div ref={sheet} role="dialog" aria-modal="true" aria-label="地図" onClick={e => e.stopPropagation()}
+      <div ref={sheet} role="dialog" aria-modal="true" aria-label={t("地図", "지도")} onClick={e => e.stopPropagation()}
         className="relative w-full h-full bg-paper md:rounded-xl overflow-hidden flex flex-col shadow-paper">
         {/* 上：種類で絞り込む（重なったピンを選びやすく） */}
         <div className="absolute left-0 right-0 top-0 z-10 p-3 pointer-events-none">
@@ -189,38 +195,37 @@ export default function MapSheet({ mode, onClose, onGoto, reduce }) {
               <button key={c.k} type="button" onClick={() => setFilter(c.k)} aria-pressed={filter === c.k}
                 className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-3 min-h-[44px] shadow-paper border ${filter === c.k ? 'bg-ink text-paper border-ink' : 'bg-paper border-ink/15'}`}>
                 {c.color && <span className="w-4 h-4 rounded-full grid place-items-center" style={{ background: c.color }} dangerouslySetInnerHTML={{ __html: kindIcon(c.k, 10) }} />}
-                <Bi ja={c.ja} ko={c.ko} className="text-[13px] font-bold leading-tight" subClass={`text-[10px] ${filter === c.k ? 'text-paper/70' : ''}`} />
+                <Bi ja={c.ja} ko={c.ko} className="text-[13px] font-bold leading-tight" />
               </button>
             ))}
           </div>
-          {filter === 'walk' && <p className="mt-1 inline-block bg-paper/95 px-2 py-1 text-[11px] text-muted shadow-paper pointer-events-auto">青い数字は選んだ順です（道順ではありません）<span lang="ko" className="ko block">파란 숫자는 고른 순서예요 (길 순서 아님)</span></p>}
+          {filter === 'walk' && <p className="mt-1 inline-block bg-paper/95 px-2 py-1 text-[11px] text-muted shadow-paper pointer-events-auto">{t('青い数字は選んだ順です（道順ではありません）', '파란 숫자는 고른 순서예요 (길 순서 아님)')}</p>}
         </div>
         {/* 地図（Google マップのロゴと出典は地図の下端に出る。下のボタンとは重ならない） */}
         <div className="relative flex-1 min-h-0">
           <div ref={box} className="absolute inset-0" />
           {status === 'auth' && (
             <div className="absolute inset-0 z-20 grid place-items-center text-center p-6 text-[13px] text-muted bg-paper">
-              <span><b className="text-ink">このページでは Google マップを表示できません</b><span lang="ko" className="ko block">이 페이지에서는 구글 지도를 표시할 수 없어요</span>
-                <span className="block mt-2 text-[11px]">地図は younghun08.github.io のページでだけ表示されます。いま開いているアドレス：{location.origin}</span>
-                <span lang="ko" className="ko block text-[11px]">지도는 younghun08.github.io 주소에서만 표시돼요. 지금 주소: {location.origin}</span></span>
+              <span><b className="text-ink">{t('このページでは Google マップを表示できません', '이 페이지에서는 구글 지도를 표시할 수 없어요')}</b>
+                <span className="block mt-2 text-[11px]">{t(`地図は younghun08.github.io のページでだけ表示されます。いま開いているアドレス：${location.origin}`, `지도는 younghun08.github.io 주소에서만 표시돼요. 지금 주소: ${location.origin}`)}</span></span>
             </div>
           )}
           {status !== 'ok' && status !== 'auth' && (
             <div className="absolute inset-0 grid place-items-center text-center p-6 text-[13px] text-muted">
               {status === 'error'
-                ? <span><b className="text-ink">Google マップを読み込めませんでした</b><span lang="ko" className="ko block">구글 지도를 불러오지 못했어요</span><span className="block mt-1 text-[11px]">API キーに Maps JavaScript API が追加されているか確認してください。</span></span>
-                : <span className="animate-pulse">地図を準備中…<span lang="ko" className="ko block">지도 준비 중</span></span>}
+                ? <span><b className="text-ink">{t('Google マップを読み込めませんでした', '구글 지도를 불러오지 못했어요')}</b></span>
+                : <span className="animate-pulse">{t('地図を準備中…', '지도 준비 중…')}</span>}
             </div>
           )}
         </div>
         {/* 下：片手で押せる「戻る」 */}
         <div className="shrink-0 flex items-center gap-2 p-3 border-t border-rule bg-paper">
           <button type="button" onClick={onClose} className="flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-ink text-paper min-h-[56px] px-5 hover:bg-blue">
-            <IconBack className="w-5 h-5" /><Bi ja={back.ja} ko={back.ko} className="text-[15px] font-bold leading-tight text-left" subClass="text-[11px] text-paper/70" />
+            <IconBack className="w-5 h-5" /><Bi ja={back.ja} ko={back.ko} className="text-[15px] font-bold leading-tight text-left" />
           </button>
           {mode.walk && walkList.length > 0 && (
             <a href={routeUrl(walkList)} target="_blank" rel="noopener" className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-ink/25 min-h-[56px] px-4 hover:border-ink">
-              <Bi ja="道順" ko="길 안내" className="text-[13px] font-bold leading-tight" subClass="text-[10px]" /><IconExt className="w-4 h-4" />
+              <Bi ja="道順" ko="길 안내" className="text-[13px] font-bold leading-tight" /><IconExt className="w-4 h-4" />
             </a>
           )}
         </div>
