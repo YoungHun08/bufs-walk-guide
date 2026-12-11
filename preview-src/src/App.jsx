@@ -88,7 +88,7 @@ function Inner() {
       <Header onMapAll={() => openMap(null, null)} onPostcard={() => setCard(true)} />
       <main className={walk.length ? 'pb-28' : ''}>
         <StampRally reduce={reduce} onPostcard={() => setCard(true)} onVisible={setTopVis} />
-        <section id="places" className="scroll-mt-20 mx-auto max-w-[1360px] px-4 md:px-8 pb-20">
+        <section id="places" className="scroll-mt-20 mx-auto max-w-[1360px] px-4 md:px-8 pb-10">
           <header className="border-t-2 border-ink pt-5 mb-10 md:mb-14 flex items-end justify-between gap-2">
             <h2 className="flex items-baseline gap-4">
               <span className="font-mincho font-extrabold text-blue text-[clamp(28px,3vw,40px)] leading-none">02</span>

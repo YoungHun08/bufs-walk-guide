@@ -138,7 +138,7 @@ export default function Spots({ onMap, reduce }) {
 
   const [, tt] = useTT();
   return (
-    <section ref={section} id="sec-spot" className="scroll-mt-[72px] md:scroll-mt-24 mb-24 md:mb-32" aria-roledescription={tt('カルーセル', '캐러셀')} aria-label={tt('散歩の写真帖（名所）', '산책 사진첩 (명소)')}>
+    <section ref={section} id="sec-spot" className="scroll-mt-[72px] md:scroll-mt-24 mb-8 md:mb-10" aria-roledescription={tt('カルーセル', '캐러셀')} aria-label={tt('散歩の写真帖（名所）', '산책 사진첩 (명소)')}>
       <div className="flex items-end justify-between gap-3 mb-5">
         <h3 className="font-mincho font-extrabold text-[clamp(24px,2.6vw,34px)] leading-none">{tt('散歩の写真帖', '산책 사진첩')}</h3>
         <span className="inline-flex items-center gap-2 text-[11px] font-bold tracking-[.25em] text-muted">
