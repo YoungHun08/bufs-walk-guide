@@ -11,6 +11,8 @@ import { flyToTray } from '../fly.js';
 import { useNav } from '../nav.jsx';
 import { useTrack, useArrowKeys, SlideControls, EASE, flash } from '../carousel.jsx';
 import { scrollToEl } from '../scroll.js';
+import { useLang } from '../lang.jsx';
+const useTT = () => { const { lang } = useLang(); return [lang, (ja, ko) => (lang === 'ko' ? ko : ja)]; };
 
 // 名所 5 か所を「散歩の写真帖」として、1 か所ずつ横にめくる
 //  部산외대 → 남산로 → 요산김정한문학관 → 범어사 → 금정산（No. の順）
@@ -34,11 +36,12 @@ function SpotPhoto({ p, load, onSrc }) {
   }, [load, p.gpid]);
 
   // 写真がまだない場所は、これまでと同じ代わりの表示（ストリートビュー／地図）を同じ大きさで
+  const [, t] = useTT();
   if (!p.gpid) return <NoPhoto p={p} />;
   if (err) return <NoPhoto p={p} failed />;
   return (
     <>
-      {!ph && <span className="absolute inset-0 grid place-items-center text-[12px] text-muted text-center">{err ? <span>写真を読み込めませんでした<span lang="ko" className="ko block text-[11px]">사진을 불러오지 못했어요</span></span> : load ? <span className="animate-pulse">写真を読み込み中…</span> : ''}</span>}
+      {!ph && <span className="absolute inset-0 grid place-items-center text-[12px] text-muted text-center">{err ? <span>{t('写真を読み込めませんでした', '사진을 불러오지 못했어요')}</span> : load ? <span className="animate-pulse">{t('写真を読み込み中…', '사진을 불러오는 중…')}</span> : ''}</span>}
       {/* 写真の層：めくるときに、枠より少しだけ遅れて動く（風景が流れ込む感じ） */}
       {ph && <div className="yd-par absolute inset-y-0 -left-[8%] -right-[8%] will-change-transform">
         <img src={photoSrc(ph, 1600)} alt="" draggable="false" className="w-full h-full object-cover" />
@@ -54,6 +57,7 @@ function SpotPhoto({ p, load, onSrc }) {
 function Caption({ p, on, reduce, onMap, onMore, src }) {
   const { has, add, remove, trayTarget, setPulse } = useWalk();
   const inWalk = has(p.id);
+  const [lang, t] = useTT();
   const btn = useRef(null);
   const toggle = () => {
     if (inWalk) return remove(p.id);
@@ -67,24 +71,24 @@ function Caption({ p, on, reduce, onMap, onMore, src }) {
       <div className="md:col-span-8">
         <p className="flex items-center gap-1.5 text-[11px] font-bold text-muted">
           <span className="w-4 h-4 rounded-full grid place-items-center" style={{ background: KIND.spot.color }} dangerouslySetInnerHTML={{ __html: kindIcon('spot', 10) }} />
-          No.{noOf(p)} · {KIND.spot.ja}<span lang="ko" className="ko font-normal">{KIND.spot.ko}</span>
-          <span className="ml-2 border border-ink/30 px-1.5 py-px text-[10px]">制作者のおすすめ <span lang="ko" className="ko font-normal">제작자 추천</span></span>
+          No.{noOf(p)} · {t(KIND.spot.ja, KIND.spot.ko)}
+          <span className="ml-2 border border-ink/30 px-1.5 py-px text-[10px]">{t('制作者のおすすめ', '제작자 추천')}</span>
         </p>
-        <h4 className="font-mincho font-extrabold text-[clamp(22px,2.6vw,36px)] leading-[1.25] mt-2">{p.reading}</h4>
-        <p className="font-mincho font-bold text-[17px] md:text-[clamp(18px,1.6vw,22px)] leading-snug mt-1.5">{p.reason.ja}</p>
-        <p lang="ko" className="ko text-[13px] md:text-[14px] text-muted mt-2 leading-snug"><b className="font-bold text-ink/80">{p.sign}</b> · {p.reason.ko}</p>
+        <h4 className="font-mincho font-extrabold text-[clamp(22px,2.6vw,36px)] leading-[1.25] mt-2">{lang === 'ko' ? p.sign : p.reading}</h4>
+        {lang === 'ja' && <p className="text-[13px] font-bold mt-1"><span className="text-muted font-normal text-[12px] mr-1">看板</span><span lang="ko" className="ko">{p.sign}</span></p>}
+        <p className="font-mincho font-bold text-[17px] md:text-[clamp(18px,1.6vw,22px)] leading-snug mt-1.5">{t(p.reason.ja, p.reason.ko)}</p>
       </div>
       <div className="md:col-span-4 mt-4 md:mt-0 flex gap-2">
         <button ref={btn} type="button" onClick={toggle} aria-pressed={inWalk}
           className={`flex-[1.2] min-h-[52px] inline-flex items-center justify-center gap-1.5 rounded-full px-3 ${inWalk ? 'bg-ink text-paper' : 'bg-blue text-white hover:bg-blue-dark'}`}>
           {inWalk ? <IconCheck className="w-5 h-5" /> : <IconHeartPlus className="w-5 h-5" />}
-          <span className="flex flex-col text-left leading-tight"><span className="text-[14px] font-bold">{inWalk ? '入れました' : '行きたい'}</span><span lang="ko" className="ko text-[10px] opacity-80">{inWalk ? '담았어요' : '가고 싶어요'}</span></span>
+          <span className="text-[14px] font-bold leading-tight">{inWalk ? t('入れました', '담았어요') : t('行きたい', '가고 싶어요')}</span>
         </button>
         <button type="button" onClick={() => onMap(p.id, `place-${p.id}`)} className="flex-1 min-h-[52px] inline-flex items-center justify-center gap-1.5 rounded-full border border-ink/25 px-3 hover:border-ink">
-          <IconMap className="w-5 h-5" /><Bi ja="地図" ko="지도" className="text-[14px] font-bold leading-tight text-left" subClass="text-[10px]" />
+          <IconMap className="w-5 h-5" /><Bi ja="地図" ko="지도" className="text-[14px] font-bold leading-tight text-left" />
         </button>
         <button type="button" onClick={() => onMore(p)} className="flex-1 min-h-[52px] inline-flex items-center justify-center rounded-full border border-ink/25 px-3 hover:border-ink">
-          <Bi ja="詳しく見る" ko="자세히 보기" className="text-[14px] font-bold leading-tight" subClass="text-[10px]" />
+          <Bi ja="くわしく" ko="자세히" className="text-[14px] font-bold leading-tight" />
         </button>
       </div>
     </div>
@@ -132,19 +136,19 @@ export default function Spots({ onMap, reduce }) {
 
   useArrowKeys(section, () => step(-1), () => step(1));
 
+  const [, tt] = useTT();
   return (
-    <section ref={section} id="sec-spot" className="scroll-mt-[72px] md:scroll-mt-24 mb-24 md:mb-32" aria-roledescription="カルーセル" aria-label="散歩の写真帖（名所）">
+    <section ref={section} id="sec-spot" className="scroll-mt-[72px] md:scroll-mt-24 mb-24 md:mb-32" aria-roledescription={tt('カルーセル', '캐러셀')} aria-label={tt('散歩の写真帖（名所）', '산책 사진첩 (명소)')}>
       <div className="flex items-end justify-between gap-3 mb-5">
-        <h3 className="font-mincho font-extrabold text-[clamp(24px,2.6vw,34px)] leading-none">散歩の写真帖
-          <span lang="ko" className="ko block font-sans font-bold text-muted text-[13px] mt-1.5">산책 사진첩 · 명소 {LIST.length}곳</span></h3>
+        <h3 className="font-mincho font-extrabold text-[clamp(24px,2.6vw,34px)] leading-none">{tt('散歩の写真帖', '산책 사진첩')}</h3>
         <span className="inline-flex items-center gap-2 text-[11px] font-bold tracking-[.25em] text-muted">
           <span className="w-6 h-6 rounded-full grid place-items-center" style={{ background: KIND.spot.color }} dangerouslySetInnerHTML={{ __html: kindIcon('spot', 13) }} />SEE</span>
       </div>
       {/* 写真（スマホは次の写真の端が少し見える） */}
-      <div ref={track} onScroll={onScroll} tabIndex={0} aria-label={`名所 ${cur + 1} / ${LIST.length}`}
+      <div ref={track} onScroll={onScroll} tabIndex={0} aria-label={`${tt('名所', '명소')} ${cur + 1} / ${LIST.length}`}
         className="yd-track relative flex gap-3 md:gap-6 overflow-x-auto snap-x snap-mandatory -mx-4 px-4 md:mx-0 md:px-0 scroll-px-4 md:scroll-px-0 outline-none">
         {LIST.map((p, i) => (
-          <figure key={p.id} id={`place-${p.id}`} data-card={i} tabIndex={-1} aria-roledescription="スライド" aria-label={`${i + 1} / ${LIST.length} ${p.reading}`}
+          <figure key={p.id} id={`place-${p.id}`} data-card={i} tabIndex={-1} aria-roledescription={tt('スライド', '슬라이드')} aria-label={`${i + 1} / ${LIST.length} ${tt(p.reading, p.sign)}`}
             className="yd-card relative snap-start shrink-0 w-[86%] md:w-full aspect-[4/3] md:aspect-auto md:h-[min(500px,54vh)] overflow-hidden bg-paper2 outline-none m-0">
             <SpotPhoto p={p} load={Math.abs(i - cur) <= 1} onSrc={onSrc} />
           </figure>
@@ -155,7 +159,7 @@ export default function Spots({ onMap, reduce }) {
       <div className="grid mt-4 md:mt-6">
         {LIST.map((p, i) => <Caption key={p.id} p={p} on={i === cur} reduce={reduce} onMap={onMap} onMore={setMore} src={srcs[p.id]} />)}
       </div>
-      <SlideControls cur={cur} n={LIST.length} onPrev={() => step(-1)} onNext={() => step(1)} onDot={i => goTo(i)} prevLabel="前の名所" nextLabel="次の名所"
+      <SlideControls cur={cur} n={LIST.length} onPrev={() => step(-1)} onNext={() => step(1)} onDot={i => goTo(i)} prevLabel={tt('前の名所', '이전 명소')} nextLabel={tt('次の名所', '다음 명소')}
         next={LIST[cur + 1] ? { ja: LIST[cur + 1].reading, ko: LIST[cur + 1].sign } : null} />
       {more && <DetailSheet p={more} onClose={() => setMore(null)} onMap={onMap} reduce={reduce} back={{ ja: '写真に戻る', ko: '사진으로 돌아가기' }} />}
     </section>

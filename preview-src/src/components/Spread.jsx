@@ -8,6 +8,8 @@ import { loadPhotoList, photoSrc, pickBy } from '../google.js';
 import { useWalk } from '../walk.jsx';
 import { flyToTray } from '../fly.js';
 import NoPhoto from './NoPhoto.jsx';
+import { useLang } from '../lang.jsx';
+const useTT = () => { const { lang } = useLang(); return [lang, (ja, ko) => (lang === 'ko' ? ko : ja)]; };
 
 // 写真を読み込んで、この場所の「場面」に必要な写真を選ぶ
 function usePlacePhotos(p) {
@@ -39,21 +41,22 @@ const Img = ({ ph, className = '', w = 1100, eager }) => (
 );
 
 // 写真の上に固定で出す店名（写真を切り替えても同じ場所に残る）
-const NamePlate = ({ p, dark }) => (
+const NamePlate = ({ p, dark }) => { const [lang] = useTT(); return (
   <div className="absolute left-0 top-0 z-20 p-4 md:p-6 pr-16 pointer-events-none">
     <p lang="ko" className={`ko font-extrabold leading-none tracking-tight ${p.sign.length > 6 ? 'text-[clamp(28px,3.6vw,48px)]' : 'text-[clamp(34px,4.6vw,60px)]'} ${dark ? 'text-ink' : 'text-white [text-shadow:0_2px_14px_rgba(0,0,0,.45)]'}`}>{p.sign}</p>
-    <p className="mt-2 inline-block bg-paper text-ink text-[13px] font-bold px-2 py-0.5">{p.reading}</p>
+    {lang === 'ja' && <p className="mt-2 inline-block bg-paper text-ink text-[13px] font-bold px-2 py-0.5">{p.reading}</p>}
   </div>
-);
+); };
 
 const Shade = () => <span aria-hidden className="absolute inset-0 z-10 pointer-events-none bg-gradient-to-b from-black/55 via-black/0 via-40% to-black/45" />;
 
 function Loading({ status }) {
+  const [, t] = useTT();
   return (
     <div className="absolute inset-0 grid place-items-center bg-paper2 text-[13px] text-muted text-center p-6">
       {status === 'error'
-        ? <span>写真を読み込めませんでした<span lang="ko" className="ko block text-[11px]">사진을 불러오지 못했어요</span></span>
-        : <span className="animate-pulse">写真を読み込み中…<span lang="ko" className="ko block text-[11px]">사진 불러오는 중</span></span>}
+        ? <span>{t('写真を読み込めませんでした', '사진을 불러오지 못했어요')}</span>
+        : <span className="animate-pulse">{t('写真を読み込み中…', '사진을 불러오는 중…')}</span>}
     </div>
   );
 }
@@ -83,7 +86,7 @@ function FoodSignStage({ p, reduce, onMainSrc }) {
         <button type="button" onClick={() => setSign(!sign)} aria-pressed={sign}
           className="absolute right-3 top-3 z-30 inline-flex items-center gap-2 rounded-full bg-paper/95 pl-3 pr-4 min-h-[48px] shadow-paper hover:bg-white">
           <IconSign className="w-5 h-5" />
-          <Bi ja={sign ? '料理を見る' : '看板を見る'} ko={sign ? '음식 보기' : '간판 보기'} className="text-[14px] font-bold leading-tight text-left" subClass="text-[10px]" />
+          <Bi ja={sign ? '料理を見る' : '看板を見る'} ko={sign ? '음식 보기' : '간판 보기'} className="text-[14px] font-bold leading-tight text-left" />
         </button>
       )}
       {cur && <div className="absolute inset-x-0 bottom-0 z-20 px-4 py-2.5"><Credit authors={cur.authors} dark /></div>}
@@ -118,7 +121,7 @@ function CafeCollageStage({ p, reduce, onMainSrc }) {
         {[1, 2].map(k => photos[order[k]] && (
           <button key={k} type="button" onClick={() => swap(k)} className="group relative overflow-hidden aspect-[4/3] md:aspect-auto md:h-full bg-paper2 text-left">
             <div className="absolute inset-0"><Img ph={photos[order[k]]} w={1100} className="transition-transform duration-500 group-hover:scale-105" /></div>
-            <span className="absolute left-2 bottom-2 bg-paper/95 text-ink text-[11px] font-bold px-2 py-1 leading-tight">大きく見る<span lang="ko" className="ko block font-normal text-muted text-[10px]">크게 보기</span></span>
+            <span className="absolute left-2 bottom-2 bg-paper/95 text-ink text-[11px] font-bold px-2 py-1 leading-tight"><Bi ja="大きく見る" ko="크게 보기" /></span>
           </button>
         ))}
       </div>
@@ -128,6 +131,7 @@ function CafeCollageStage({ p, reduce, onMainSrc }) {
 
 // 南山駅と釜山外大からの直線距離（実際に歩く道はこれより長い）
 export function Distances({ p, compact = false, short = false }) {
+  const [, t] = useTT();
   const rows = [
     { ja: '南山駅から', ko: '남산역에서', m: straight(p) },
     { ja: '釜山外大から', ko: '부산외대에서', m: straight(p, BUFS_POINT), base: p.id === 'bufs' }
@@ -137,14 +141,14 @@ export function Distances({ p, compact = false, short = false }) {
       <ul className={`grid grid-cols-2 gap-2 ${compact ? '' : 'text-[14px]'}`}>
         {rows.map(r => (
           <li key={r.ja} className="leading-tight">
-            <span className="block text-[11px] text-muted font-bold">{r.ja}<span lang="ko" className="ko font-normal"> · {r.ko}</span></span>
-            <span className={`font-bold ${compact ? 'text-[13px]' : 'text-[17px]'}`}>{r.base ? <>ここが基準<span lang="ko" className="ko font-normal text-[10px] text-muted"> · 기준점</span></> : `約${fmt(r.m)}`}</span>
+            <span className="block text-[11px] text-muted font-bold">{t(r.ja, r.ko)}</span>
+            <span className={`font-bold ${compact ? 'text-[13px]' : 'text-[17px]'}`}>{r.base ? t('ここが基準', '기준점') : t(`約${fmt(r.m)}`, `약 ${fmt(r.m)}`)}</span>
           </li>
         ))}
       </ul>
       {short
-        ? <p className="mt-0.5 text-[10px] text-muted leading-snug">どちらも直線距離<span lang="ko" className="ko"> · 모두 직선거리</span></p>
-        : <p className="mt-1 text-[10.5px] text-muted leading-snug">どちらも直線距離。実際に歩く道はもっと長くなります。<span lang="ko" className="ko block">모두 직선거리예요. 실제로 걷는 길은 더 길어요.</span></p>}
+        ? <p className="mt-0.5 text-[10px] text-muted leading-snug">{t('どちらも直線距離', '모두 직선거리')}</p>
+        : <p className="mt-1 text-[10.5px] text-muted leading-snug">{t('どちらも直線距離。実際に歩く道はもっと長くなります。', '모두 직선거리예요. 실제로 걷는 길은 더 길어요.')}</p>}
     </div>
   );
 }
@@ -180,7 +184,7 @@ function SingleStage({ p, reduce, onMainSrc }) {
       <NamePlate p={p} />
       {set?.main && (
         <button type="button" onClick={next} className="absolute right-3 top-3 z-30 inline-flex items-center gap-2 rounded-full bg-paper/95 px-4 min-h-[44px] shadow-paper hover:bg-white">
-          <Bi ja="ほかの写真" ko="다른 사진" className="text-[13px] font-bold leading-tight text-left" subClass="text-[10px]" />
+          <Bi ja="ほかの写真" ko="다른 사진" className="text-[13px] font-bold leading-tight text-left" />
           {list && <span className="text-[11px] text-muted">{i + 1}/{list.length + 1}</span>}
         </button>
       )}
@@ -192,6 +196,7 @@ function SingleStage({ p, reduce, onMainSrc }) {
 // ---- 右側：行くかどうかを決めるための情報 ----
 export function InfoCard({ p, onMap, reduce, mainSrc }) {
   const { has, add, remove, trayTarget, setPulse } = useWalk();
+  const [lang, t] = useTT();
   const inWalk = has(p.id);
   const btn = useRef(null);
   const toggle = () => {
@@ -204,45 +209,42 @@ export function InfoCard({ p, onMap, reduce, mainSrc }) {
     <div className="flex flex-col gap-5">
       <div className="flex items-center justify-between gap-3">
         {p.pick === 'student'
-          ? <span className="inline-block border-2 border-blue text-blue text-[11px] font-bold px-2 py-0.5">留学生のおすすめ <span lang="ko" className="ko font-normal">유학생 추천</span></span>
-          : <span className="inline-block border border-ink/40 text-[11px] font-bold px-2 py-0.5">制作者のおすすめ <span lang="ko" className="ko font-normal text-muted">제작자 추천</span></span>}
+          ? <span className="inline-block border-2 border-blue text-blue text-[11px] font-bold px-2 py-0.5">{t('留学生のおすすめ', '유학생 추천')}</span>
+          : <span className="inline-block border border-ink/40 text-[11px] font-bold px-2 py-0.5">{t('制作者のおすすめ', '제작자 추천')}</span>}
         <span className="inline-flex items-center gap-1.5 text-[12px] text-muted font-bold">
           <span className="w-5 h-5 rounded-full grid place-items-center" style={{ background: KIND[p.type].color }} dangerouslySetInnerHTML={{ __html: kindIcon(p.type, 12) }} />
-          No.{noOf(p)} · {KIND[p.type].ja} <span lang="ko" className="ko font-normal">{KIND[p.type].ko}</span>
+          No.{noOf(p)} · {t(KIND[p.type].ja, KIND[p.type].ko)}
         </span>
       </div>
-      <h3 className="font-mincho font-extrabold text-[clamp(26px,2.8vw,40px)] leading-[1.3]">{p.reason.ja}
-        <span lang="ko" className="ko block font-sans font-medium text-muted text-[15px] mt-1.5">{p.reason.ko}</span></h3>
-      {p.lead && <p className="text-[15px] leading-[1.85]">{p.lead.ja}<span lang="ko" className="ko block text-muted text-[12.5px] leading-[1.7] mt-1">{p.lead.ko}</span></p>}
+      <h3 className="font-mincho font-extrabold text-[clamp(26px,2.8vw,40px)] leading-[1.3]">{t(p.reason.ja, p.reason.ko)}</h3>
+      {p.lead && <p className="text-[15px] leading-[1.85]">{t(p.lead.ja, p.lead.ko)}</p>}
       <dl className="grid grid-cols-[5.5em_1fr] gap-x-4 border-t border-rule">
         {(p.facts || []).map(f => (
           <div key={f.ja} className="contents">
-            <dt className="py-2.5 border-b border-rule text-[13px] font-bold">{f.ja}<span lang="ko" className="ko block text-[10px] text-muted font-normal">{f.ko}</span></dt>
-            <dd className="py-2.5 border-b border-rule text-[14px]">{f.v.ja}<span lang="ko" className="ko block text-[11px] text-muted">{f.v.ko}</span></dd>
+            <dt className="py-2.5 border-b border-rule text-[13px] font-bold">{t(f.ja, f.ko)}</dt>
+            <dd className="py-2.5 border-b border-rule text-[14px]">{t(f.v.ja, f.v.ko)}</dd>
           </div>
         ))}
-        <dt className="py-2.5 border-b border-rule text-[13px] font-bold">距離<span lang="ko" className="ko block text-[10px] text-muted font-normal">거리</span></dt>
+        <dt className="py-2.5 border-b border-rule text-[13px] font-bold">{t('距離', '거리')}</dt>
         <dd className="py-2.5 border-b border-rule"><Distances p={p} /></dd>
-        <dt className="py-2.5 text-[13px] font-bold">住所<span lang="ko" className="ko block text-[10px] text-muted font-normal">주소</span></dt>
-        <dd className="py-2.5 text-[14px]"><span lang="ko" className="ko text-[16px] font-bold">{p.addr.ko}</span><span className="block text-[11px] text-muted">{p.addr.ja}</span></dd>
+        <dt className="py-2.5 text-[13px] font-bold">{t('住所', '주소')}</dt>
+        {/* 住所は現地の表記（韓国語）がそのまま使える。日本語のときは読み方を下に */}
+        <dd className="py-2.5 text-[14px]"><span lang="ko" className="ko text-[16px] font-bold">{p.addr.ko}</span>{lang === 'ja' && <span className="block text-[11px] text-muted">{p.addr.ja}</span>}</dd>
       </dl>
       {/* 操作：どの誌面でも同じ並び */}
       <div className="flex gap-2">
         <button ref={btn} type="button" onClick={toggle} aria-pressed={inWalk}
           className={`flex-1 min-h-[56px] inline-flex items-center justify-center gap-2 rounded-full px-4 transition-colors ${inWalk ? 'bg-ink text-paper' : 'bg-blue text-white hover:bg-blue-dark'}`}>
           {inWalk ? <IconCheck className="w-5 h-5" /> : <IconHeartPlus className="w-5 h-5" />}
-          <span className="flex flex-col text-left leading-tight">
-            <span className="text-[15px] font-bold">{inWalk ? '入れました' : '行きたい'}</span>
-            <span lang="ko" className="ko text-[11px] opacity-80">{inWalk ? '담았어요' : '가고 싶어요'}</span>
-          </span>
+          <span className="text-[15px] font-bold leading-tight">{inWalk ? t('入れました', '담았어요') : t('行きたい', '가고 싶어요')}</span>
         </button>
         <button type="button" onClick={() => onMap(p.id, `place-${p.id}`)}
           className="flex-1 min-h-[56px] inline-flex items-center justify-center gap-2 rounded-full border border-ink/25 bg-paper px-4 hover:border-ink">
           <IconMap className="w-5 h-5" />
-          <Bi ja="地図で見る" ko="지도에서 보기" className="text-[15px] font-bold leading-tight text-left" subClass="text-[11px]" />
+          <Bi ja="地図で見る" ko="지도에서 보기" className="text-[15px] font-bold leading-tight text-left" />
         </button>
       </div>
-      <p className="text-[11px] text-muted leading-relaxed">出典：{p.src.ja}<span lang="ko" className="ko block">출처: {p.src.ko}</span></p>
+      <p className="text-[11px] text-muted leading-relaxed">{t(`出典：${p.src.ja}`, `출처: ${p.src.ko}`)}</p>
     </div>
   );
 }

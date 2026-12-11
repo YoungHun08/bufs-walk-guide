@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { IconLeft, IconRight } from './components/Icons.jsx';
+import { useLang } from './lang.jsx';
 
 // =====================================================================
 // 横にめくるもの（表紙の本・ごはんとカフェ・名所）で共通に使う道具
@@ -135,7 +136,9 @@ export function useTrack({ n, cur, setCur, reduce, ms = 320, ease = EASE.outCubi
 // ---------- 「01 / 05」と、前・次のボタン（ごはんとカフェ・名所で共通）----------
 const pad = x => String(x).padStart(2, '0');
 // next：次の場所の名前 { ja, ko }（最後の 1 枚では null → 名前を出さない）
+// next：次の場所の名前（選んでいる言語の 1 つだけ）。最後の 1 枚では null
 export function SlideControls({ cur, n, onPrev, onNext, onDot, prevLabel = '前へ', nextLabel = '次へ', hint = true, next = null }) {
+  const { lang } = useLang();
   const touch = typeof window !== 'undefined' && ('ontouchstart' in window || navigator.maxTouchPoints > 0);
   return (
     <div className="mt-4 flex items-center gap-3">
@@ -150,15 +153,14 @@ export function SlideControls({ cur, n, onPrev, onNext, onDot, prevLabel = '前�
       </div>
       {/* 次に何が来るか：次の場所の名前（押しても次へ進む） */}
       {next && (
-        <button type="button" onClick={onNext} className="group min-w-0 text-left leading-tight min-h-[44px] pr-1" aria-label={`次は${next.ja}`}>
-          <span className="block text-[13px] md:text-[14px] font-bold [word-break:keep-all]">次は<span className="font-mincho font-extrabold mx-0.5">{next.ja}</span><span className="inline-block transition-transform group-hover:translate-x-0.5">→</span></span>
-          <span lang="ko" className="ko block text-[11px] text-muted truncate">다음은 {next.ko}</span>
+        <button type="button" onClick={onNext} className="group min-w-0 text-left leading-tight min-h-[44px] pr-1" aria-label={lang === 'ko' ? `다음은 ${next.ko}` : `次は${next.ja}`}>
+          <span className="block text-[13px] md:text-[14px] font-bold [word-break:keep-all]">{lang === 'ko' ? '다음은 ' : '次は'}<span className="font-mincho font-extrabold mx-0.5">{lang === 'ko' ? next.ko : next.ja}</span><span className="inline-block transition-transform group-hover:translate-x-0.5">→</span></span>
         </button>
       )}
       <span className="hidden lg:flex gap-1.5" aria-hidden>
         {Array.from({ length: n }, (_, i) => <button key={i} type="button" tabIndex={-1} onClick={() => onDot(i)} className={`h-1.5 rounded-full transition-all duration-300 ${i === cur ? 'w-6 bg-ink' : 'w-1.5 bg-ink/25'}`} />)}
       </span>
-      {hint && <span className={`ml-auto shrink-0 text-[11px] text-muted text-right leading-tight ${next ? 'max-md:hidden' : ''}`}>{touch ? '横にスワイプ' : '← → キーでも移動'}<span lang="ko" className="ko block">{touch ? '옆으로 밀어서 넘기기' : '← → 키로도 이동'}</span></span>}
+      {hint && <span className={`ml-auto shrink-0 text-[11px] text-muted text-right leading-tight ${next ? 'max-md:hidden' : ''}`}>{lang === 'ko' ? (touch ? '옆으로 밀어서 넘기기' : '← → 키로도 이동') : (touch ? '横にスワイプ' : '← → キーでも移動')}</span>}
     </div>
   );
 }

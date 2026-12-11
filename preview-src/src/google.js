@@ -32,7 +32,7 @@ export function loadMaps() {
 export const PHOTOS_ON = typeof location !== 'undefined' && /[?&]photos=on(&|$)/.test(location.search);
 const BLANK = 'data:image/svg+xml,' + encodeURIComponent(
   "<svg xmlns='http://www.w3.org/2000/svg' width='1600' height='1000' viewBox='0 0 1600 1000'><rect width='1600' height='1000' fill='#fff'/>" +
-  "<text x='800' y='512' text-anchor='middle' font-family='sans-serif' font-size='30' fill='#d6d0c4'>写真は発表のときに表示</text></svg>");
+  "<text x='800' y='512' text-anchor='middle' font-family='sans-serif' font-size='30' letter-spacing='8' fill='#d6d0c4'>PHOTO</text></svg>");
 const BLANK_LIST = Array.from({ length: 10 }, (_, i) => ({ name: `blank-${i}`, w: 1600, h: 1000, authors: [], blank: true }));
 
 const cache = new Map();

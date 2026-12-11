@@ -4,6 +4,7 @@ import { loadKakao } from '../kakao.js';
 import { STYLE } from './MapSheet.jsx';
 import { KIND, kindIcon } from '../data.js';
 import { whenIdle } from '../busy.js';
+import { useLang } from '../lang.jsx';
 
 // 写真がまだない場所の代わり。
 //  - p.kv があればカカオマップのロードビュー（Google より新しい）、だめなら p.sv の Google ストリートビュー
@@ -96,6 +97,8 @@ export default function NoPhoto({ p, small = false, bare = false, failed = false
   }, [key]);
 
   const sv = kind === 'sv' || kind === 'kv';
+  const { lang } = useLang();
+  const t = (ja, ko) => (lang === 'ko' ? ko : ja);
   return (
     <div ref={box} className="yd-kv absolute inset-0 overflow-hidden bg-[repeating-linear-gradient(135deg,#ebe4d6_0_12px,#e5ddcd_12px_24px)]">
       <div ref={target} className="absolute inset-0" />
@@ -114,20 +117,20 @@ export default function NoPhoto({ p, small = false, bare = false, failed = false
       )}
       {state !== 'ok' && !bare && (
         <span className="absolute inset-0 grid place-items-center text-center px-6">
-          <span className={`${small ? 'text-[12px]' : 'text-[13px]'} font-bold text-muted leading-snug`}>{failed ? '写真を読み込めませんでした' : '写真は撮影予定'}<span lang="ko" className="ko block font-normal text-[11px]">{failed ? '사진을 불러오지 못했어요' : '사진 촬영 예정'}</span></span>
+          <span className={`${small ? 'text-[12px]' : 'text-[13px]'} font-bold text-muted leading-snug`}>{failed ? t('写真を読み込めませんでした', '사진을 불러오지 못했어요') : t('写真は撮影予定', '사진 촬영 예정')}</span>
         </span>
       )}
       {/* 何を見せているかの説明 */}
       {state === 'ok' && !bare && (
         <span className={`absolute z-[5] right-2 ${chipTop === 'always' ? 'top-2' : chipTop ? 'top-11 md:top-2' : small ? 'bottom-8' : 'bottom-9'} max-w-[70%] bg-paper/95 text-ink border border-ink/20 px-2 py-1 leading-tight pointer-events-none`}>
           {kind === 'kv' ? (
-            <span className="block text-[11px] font-bold">カカオマップ ロードビュー（{p.kv.date}）<span lang="ko" className="ko block font-normal text-[10px]">카카오맵 로드뷰 ({p.kv.dateKo})</span></span>
+            <span className="block text-[11px] font-bold">{t(`カカオマップ ロードビュー（${p.kv.date}）`, `카카오맵 로드뷰 (${p.kv.dateKo})`)}</span>
           ) : kind === 'sv' ? (
-            <span className="block text-[11px] font-bold">ストリートビュー（{p.sv.date}）<span lang="ko" className="ko block font-normal text-[10px]">스트리트뷰 ({p.sv.dateKo}) · 사진 촬영 예정</span></span>
+            <span className="block text-[11px] font-bold">{t(`ストリートビュー（${p.sv.date}）`, `스트리트뷰 (${p.sv.dateKo})`)}</span>
           ) : failed ? (
-            <span className="block text-[11px] font-bold">写真の代わりに地図で<span lang="ko" className="ko block font-normal text-[10px]">사진 대신 지도로 보여 줘요</span></span>
+            <span className="block text-[11px] font-bold">{t('写真の代わりに地図で', '사진 대신 지도로 보여 줘요')}</span>
           ) : (
-            <span className="block text-[11px] font-bold">写真は撮影予定・場所はここ<span lang="ko" className="ko block font-normal text-[10px]">사진 촬영 예정 · 위치는 여기</span></span>
+            <span className="block text-[11px] font-bold">{t('写真は撮影予定・場所はここ', '사진 촬영 예정 · 위치는 여기')}</span>
           )}
         </span>
       )}
