@@ -259,7 +259,14 @@ const pageLabel = id => ({
   a2r: { no: '02', ja: 'メニューを指さして、ひとこと', ko: '메뉴판을 가리키며 한마디' },
 }[id] || { ja: '', ko: '' });
 
-export default function Hero({ onMap, reduce }) {
+export default function Hero({ onMap, reduce, onVisible }) {
+  // 読みものが見えているあいだは、下の「行きたい場所」バーを隠す（本のボタンと重ならないように）
+  const secRef = useRef(null);
+  useEffect(() => {
+    const el = secRef.current; if (!el) return;
+    const io = new IntersectionObserver(([e]) => onVisible?.(e.intersectionRatio > 0.35), { threshold: [0, 0.2, 0.35, 0.5, 0.75] });
+    io.observe(el); return () => io.disconnect();
+  }, []);
   // 画面の幅が 1100px より狭いときは、見開きではなく 1 ページずつ
   const mobile = useMedia('(max-width: 1099px)');
   const [open, setOpen] = useState(false);
@@ -391,7 +398,7 @@ export default function Hero({ onMap, reduce }) {
   };
 
   return (
-    <section id="sec-book" className="scroll-mt-20 mx-auto max-w-[1360px] px-4 md:px-8 pb-20 md:pb-28">
+    <section ref={secRef} id="sec-book" className="scroll-mt-20 mx-auto max-w-[1360px] px-4 md:px-8 pb-20 md:pb-28">
       <header className="border-t-2 border-ink pt-5 mb-6 md:mb-8 flex items-end justify-between gap-2">
         <h2 className="flex items-baseline gap-4">
           <span className="font-mincho font-extrabold text-blue text-[clamp(28px,3vw,40px)] leading-none">03</span>

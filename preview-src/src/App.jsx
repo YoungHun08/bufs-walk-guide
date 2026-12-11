@@ -41,6 +41,7 @@ function Inner() {
   const [map, setMap] = useState(null);       // { focusId, returnTo, walk }
   const [card, setCard] = useState(false);
   const [topVis, setTopVis] = useState(false);
+  const [bookVis, setBookVis] = useState(false);
   const { walk } = useWalk();
 
   const openMap = (focusId, returnTo) => setMap({ focusId, returnTo });
@@ -83,7 +84,7 @@ function Inner() {
           <Spots onMap={openMap} reduce={reduce} />
         </section>
         {/* 読みもの：人と看板の話（めくれる本） */}
-        <Hero onMap={openMap} reduce={reduce} />
+        <Hero onMap={openMap} reduce={reduce} onVisible={setBookVis} />
       </main>
       <footer className="border-t border-rule">
         <div className="mx-auto max-w-[1360px] px-4 md:px-8 py-10 pb-32 text-[12px] text-muted leading-relaxed grid md:grid-cols-12 gap-6 md:gap-10">
@@ -114,7 +115,7 @@ function Inner() {
           </dl>
         </div>
       </footer>
-      <WalkTray onOpen={() => setCard(true)} hidden={!!map || card || topVis} />
+      <WalkTray onOpen={() => setCard(true)} hidden={!!map || card || topVis || bookVis} />
       {card && <Postcard onClose={() => setCard(false)} onGoto={gotoPlace} onMapWalk={() => { setCard(false); setMap({ walk: true }); }} reduce={reduce} />}
       {map && <MapSheet mode={map} onClose={closeMap} onGoto={gotoPlace} reduce={reduce} />}
     </NavCtx.Provider>
