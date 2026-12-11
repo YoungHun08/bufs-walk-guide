@@ -11,8 +11,9 @@ export default function PaperName({ p }) {
   // 枠の幅に合わせて文字の大きさを決める（長い名前ほど小さく）
   const size = `min(${Math.min(17, 82 / Math.max(len, 3)).toFixed(1)}cqw, 104px)`;
   return (
-    <div className="absolute inset-0 bg-white grid place-items-center overflow-hidden" style={{ containerType: 'inline-size' }}>
-      <span aria-hidden className="absolute inset-3 md:inset-4 border border-ink/10 pointer-events-none" />
+    <div className="absolute inset-0 bg-white grid place-items-center overflow-hidden border border-ink/30" style={{ containerType: 'inline-size' }}>
+      {/* 紙のふち（外の線）と、内側の細い枠。背景のベージュと見分けやすいように濃いめに */}
+      <span aria-hidden className="absolute inset-3 md:inset-4 border border-ink/20 pointer-events-none" />
       <div className="relative text-center px-6">
         <p lang="ko" className="ko font-extrabold text-ink leading-none tracking-tight whitespace-nowrap" style={{ fontSize: size }}>{p.sign}</p>
         {gloss && (
