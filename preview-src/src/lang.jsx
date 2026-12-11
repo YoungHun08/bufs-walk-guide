@@ -6,6 +6,8 @@ const KEY = 'yorimichi.lang';
 const LangCtx = createContext({ lang: 'ja', setLang: () => {} });
 
 const read = () => { try { return localStorage.getItem(KEY) === 'ko' ? 'ko' : 'ja'; } catch { return 'ja'; } };
+// 最初の描画より前に決めておく（Google マップの表記の言語も、これを見て決まる）
+if (typeof document !== 'undefined') document.documentElement.lang = read();
 
 export function LangProvider({ children }) {
   const [lang, setLang] = useState(read);
