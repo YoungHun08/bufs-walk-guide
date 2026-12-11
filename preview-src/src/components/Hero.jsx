@@ -188,7 +188,7 @@ function A1Right() {
 function A2Left() {
   return (
     <Page no="02">
-      <h3 className="m-0 font-mincho font-extrabold text-[clamp(18px,1.9vw,26px)] leading-tight">看板の『<span lang="ko" className="ko">삼겹살</span>』を探してみよう</h3>
+      <h3 className="m-0 font-mincho font-extrabold text-[clamp(18px,1.9vw,26px)] leading-tight"><span className="inline-block">看板の『<span lang="ko" className="ko">삼겹살</span>』を</span><span className="inline-block">探してみよう</span></h3>
       <p lang="ko" className="ko text-[12px] font-bold text-muted mt-0.5">간판에서 ‘삼겹살’ 찾기</p>
       <div className="relative mt-[5%] w-full flex-1 min-h-[90px] max-h-[48%] overflow-hidden bg-paper2">
         <NoPhoto p={HELLO} bare kvView={HELLO.kv.sign} />
