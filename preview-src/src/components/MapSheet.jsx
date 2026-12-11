@@ -152,17 +152,13 @@ export default function MapSheet({ mode, onClose, onGoto, reduce }) {
     el.className = 'yd-pop';
     el.innerHTML = `
       <p class="yd-pop-no">No.${noOf(p)} · ${KIND[p.type].ja}${p.pick === 'student' ? ' · 留学生のおすすめ' : ''}</p>
-      ${pc
-        ? `<p class="yd-pop-ja">${nameParts(p.reading).map(t => `${t}<wbr>`).join('')}</p><p lang="ko" class="yd-pop-ko">${p.sign}</p>`
-        : `<p lang="ko" class="yd-pop-sign">${p.sign}</p><p class="yd-pop-read">${p.reading}</p>`}
-      <p class="yd-pop-title">${p.reason.ja}<span lang="ko">${p.reason.ko}</span></p>
-      <p class="yd-pop-dist">${p.id === 'bufs' ? '' : `釜山外大から約${fmt(straight(p, BUFS_POINT))} · `}南山駅から約${fmt(straight(p))}<span lang="ko">직선거리 · 부산외대 ${p.id === 'bufs' ? '-' : fmt(straight(p, BUFS_POINT))} / 남산역 ${fmt(straight(p))}</span></p>`;
+      <p class="yd-pop-ja">${nameParts(p.reading).map(t => `${t}<wbr>`).join('')}</p><p lang="ko" class="yd-pop-ko">${p.sign}</p>`;
+    // 地図は場所の確認だけ。くわしい紹介（おすすめの理由・距離）はカードにまとめる
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'yd-pop-go';
     if (PAGES[p.id]) {
-      btn.innerHTML = pc ? 'この場所の紹介を見る ›<span lang="ko">이 장소 소개 보기</span>'
-        : p.id === mode.focusId ? 'このページに戻る ›<span lang="ko">이 페이지로 돌아가기</span>' : 'この場所のページへ ›<span lang="ko">이 장소 페이지로</span>';
+      btn.innerHTML = 'この場所のカードを見る ›<span lang="ko">이 장소 카드 보기</span>';
       btn.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); onGoto(p.id); });
     } else {
       btn.disabled = true;

@@ -4,7 +4,7 @@ import { Flip } from 'gsap/Flip';
 import Bi from './Bi.jsx';
 import Credit from './Credit.jsx';
 import { IconLeft, IconRight, IconX, IconMap, IconExt, IconStamp } from './Icons.jsx';
-import { byId, noOf, routeUrl, KIND, kindIcon } from '../data.js';
+import { ALL, byId, noOf, routeUrl, KIND, kindIcon } from '../data.js';
 import NoPhoto from './NoPhoto.jsx';
 import JaName from './JaName.jsx';
 import { loadPhotoList, photoSrc, pickBy } from '../google.js';
@@ -92,6 +92,37 @@ function Stamp({ p, i, n, onMove, onRemove, onGoto }) {
 }
 
 // ================= はがき（ここが発表で見せる場面）=================
+// ---- スタンプの列：17 か所ぶんの小さな丸。「行きたい」を押した場所に青い道ができる ----
+// 名前はここには書かない（場所へ移るのは、下の名前つきの切手から）。
+// 新しく押されたスタンプは、このあと開いたときに「ポン」と押される（同じページを見ているあいだ覚えておく）
+const seenStamps = new Set();
+function StampRow({ walk, reduce }) {
+  const row = useRef(null);
+  useLayoutEffect(() => {
+    [...seenStamps].forEach(id => { if (!walk.includes(id)) seenStamps.delete(id); });
+    const fresh = walk.filter(id => !seenStamps.has(id));
+    fresh.forEach(id => seenStamps.add(id));
+    if (reduce || !fresh.length || !row.current) return;
+    const els = fresh.map(id => row.current.querySelector(`[data-stamp="${id}"]`)).filter(Boolean);
+    const tl = gsap.timeline({ delay: 0.45 });
+    els.forEach((el, i) => tl.fromTo(el, { scale: 2.6, opacity: 0, rotate: -40 }, { scale: 1, opacity: 1, rotate: -12, duration: 0.3, ease: 'power4.in' }, i * 0.18));
+    return () => tl.progress(1).kill();
+  }, [walk]);
+  return (
+    <ol ref={row} aria-hidden className="grid grid-cols-9 md:flex gap-1.5 md:gap-1 w-max">
+      {ALL.map(p => {
+        const on = walk.includes(p.id);
+        return (
+          <li key={p.id} className="relative w-[24px] h-[24px] grid place-items-center">
+            <span className="absolute inset-0 rounded-full border-[1.5px] border-dashed" style={{ borderColor: KIND[p.type].color + '99' }} />
+            {on && <span data-stamp={p.id} className="absolute -inset-0.5 rounded-full border-2 border-blue bg-[#fbf8f1] grid place-items-center text-blue font-mincho font-extrabold text-[10px] leading-none" style={{ transform: 'rotate(-12deg)' }}>寄</span>}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 export function Postcard({ onClose, onMapWalk, onGoto, reduce }) {
   const { walk, move, remove } = useWalk();
   const list = walk.map(byId).filter(Boolean);
@@ -113,7 +144,7 @@ export function Postcard({ onClose, onMapWalk, onGoto, reduce }) {
         .from(card.current, { y: 80, rotate: -4, opacity: 0, duration: 0.55, ease: 'power3.out' }, 0)
         .from(stamps, { y: 320, scale: 0.35, rotate: i => (i % 2 ? 18 : -18), opacity: 0, duration: 0.7, ease: 'back.out(1.6)', stagger: 0.28 }, 0.35)
         .from(arrows, { scaleX: 0, transformOrigin: 'left center', duration: 0.3, stagger: 0.28 }, 0.75)
-        .fromTo(mark.current, { scale: 2.6, opacity: 0, rotate: -40 }, { scale: 1, opacity: 0.9, rotate: -14, duration: 0.35, ease: 'power4.in' }, '>-0.05')
+      if (mark.current) tl.fromTo(mark.current, { scale: 2.6, opacity: 0, rotate: -40 }, { scale: 1, opacity: 0.9, rotate: -14, duration: 0.35, ease: 'power4.in' }, '>-0.05')
         .to(card.current, { x: 3, duration: 0.05, yoyo: true, repeat: 3 }, '>');
     }
     return () => window.removeEventListener('keydown', k);
@@ -130,18 +161,31 @@ export function Postcard({ onClose, onMapWalk, onGoto, reduce }) {
       <div ref={card} tabIndex={-1} role="dialog" aria-modal="true" aria-label="行きたい場所" onClick={e => e.stopPropagation()}
         className="yd-postcard relative w-full md:max-w-[1000px] max-h-[94vh] overflow-y-auto bg-[#fbf8f1] outline-none rounded-t-2xl md:rounded-none">
         {/* 消印：スマホでも見えるよう、切手の右上にかかる位置に押す */}
-        <div ref={mark} className="yd-postmark absolute z-10 right-[66px] top-2.5 md:right-[96px] md:top-8 pointer-events-none" aria-hidden>
-          <span>寄り道</span><b>{date}</b><span>BUFS · 南山洞</span>
-        </div>
+        {list.length > 0 && (
+          <div ref={mark} className="yd-postmark absolute z-10 right-[66px] top-2.5 md:right-[96px] md:top-8 pointer-events-none" aria-hidden>
+            <span>寄り道</span><b>{date}</b><span>BUFS · 南山洞</span>
+          </div>
+        )}
         <button type="button" onClick={onClose} aria-label="閉じる" className="absolute right-3 top-3 z-20 w-12 h-12 grid place-items-center rounded-full bg-paper hover:bg-paper2"><IconX className="w-5 h-5" /></button>
         <div className="grid md:grid-cols-[1fr_1px_300px]">
           {/* 写真の面 */}
           <div className="p-5 md:p-8">
-            <p className="text-[15px] font-bold text-blue leading-tight">行きたい場所<span className="hidden md:inline ml-2 text-[11px] tracking-[.2em] text-muted">POSTCARD · 寄り道</span><span lang="ko" className="ko block font-normal text-muted text-[11px]">가고 싶은 곳</span></p>
-            <h2 className="font-mincho font-extrabold text-[clamp(20px,2.6vw,30px)] leading-snug mt-7 md:mt-2 pr-12">
-              {list.length ? list.map((p, i) => <span key={p.id} className="inline-block">{p.postcard.ja}{i < list.length - 1 && <span className="mx-2 text-blue">→</span>}</span>) : '場所がまだありません'}
-            </h2>
-            <p lang="ko" className="ko text-muted text-[14px] mt-1">{list.length ? chain(list, 'ko') : '아직 담은 곳이 없어요'}</p>
+            {/* 見出し：いま何か所選んでいるか ＋ 17 か所ぶんのスタンプ */}
+            <h2 className="m-0 font-mincho font-extrabold text-[clamp(22px,2.4vw,30px)] leading-tight pr-12">行きたい場所 <span className="text-blue">{list.length}</span>件
+              <span lang="ko" className="ko block font-sans font-bold text-muted text-[13px] mt-0.5">가고 싶은 곳 {list.length}곳</span></h2>
+            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              <StampRow walk={walk} reduce={reduce} />
+              <span className="text-[11px] font-bold text-muted">スタンプ {list.length} / {ALL.length}<span lang="ko" className="ko font-normal"> · 도장</span></span>
+            </div>
+            {list.length ? <>
+              <p className="font-mincho font-extrabold text-[clamp(17px,2vw,24px)] leading-snug mt-6">
+                {list.map((p, i) => <span key={p.id} className="inline-block">{p.postcard.ja}{i < list.length - 1 && <span className="mx-2 text-blue">→</span>}</span>)}
+              </p>
+              <p lang="ko" className="ko text-muted text-[13px] mt-1">{chain(list, 'ko')}</p>
+            </> : (
+              <p className="mt-6 text-[15px] leading-relaxed">気になる場所で「行きたい」を押すと、ここに集まります。
+                <span lang="ko" className="ko block text-muted text-[12.5px] mt-0.5">마음에 드는 곳에서 ‘가고 싶어요’를 누르면 여기에 모여요.</span></p>
+            )}
             <ol ref={grid} className={`mt-6 grid gap-x-4 gap-y-4 ${list.length === 1 ? 'grid-cols-1 w-[66%] max-w-[270px] md:w-[340px] md:max-w-none md:mx-auto' : `grid-cols-2 ${list.length > 2 ? 'sm:grid-cols-3' : 'sm:max-w-[520px]'}`}`}>
               {list.map((p, i) => (
                 <Stamp key={p.id} p={p} i={i} n={list.length} onGoto={onGoto} onMove={(id, d) => { capture(); move(id, d); }} onRemove={id => { capture(); remove(id); }} />

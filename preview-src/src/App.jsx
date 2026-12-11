@@ -24,9 +24,9 @@ function Header({ onMapAll, onPostcard }) {
         </a>
         <nav className="flex items-center gap-0.5 sm:gap-1 whitespace-nowrap">
           <button type="button" onClick={() => go('sec-foodcafe')} className="hidden sm:block px-2.5 min-h-[44px] rounded-full hover:bg-paper2"><Bi ja="街をのぞく" ko="동네 둘러보기" className="text-[13px] font-bold leading-tight" subClass="text-[10px]" /></button>
-          <button type="button" onClick={() => go('sec-book')} className="hidden sm:block px-2.5 min-h-[44px] rounded-full hover:bg-paper2"><Bi ja="誌面" ko="책자" className="text-[13px] font-bold leading-tight" subClass="text-[10px]" /></button>
+          <button type="button" onClick={() => go('sec-book')} className="hidden sm:block px-2.5 min-h-[44px] rounded-full hover:bg-paper2"><Bi ja="読みもの" ko="읽을거리" className="text-[13px] font-bold leading-tight" subClass="text-[10px]" /></button>
           <button type="button" onClick={onMapAll} className="px-2.5 min-h-[44px] rounded-full hover:bg-paper2"><Bi ja="地図" ko="지도" className="text-[13px] font-bold leading-tight" subClass="text-[10px]" /></button>
-          <button type="button" onClick={onPostcard} disabled={!walk.length} className="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 min-h-[44px] rounded-full border border-ink/20 disabled:opacity-40">
+          <button type="button" onClick={onPostcard} className="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 min-h-[44px] rounded-full border border-ink/20 disabled:opacity-40">
             <Bi ja="行きたい場所" ko="가고 싶은 곳" className="text-[13px] font-bold leading-tight" subClass="text-[10px]" />
             <span className={`min-w-[26px] h-[26px] rounded-full grid place-items-center text-[12px] font-bold ${walk.length ? 'bg-blue text-white' : 'bg-paper2 text-muted'}`}>{walk.length}</span>
           </button>
@@ -82,7 +82,7 @@ function Inner() {
           {/* 名所：散歩の写真帖（1 か所ずつ横にめくる） */}
           <Spots onMap={openMap} reduce={reduce} />
         </section>
-        {/* 誌面：同じ場所を旅行誌のページで（めくれる本） */}
+        {/* 読みもの：人と看板の話（めくれる本） */}
         <Hero onMap={openMap} reduce={reduce} />
       </main>
       <footer className="border-t border-rule">
@@ -90,17 +90,17 @@ function Inner() {
           <div className="md:col-span-4">
             <p className="font-mincho font-extrabold text-ink text-[20px]">寄り道</p>
             <p className="mt-2">釜山外国語大学 IT プロジェクト（2026）<span lang="ko" className="ko block">부산외국어대학교 IT 프로젝트 (2026)</span></p>
-            <p className="mt-3">留学生の言葉は、釜山外大の日本人留学生 1 名へのインタビューから引用・要約しました。このサイトへの掲載について、本人の同意を得ています。<span lang="ko" className="ko block">유학생의 말은 부산외대 일본인 유학생 1명과의 인터뷰에서 인용·요약했어요. 이 사이트에 싣는 것은 본인 동의를 받았어요.</span></p>
+            <p className="mt-3">留学生の言葉は、釜山外大の日本人留学生 1 名へのインタビューによるものです。表紙の「」内は本人の言葉そのまま、読みものの文章は要約です。このサイトへの掲載について、本人の同意を得ています。<span lang="ko" className="ko block">유학생의 말은 부산외대 일본인 유학생 1명과의 인터뷰에서 가져왔어요. 표지의 따옴표 안은 본인이 한 말 그대로, 읽을거리의 글은 요약이에요. 이 사이트에 싣는 것은 본인 동의를 받았어요.</span></p>
           </div>
           {/* 出典：どこから来た写真・地図かを分けて書く */}
           <dl className="md:col-span-8 grid sm:grid-cols-2 gap-x-8 gap-y-4">
             <div>
               <dt className="font-bold text-ink">写真 — Google マップ<span lang="ko" className="ko font-normal text-muted"> · 사진 — 구글 지도</span></dt>
-              <dd className="m-0 mt-1">店・名所の写真は、Google マップに投稿された写真を、発表のときだけその場で読み込んで表示しています（保存していません）。撮影者名と Google の表示は各写真に付けています。表紙には写真を使っていません。<span lang="ko" className="ko block">가게·명소 사진은 구글 지도에 올라온 사진을 발표 때만 그 자리에서 불러와 보여 줘요(저장하지 않아요). 촬영자 이름과 구글 표시는 각 사진에 붙였어요. 표지에는 사진을 쓰지 않았어요.</span></dd>
+              <dd className="m-0 mt-1">「街をのぞく」のカードの写真は、Google マップに投稿された写真を Google Maps Platform（Places API）で、発表のときだけその場で読み込んで表示しています（保存していません）。Google の規約に沿って、撮影者名と Google の表示を各写真に付けています。表紙には写真を使っていません。<span lang="ko" className="ko block">‘동네 둘러보기’ 카드 사진은 구글 지도에 올라온 사진을 Google Maps Platform(Places API)으로 발표 때만 그 자리에서 불러와 보여 줘요(저장하지 않아요). 구글 약관에 따라 촬영자 이름과 구글 표시를 각 사진에 붙였어요. 표지에는 사진을 쓰지 않았어요.</span></dd>
             </div>
             <div>
               <dt className="font-bold text-ink">店の外観・通り — カカオマップ ロードビュー<span lang="ko" className="ko font-normal text-muted"> · 가게 외관·거리 — 카카오맵 로드뷰</span></dt>
-              <dd className="m-0 mt-1">ハロー・サムギョプサルと南山路は、カカオマップのロードビュー（2025年11月撮影）です。著作権表示（kakao, KnWorks）は画面の中に出しています。<span lang="ko" className="ko block">헬로우 삼겹살과 남산로는 카카오맵 로드뷰(2025년 11월 촬영)예요. 저작권 표시(kakao, KnWorks)는 화면 안에 나와요.</span></dd>
+              <dd className="m-0 mt-1">ハロー・サムギョプサル（表紙の特集・カード・読みものの看板）と南山路は、カカオマップ API で表示しているロードビュー（2025年11月撮影）です。著作権表示（kakao, KnWorks）は画面の中に出しています。<span lang="ko" className="ko block">헬로우 삼겹살(표지 특집·카드·읽을거리 간판)과 남산로는 카카오맵 API로 보여 주는 로드뷰(2025년 11월 촬영)예요. 저작권 표시(kakao, KnWorks)는 화면 안에 나와요.</span></dd>
             </div>
             <div>
               <dt className="font-bold text-ink">地図 — Google マップ<span lang="ko" className="ko font-normal text-muted"> · 지도 — 구글 지도</span></dt>
