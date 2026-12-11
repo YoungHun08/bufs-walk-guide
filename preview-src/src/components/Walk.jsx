@@ -138,10 +138,39 @@ export function Postcard({ onClose, onMapWalk, onGoto, reduce }) {
     return () => window.removeEventListener('keydown', k);
   }, []);
 
-  // 並べ替え・削除はなめらかに
-  const capture = () => { if (!reduce && grid.current) flip.current = Flip.getState(grid.current.querySelectorAll('.yd-stamp-wrap')); };
+  // 並べ替え・削除はなめらかに。
+  // 削除は「消える → 残りが詰まる → はがきの高さがゆっくり変わる」の順。新しく出てくるボタンや文はふわっと出す
+  const busy = useRef(false);
+  const head = useRef(null);
+  const capture = (absolute = true) => {
+    if (reduce || !grid.current || !card.current) return;
+    flip.current = {
+      state: Flip.getState(grid.current.querySelectorAll('.yd-stamp-wrap')),
+      h: card.current.offsetHeight,
+      absolute,
+      seen: new Set(card.current.querySelectorAll('[data-appear]')),
+    };
+  };
+  const doRemove = id => {
+    if (busy.current) return;
+    const el = grid.current?.querySelector(`[data-flip-id="${id}"]`);
+    if (reduce || !el) return remove(id);
+    busy.current = true;
+    el.style.pointerEvents = 'none';
+    const last = list.length === 1;
+    const tl = gsap.timeline({ onComplete: () => { capture(false); remove(id); busy.current = false; } });
+    tl.to(el, { opacity: 0, scale: 0.88, y: 18, rotate: -3, duration: 0.3, ease: 'power2.in' });
+    if (last) tl.to([mark.current, head.current].filter(Boolean), { opacity: 0, duration: 0.25 }, 0);
+  };
   useLayoutEffect(() => {
-    if (flip.current) { Flip.from(flip.current, { duration: 0.45, ease: 'power2.inOut', absolute: true, onLeave: els => gsap.to(els, { opacity: 0, scale: 0.6, duration: 0.3 }) }); flip.current = null; }
+    const f = flip.current;
+    if (!f || !card.current) return;
+    flip.current = null;
+    const h = card.current.offsetHeight; // 新しい並びでの高さ（Flip が動かしはじめる前に測る）
+    Flip.from(f.state, { duration: 0.45, ease: 'power2.inOut', absolute: f.absolute });
+    if (Math.abs(h - f.h) > 1) gsap.fromTo(card.current, { height: f.h, overflow: 'hidden' }, { height: h, duration: 0.45, ease: 'power2.inOut', clearProps: 'height,overflow' });
+    const fresh = [...card.current.querySelectorAll('[data-appear]')].filter(e => !f.seen.has(e));
+    if (fresh.length) gsap.from(fresh, { opacity: 0, y: 8, duration: 0.35, delay: 0.2, ease: 'power2.out', clearProps: 'opacity,transform' });
   }, [walk]);
 
   return (
@@ -159,7 +188,7 @@ export function Postcard({ onClose, onMapWalk, onGoto, reduce }) {
           {/* 見出し：選んだ数を、選んでいる言語で 1 回だけ */}
           <h2 className="m-0 font-mincho font-extrabold text-[clamp(22px,2.4vw,30px)] leading-tight pr-14 md:pr-48">{t(<>行きたい場所 <span className="text-blue">{list.length}</span>件</>, <>가고 싶은 곳 <span className="text-blue">{list.length}</span>곳</>)}</h2>
           {list.length ? (
-            <div className="mt-4 flex flex-col sm:flex-row sm:flex-wrap gap-2">
+            <div ref={head} className="mt-4 flex flex-col sm:flex-row sm:flex-wrap gap-2">
               <button type="button" onClick={onMapWalk} className="inline-flex items-center justify-center gap-2 rounded-full bg-ink text-paper min-h-[52px] px-5 hover:bg-blue">
                 <IconMap className="w-5 h-5" /><Bi ja="選んだ場所を地図で見る" ko="고른 곳 지도에서 보기" className="text-[14px] font-bold leading-tight text-left" />
               </button>
@@ -169,18 +198,18 @@ export function Postcard({ onClose, onMapWalk, onGoto, reduce }) {
                 <IconExt className="w-4 h-4" />
               </a>
               {list.length === 1 && (
-                <a href={placeUrl(list[0])} target="_blank" rel="noopener" className="inline-flex items-center justify-center gap-2 rounded-full border border-ink/25 min-h-[52px] px-5 hover:border-ink">
+                <a data-appear href={placeUrl(list[0])} target="_blank" rel="noopener" className="inline-flex items-center justify-center gap-2 rounded-full border border-ink/25 min-h-[52px] px-5 hover:border-ink">
                   <Bi ja="Google マップでお店を見る" ko="구글 지도에서 가게 보기" className="text-[13px] font-bold leading-tight text-left" />
                   <IconExt className="w-4 h-4" />
                 </a>
               )}
             </div>
           ) : (
-            <p className="mt-5 text-[15px] leading-relaxed">{t('気になる場所で「行きたい」を押すと、ここに集まります。', '마음에 드는 곳에서 ‘가고 싶어요’를 누르면 여기에 모여요.')}</p>
+            <p data-appear className="mt-5 text-[15px] leading-relaxed">{t('気になる場所で「行きたい」を押すと、ここに集まります。', '마음에 드는 곳에서 ‘가고 싶어요’를 누르면 여기에 모여요.')}</p>
           )}
           <ol ref={grid} className={`mt-6 grid gap-x-4 gap-y-4 ${list.length === 1 ? 'grid-cols-1 w-[66%] max-w-[270px] md:w-[300px] md:max-w-none' : 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4'}`}>
             {list.map((p, i) => (
-              <Stamp key={p.id} p={p} i={i} n={list.length} onGoto={onGoto} onMove={(id, d) => { capture(); move(id, d); }} onRemove={id => { capture(); remove(id); }} />
+              <Stamp key={p.id} p={p} i={i} n={list.length} onGoto={onGoto} onMove={(id, d) => { capture(); move(id, d); }} onRemove={doRemove} />
             ))}
           </ol>
         </div>
