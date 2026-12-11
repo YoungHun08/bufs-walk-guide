@@ -81,21 +81,41 @@ export default function StampRally({ reduce, onPostcard, onVisible }) {
             <span className="text-[10px] font-bold tracking-[.28em] text-muted">FEATURE</span>
           </div>
           <span aria-hidden className="block h-px bg-ink mt-2" />
-          {/* 店の外観：看板と入口の上には何も重ねない（ロードビューの表示は右上の空のほう） */}
-          <div className="relative mt-4 w-full aspect-[4/3] md:aspect-[16/9] overflow-hidden bg-paper2">
-            <NoPhoto p={HELLO} chipTop="always" kvView={typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches ? HELLO.kv.featureNarrow : HELLO.kv.feature} />
+          {/* 店の外観：プリントした写真のように白い縁とテープ。看板と入口の上には何も重ねない（シールは左上の角だけ） */}
+          <figure className="relative m-0 mt-5 md:mt-6 mx-1">
+            <div className="relative bg-white p-2 md:p-2.5 pb-2 shadow-[0_18px_36px_-18px_rgba(0,0,0,.55)]" style={{ transform: 'rotate(-1.2deg)' }}>
+              <span aria-hidden className="absolute -top-3 left-[18%] w-20 h-6 bg-[#e9dcc0]/85 shadow-sm z-10" style={{ transform: 'rotate(-5deg)' }} />
+              <span aria-hidden className="absolute -top-3 right-[14%] w-16 h-6 bg-[#e9dcc0]/85 shadow-sm z-10" style={{ transform: 'rotate(4deg)' }} />
+              <div className="relative w-full aspect-[4/3] md:aspect-[16/9] overflow-hidden bg-paper2">
+                <NoPhoto p={HELLO} noChip kvView={typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches ? HELLO.kv.featureNarrow : HELLO.kv.feature} />
+              </div>
+              <figcaption className="pt-1.5 px-0.5 flex items-baseline justify-between gap-2 text-[10.5px] text-muted">
+                <span className="font-mincho font-extrabold text-ink text-[12px]" lang="ko">{HELLO.sign.replace(' ', '')}</span>
+                <span>{t(`カカオマップ ロードビュー（${HELLO.kv.date}）`, `카카오맵 로드뷰 (${HELLO.kv.dateKo})`)}</span>
+              </figcaption>
+            </div>
+            {/* 青い丸シール（写真の左上の角にかける） */}
+            <span aria-hidden className="absolute -left-3 -top-4 md:-left-5 md:-top-5 z-20 w-[78px] h-[78px] md:w-[96px] md:h-[96px] rounded-full bg-blue text-white grid place-items-center text-center shadow-[0_8px_18px_-8px_rgba(0,0,0,.6)]" style={{ transform: 'rotate(-10deg)' }}>
+              <span className="text-[12px] md:text-[14px] font-bold leading-tight">{lang === 'ko' ? <>유학생<br />단골집</> : <>留学生の<br />行きつけ</>}</span>
+            </span>
+          </figure>
+          {/* 名前と、学生の声 */}
+          <div className="mt-5 md:mt-6 grid grid-cols-[auto_1fr] gap-x-4 md:gap-x-5 items-start">
+            <span aria-hidden className="font-mincho font-extrabold leading-[.8] text-[clamp(52px,5.4vw,78px)] text-transparent [-webkit-text-stroke:1.5px_#1f4fd6]">01</span>
+            <div className="min-w-0">
+              <h2 id="feature-title" className="m-0">
+                <span className="block font-mincho font-extrabold text-[clamp(24px,2.3vw,32px)] leading-tight">{lang === 'ko' ? HELLO.sign : HELLO.reading}</span>
+                {lang === 'ja' && <span className="block text-[13px] font-bold mt-0.5"><span className="text-muted font-normal text-[12px] mr-1">看板</span><span lang="ko" className="ko">{HELLO.sign}</span></span>}
+              </h2>
+              {/* 学生の声（本人の言葉そのまま） */}
+              <blockquote className="relative m-0 mt-3">
+                <span aria-hidden className="absolute -left-1 -top-4 font-mincho font-extrabold text-blue/25 text-[56px] leading-none select-none">“</span>
+                <p className="relative font-mincho font-extrabold text-[clamp(17px,1.6vw,22px)] leading-[1.55]">{lang === 'ko' ? HELLO.quote.ko : HELLO.quote.ja.split(/(?<=、)/).map((x, k) => <span key={k} className="inline-block">{x}</span>)}</p>
+                <footer className="text-[11px] text-muted mt-1">— {t(HELLO.who.ja, HELLO.who.ko)}</footer>
+              </blockquote>
+            </div>
           </div>
-          <h2 id="feature-title" className="m-0 mt-4">
-            <span className="block text-[11px] font-bold text-blue">No.{noOf(HELLO)} · {t('留学生の行きつけ', '유학생 단골집')}</span>
-            <span className="block font-mincho font-extrabold text-[clamp(24px,2.3vw,32px)] leading-tight mt-0.5">{lang === 'ko' ? HELLO.sign : HELLO.reading}</span>
-            {lang === 'ja' && <span className="block text-[13px] font-bold mt-0.5">看板：<span lang="ko" className="ko">{HELLO.sign}</span></span>}
-          </h2>
-          {/* 学生の声（引用）は表紙だけに載せる */}
-          <blockquote className="m-0 mt-3 pl-3 border-l-2 border-blue">
-            <p className="font-mincho font-extrabold text-[clamp(16px,1.5vw,20px)] leading-[1.5]">“{t(HELLO.quote.ja, HELLO.quote.ko)}”</p>
-            <footer className="text-[11px] text-muted mt-1">— {t(HELLO.who.ja, HELLO.who.ko)}</footer>
-          </blockquote>
-          <button type="button" onClick={() => goPlace(HELLO.id)} className="mt-4 md:mt-auto self-start inline-flex items-center gap-3 rounded-full border-2 border-ink pl-5 pr-4 min-h-[52px] hover:bg-ink hover:text-paper transition-colors">
+          <button type="button" onClick={() => goPlace(HELLO.id)} className="mt-5 md:mt-auto self-start inline-flex items-center gap-3 rounded-full bg-ink text-paper pl-5 pr-4 min-h-[52px] hover:bg-blue transition-colors">
             <Bi ja="この店を見る" ko="이 가게 보기" className="text-[15px] font-bold leading-tight text-left" />
             <IconArrow className="w-5 h-5" />
           </button>

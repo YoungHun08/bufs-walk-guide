@@ -18,7 +18,7 @@ import { useLang } from '../lang.jsx';
 const pool = new Map();   // key → { node, kind, inst, busy }
 
 // kvView：ロードビューの向き・広さをこの枠だけ変える（例：縦長の切手）
-export default function NoPhoto({ p, small = false, bare = false, failed = false, mapOnly = false, kvView = null, chipTop = false }) {
+export default function NoPhoto({ p, small = false, bare = false, failed = false, mapOnly = false, kvView = null, chipTop = false, noChip = false }) {
   const box = useRef(null);
   const target = useRef(null);
   const key = `${p.id}|${small ? 's' : ''}${bare ? 'b' : ''}${failed ? 'f' : ''}${mapOnly ? 'm' : ''}${kvView ? `v${kvView.pan}` : ''}`;
@@ -121,7 +121,7 @@ export default function NoPhoto({ p, small = false, bare = false, failed = false
         </span>
       )}
       {/* 何を見せているかの説明 */}
-      {state === 'ok' && !bare && (
+      {state === 'ok' && !bare && !noChip && (
         <span className={`absolute z-[5] right-2 ${chipTop === 'always' ? 'top-2' : chipTop ? 'top-11 md:top-2' : small ? 'bottom-8' : 'bottom-9'} max-w-[70%] bg-paper/95 text-ink border border-ink/20 px-2 py-1 leading-tight pointer-events-none`}>
           {kind === 'kv' ? (
             <span className="block text-[11px] font-bold">{t(`カカオマップ ロードビュー（${p.kv.date}）`, `카카오맵 로드뷰 (${p.kv.dateKo})`)}</span>
