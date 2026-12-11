@@ -64,6 +64,8 @@ export const GUPOCHON = {
   postcard: { ja: '煮干しククスを一杯', ko: '멸치국수 한 그릇' },
   addr: { ko: '부산 금정구 금샘로 490', ja: '釜山市金井区 クムセム路490（南山洞）' },
   src: { ja: '金井区文化観光「한눈에 보는 금정맛집」', ko: '금정구 문화관광 「한눈에 보는 금정맛집」' },
+  // 確認ずみの言葉の説明（lead の 2 文目と同じ内容）。写真の代わりの紙に小さく出し、そのときは lead から外して二度言わない
+  gloss: { ja: '국수＝麺', from: '看板の「국수」は麺のことです。' },
   gpid: 'ChIJ1VOwED-RaDURokmNRS_YTic',
   photoPick: { main: [{ i: 1, a: '류서목 (Always Smile)' }], sign: [{ i: 0, a: '김현국' }] },
   lat: 35.266587, lng: 129.084734

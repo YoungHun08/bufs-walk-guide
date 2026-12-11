@@ -89,9 +89,14 @@ export default function StampRally({ reduce, onPostcard, onVisible }) {
               <div className="relative w-full aspect-[4/3] md:aspect-[2/1] overflow-hidden bg-paper2">
                 <NoPhoto p={HELLO} noChip kvView={typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches ? HELLO.kv.featureNarrow : HELLO.kv.feature} />
               </div>
-              <figcaption className="pt-1.5 px-0.5 flex items-baseline justify-between gap-2 text-[10.5px] text-muted">
-                <span className="font-mincho font-extrabold text-ink text-[12px]" lang="ko">{HELLO.sign.replace(' ', '')}</span>
-                <span>{t(`カカオマップ ロードビュー（${HELLO.kv.date}）`, `카카오맵 로드뷰 (${HELLO.kv.dateKo})`)}</span>
+              {/* 写真では上の階の黄色い看板が先に目に入るので、探すのは 1 階の看板だと添える。出典と撮影時期はそのまま読めるように */}
+              <figcaption className="pt-2 px-0.5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+                <span className="font-mincho font-extrabold text-ink text-[13px] md:text-[14px] leading-snug">
+                  {lang === 'ko'
+                    ? <>1층의 ‘<span className="text-blue">헬로우삼겹살</span>’ 간판을 찾으세요.</>
+                    : <>目印は、1階の『<span lang="ko" className="ko text-blue">헬로우삼겹살</span>』の看板です。</>}
+                </span>
+                <span className="text-[10.5px] text-muted whitespace-nowrap">{t(`カカオマップ ロードビュー（${HELLO.kv.date}）`, `카카오맵 로드뷰 (${HELLO.kv.dateKo})`)}</span>
               </figcaption>
             </div>
             {/* 青い丸シール（写真の左上の角にかける） */}

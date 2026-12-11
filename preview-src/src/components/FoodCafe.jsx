@@ -6,7 +6,8 @@ import { InfoCard, Distances } from './Spread.jsx';
 import NoPhoto from './NoPhoto.jsx';
 import { IconRight, IconMap, IconHeartPlus, IconCheck, IconSign, IconX } from './Icons.jsx';
 import { ALL, KIND, kindIcon, noOf, straight, fmt } from '../data.js';
-import { loadPhotoList, photoSrc, pickBy } from '../google.js';
+import { loadPhotoList, photoSrc, pickBy, PHOTOS_ON } from '../google.js';
+import PaperName, { leadWithoutGloss } from './PaperName.jsx';
 import { useWalk } from '../walk.jsx';
 import { flyToTray } from '../fly.js';
 import { useNav } from '../nav.jsx';
@@ -54,6 +55,8 @@ function CardPhoto({ p, load, reduce, onSrc }) {
 
   // 写真がない・読み込めないときは、その場所の地図で
   if (!p.gpid || err) return <div className="relative w-full h-full"><NoPhoto p={p} failed={!!p.gpid} /></div>;
+  // ふだん（写真を読み込まない表示）は、白い PHOTO の代わりに看板の名前を置いた紙
+  if (!PHOTOS_ON) return <PaperName p={p} />;
   return (
     <div className="relative w-full h-full bg-paper2 overflow-hidden">
       {!set && <span className="absolute inset-0 grid place-items-center text-[12px] text-muted">{err ? t('写真を読み込めませんでした', '사진을 불러오지 못했어요') : load ? t('写真を読み込み中…', '사진을 불러오는 중…') : ''}</span>}
@@ -162,7 +165,7 @@ function Card(props) {
           {/* PC は場所が広いので、店の説明（出典のある文）を 3 行まで */}
           {!voiceInPhoto && !view && p.lead && (
             <p className="hidden md:block text-[13.5px] leading-[1.7] text-ink/80 mt-3">
-              <span className="line-clamp-3">{t(p.lead.ja, p.lead.ko)}</span></p>
+              <span className="line-clamp-3">{t(leadWithoutGloss(p, p.lead.ja, !PHOTOS_ON && !!p.gpid), p.lead.ko)}</span></p>
           )}
           <div className="md:mt-auto md:pt-5">
             {/* PC：南山駅・釜山外大からの直線距離 */}

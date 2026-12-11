@@ -5,7 +5,8 @@ import NoPhoto from './NoPhoto.jsx';
 import { DetailSheet } from './FoodCafe.jsx';
 import { IconMap, IconHeartPlus, IconCheck } from './Icons.jsx';
 import { ALL, KIND, kindIcon, noOf } from '../data.js';
-import { loadPhotoList, photoSrc, pickBy } from '../google.js';
+import { loadPhotoList, photoSrc, pickBy, PHOTOS_ON } from '../google.js';
+import PaperName from './PaperName.jsx';
 import { useWalk } from '../walk.jsx';
 import { flyToTray } from '../fly.js';
 import { useNav } from '../nav.jsx';
@@ -39,6 +40,7 @@ function SpotPhoto({ p, load, onSrc }) {
   const [, t] = useTT();
   if (!p.gpid) return <NoPhoto p={p} />;
   if (err) return <NoPhoto p={p} failed />;
+  if (!PHOTOS_ON) return <PaperName p={p} />;
   return (
     <>
       {!ph && <span className="absolute inset-0 grid place-items-center text-[12px] text-muted text-center">{err ? <span>{t('写真を読み込めませんでした', '사진을 불러오지 못했어요')}</span> : load ? <span className="animate-pulse">{t('写真を読み込み中…', '사진을 불러오는 중…')}</span> : ''}</span>}
