@@ -84,8 +84,8 @@ export default function StampRally({ reduce, onPostcard, onVisible }) {
           {/* 看板の文字：外の写真を読み込まなくても、いつも同じ形で見える（実際の看板の文字を活字で写したもの） */}
           <figure className="m-0 mt-4">
             <div aria-label={t('ハロー・サムギョプサルの看板の文字', '헬로우 삼겹살 간판 글자')} role="img"
-              className="relative grid place-items-center bg-[#3a3d42] border-[6px] border-[#ece9e2] outline outline-1 outline-ink/20 shadow-[0_14px_30px_-14px_rgba(0,0,0,.55)] px-4 py-[clamp(18px,2.6vw,34px)]">
-              <span lang="ko" className="ko font-extrabold text-white tracking-[.14em] leading-none text-[clamp(30px,4.2vw,58px)] whitespace-nowrap">{HELLO.sign.replace(' ', '')}</span>
+              className="relative grid place-items-center bg-[#3a3d42] border-[6px] border-[#ece9e2] outline outline-1 outline-ink/20 shadow-[0_14px_30px_-14px_rgba(0,0,0,.55)] px-4 py-[clamp(18px,2.6vw,34px)] md:py-[clamp(36px,5vw,72px)]">
+              <span lang="ko" className="ko font-extrabold text-white tracking-[.14em] leading-none text-[clamp(30px,4.6vw,64px)] whitespace-nowrap">{HELLO.sign.replace(' ', '')}</span>
             </div>
             <figcaption className="mt-1.5 text-[11px] text-muted">{t('店の看板の文字（現地ではこの文字を探してください）', '가게 간판 글자')}</figcaption>
           </figure>
