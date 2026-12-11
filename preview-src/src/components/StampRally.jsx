@@ -86,7 +86,7 @@ export default function StampRally({ reduce, onPostcard, onVisible }) {
             <div className="relative bg-white p-2 md:p-2.5 pb-2 shadow-[0_18px_36px_-18px_rgba(0,0,0,.55)]" style={{ transform: 'rotate(-1.2deg)' }}>
               <span aria-hidden className="absolute -top-3 left-[18%] w-20 h-6 bg-[#e9dcc0]/85 shadow-sm z-10" style={{ transform: 'rotate(-5deg)' }} />
               <span aria-hidden className="absolute -top-3 right-[14%] w-16 h-6 bg-[#e9dcc0]/85 shadow-sm z-10" style={{ transform: 'rotate(4deg)' }} />
-              <div className="relative w-full aspect-[4/3] md:aspect-[16/9] overflow-hidden bg-paper2">
+              <div className="relative w-full aspect-[4/3] md:aspect-[2/1] overflow-hidden bg-paper2">
                 <NoPhoto p={HELLO} noChip kvView={typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches ? HELLO.kv.featureNarrow : HELLO.kv.feature} />
               </div>
               <figcaption className="pt-1.5 px-0.5 flex items-baseline justify-between gap-2 text-[10.5px] text-muted">
@@ -109,7 +109,7 @@ export default function StampRally({ reduce, onPostcard, onVisible }) {
               </h2>
               {/* 学生の声（本人の言葉そのまま） */}
               <blockquote className="relative m-0 mt-3">
-                <span aria-hidden className="absolute -left-1 -top-4 font-mincho font-extrabold text-blue/25 text-[56px] leading-none select-none">“</span>
+                <span aria-hidden className="absolute -left-2 -top-6 font-mincho font-extrabold text-blue/20 text-[72px] leading-none select-none">“</span>
                 <p className="relative font-mincho font-extrabold text-[clamp(17px,1.6vw,22px)] leading-[1.55]">{lang === 'ko' ? HELLO.quote.ko : HELLO.quote.ja.split(/(?<=、)/).map((x, k) => <span key={k} className="inline-block">{x}</span>)}</p>
                 <footer className="text-[11px] text-muted mt-1">— {t(HELLO.who.ja, HELLO.who.ko)}</footer>
               </blockquote>
