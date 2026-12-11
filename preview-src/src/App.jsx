@@ -83,7 +83,7 @@ function Inner() {
           {/* 名所：散歩の写真帖（1 か所ずつ横にめくる） */}
           <Spots onMap={openMap} reduce={reduce} />
         </section>
-        {/* 読みもの：人と看板の話（めくれる本） */}
+        {/* 読みもの：留学生に聞いた話（めくれる本） */}
         <Hero onMap={openMap} reduce={reduce} onVisible={setBookVis} />
       </main>
       <footer className="border-t border-rule">
@@ -101,7 +101,7 @@ function Inner() {
             </div>
             <div>
               <dt className="font-bold text-ink">店の外観・通り — カカオマップ ロードビュー<span lang="ko" className="ko font-normal text-muted"> · 가게 외관·거리 — 카카오맵 로드뷰</span></dt>
-              <dd className="m-0 mt-1">ハロー・サムギョプサル（表紙の特集・カード・読みものの看板）と南山路は、カカオマップ API で表示しているロードビュー（2025年11月撮影）です。著作権表示（kakao, KnWorks）は画面の中に出しています。<span lang="ko" className="ko block">헬로우 삼겹살(표지 특집·카드·읽을거리 간판)과 남산로는 카카오맵 API로 보여 주는 로드뷰(2025년 11월 촬영)예요. 저작권 표시(kakao, KnWorks)는 화면 안에 나와요.</span></dd>
+              <dd className="m-0 mt-1">ハロー・サムギョプサル（表紙の特集・カード）と南山路は、カカオマップ API で表示しているロードビュー（2025年11月撮影）です。著作権表示（kakao, KnWorks）は画面の中に出しています。<span lang="ko" className="ko block">헬로우 삼겹살(표지 특집·카드)과 남산로는 카카오맵 API로 보여 주는 로드뷰(2025년 11월 촬영)예요. 저작권 표시(kakao, KnWorks)는 화면 안에 나와요.</span></dd>
             </div>
             <div>
               <dt className="font-bold text-ink">地図 — Google マップ<span lang="ko" className="ko font-normal text-muted"> · 지도 — 구글 지도</span></dt>

@@ -88,14 +88,14 @@ function CoverFront() {
       <span aria-hidden className="block h-px bg-ink mt-2" />
       {/* 特集の見出し（雑誌の表紙の「コピー」） */}
       <div className="mt-1.5 flex items-baseline justify-between gap-2 text-[10.5px]">
-        <span className="font-bold"><span className="bg-ink text-paper px-1.5 py-px mr-1.5 tracking-[.15em]">読みもの</span>人と看板の話</span>
+        <span className="font-bold"><span className="bg-ink text-paper px-1.5 py-px mr-1.5 tracking-[.15em]">読みもの</span>留学生に聞きました</span>
         <span className="text-muted tracking-[.1em]">日本語 · <span lang="ko" className="ko">한국어</span></span>
       </div>
 
       <div className="relative flex-1 min-h-0 grid grid-cols-[auto_1fr] gap-[6%] mt-[6%]">
         {/* 縦書きのタイトル */}
         <h2 className="font-mincho font-extrabold leading-[.95] text-[clamp(58px,7.4vw,104px)] [writing-mode:vertical-rl] tracking-[.06em] select-none">寄り道</h2>
-        {/* 活字の組み：この本に入っている 2 つの読みもの */}
+        {/* 活字の組み：この本の読みもの */}
         <div className="flex flex-col min-h-0 pt-1">
           <p className="font-mincho font-extrabold leading-none text-[clamp(34px,3.6vw,52px)]">読みもの</p>
           <p lang="ko" className="ko text-[11px] text-muted mt-1">읽을거리</p>
@@ -115,7 +115,7 @@ function CoverFront() {
 
       {/* 下：この号の中身 */}
       <div className="mt-[6%] pt-[4%] border-t border-ink/20 flex items-end justify-between gap-3">
-        <p className="text-[10.5px] font-bold leading-snug">留学生に聞いた話と、看板の読み方。<span lang="ko" className="ko block font-normal text-muted">유학생에게 들은 이야기와 간판 읽는 법.</span></p>
+        <p className="text-[10.5px] font-bold leading-snug">釜山外大の留学生に聞いた、行きつけの話。<span lang="ko" className="ko block font-normal text-muted">부산외대 유학생에게 들은 단골집 이야기.</span></p>
         <span className="shrink-0 w-[60px] h-[60px] rounded-full bg-blue text-white grid place-items-center text-[11px] font-bold leading-tight text-center shadow-[0_6px_14px_-6px_rgba(0,0,0,.55)] rotate-[-10deg] transition-transform duration-300 group-hover:rotate-[4deg] group-hover:scale-110">めくる<br /><span lang="ko" className="ko font-normal text-[9.5px]">넘기기</span></span>
       </div>
     </div>
@@ -123,10 +123,9 @@ function CoverFront() {
 }
 
 // ================= 読みもの：2 つの見開き =================
-// 場所の情報（地図・距離・おすすめの理由）は「街をのぞく」のカードだけに載せる。ここでは人と看板の話だけ。
+// 場所の情報（地図・距離・おすすめの理由）は「街をのぞく」のカードだけに載せる。ここでは留学生に聞いた話だけ。
 export const ARTICLES = [
   { id: 'a1', ja: '留学生の行きつけ', ko: '유학생의 단골집' },
-  { id: 'a2', ja: '看板の『삼겹살』を探してみよう', ko: '간판에서 ‘삼겹살’ 찾기' },
 ];
 
 function Page({ no, cont, children }) {
@@ -184,53 +183,6 @@ function A1Right() {
   );
 }
 
-// 2-左：実際の看板（カカオマップのロードビューを看板に寄せて見せる。写真の API は使わない）
-function A2Left() {
-  return (
-    <Page no="02">
-      <h3 className="m-0 font-mincho font-extrabold text-[clamp(18px,1.9vw,26px)] leading-tight"><span className="inline-block">看板の『<span lang="ko" className="ko">삼겹살</span>』を</span><span className="inline-block">探してみよう</span></h3>
-      <p lang="ko" className="ko text-[12px] font-bold text-muted mt-0.5">간판에서 ‘삼겹살’ 찾기</p>
-      <div className="relative mt-[5%] w-full flex-1 min-h-[90px] max-h-[48%] overflow-hidden bg-paper2">
-        <NoPhoto p={HELLO} bare kvView={HELLO.kv.sign} />
-      </div>
-      <p className="mt-1 text-[10px] text-muted leading-snug">{HELLO.sign}の看板 · カカオマップ ロードビュー（2025年11月）<span lang="ko" className="ko"> · 카카오맵 로드뷰</span></p>
-      <p className="mt-[5%] text-[13px] leading-[1.75]">ハングルが読めなくても大丈夫。文字の形を覚えれば、看板から見つけられます。
-        <span lang="ko" className="ko block text-[11.5px] text-muted leading-snug mt-0.5">한글을 못 읽어도 괜찮아요. 글자 모양을 기억하면 간판에서 찾을 수 있어요.</span></p>
-    </Page>
-  );
-}
-
-// 2-右：3 文字を見くらべる
-const SYL = [
-  { k: '삼', ja: 'サム', m: '3' },
-  { k: '겹', ja: 'ギョプ', m: '重なり' },
-  { k: '살', ja: 'サル', m: '肉' },
-];
-function A2Right() {
-  return (
-    <Page no="02" cont>
-      {/* 看板の文字を、そのまま大きく並べる（헬로우 ＋ 삼・겹・살） */}
-      <div className="grid grid-cols-[auto_1px_repeat(3,minmax(0,1fr))] items-end gap-x-[3%]">
-        <div className="text-center">
-          <p lang="ko" className="ko font-bold text-[clamp(16px,1.6vw,22px)] text-ink/45 leading-none">헬로우</p>
-          <p className="text-[10px] text-muted mt-1">ハロー</p>
-        </div>
-        <span aria-hidden className="self-stretch bg-ink/20" />
-        {SYL.map(x => (
-          <div key={x.k} className="text-center">
-            <p lang="ko" className="ko font-extrabold text-[clamp(34px,3.6vw,52px)] leading-none text-blue">{x.k}</p>
-            <p className="text-[12px] font-bold mt-1">{x.ja}</p>
-            <p className="text-[10.5px] text-muted">{x.m}</p>
-          </div>
-        ))}
-      </div>
-      <p className="mt-[6%] text-[13px] leading-[1.75]">「3枚に重なった肉」で、豚バラ肉のこと。看板にこの3文字があれば、サムギョプサルの店です。
-        <span lang="ko" className="ko block text-[11.5px] text-muted leading-snug mt-0.5">‘세 겹으로 된 고기’, 돼지 뱃살이에요. 간판에 이 세 글자가 있으면 삼겹살집이에요.</span></p>
-      <ToCard id={HELLO.id} className="mt-auto" />
-    </Page>
-  );
-}
-
 // 裏表紙
 function BackCover() {
   return (
@@ -245,13 +197,11 @@ function BackCover() {
 // ================= 本 =================
 // ページの並び：0 表紙の裏（目次・ひとこと）, 1〜10 場所（No.01〜10）, 11 おわり
 // ページの並び：読みもの 01（左・右）、読みもの 02（左・右）。PC は 2 つの見開き、スマホは 4 ページ
-const PAGES = ['a1l', 'a1r', 'a2l', 'a2r'];
+const PAGES = ['a1l', 'a1r'];
 // ページの呼び名（右の「いま読んでいるページ」「次のページ」に使う）
 const pageLabel = id => ({
   a1l: { no: '01', ja: '留学生の行きつけ', ko: '유학생의 단골집' },
   a1r: { no: '01', ja: '韓国語をはじめたころ', ko: '한국어를 시작했을 무렵' },
-  a2l: { no: '02', ja: '看板の『삼겹살』を探してみよう', ko: '간판에서 ‘삼겹살’ 찾기' },
-  a2r: { no: '02', ja: '『삼겹살』の 3 文字', ko: '‘삼겹살’ 세 글자' },
 }[id] || { ja: '', ko: '' });
 
 export default function Hero({ onMap, reduce, onVisible }) {
@@ -365,8 +315,6 @@ export default function Hero({ onMap, reduce, onVisible }) {
     if (!id) return null;
     if (id === 'a1l') return <A1Left />;
     if (id === 'a1r') return <A1Right />;
-    if (id === 'a2l') return <A2Left />;
-    if (id === 'a2r') return <A2Right />;
     if (id === 'back') return <BackCover />;
     const p = ALL.find(x => x.id === id);
     return <PlacePage key={p.id} p={p} onMap={onMap} reduce={reduce} pc={!mobile} />;
@@ -496,8 +444,8 @@ export default function Hero({ onMap, reduce, onVisible }) {
               </div>
             );
           })() : <>
-            <p className="text-[15px] leading-[1.9]">留学生に聞いた話と、看板の読み方。ページをめくって読む、2 つの読みものです。
-              <span lang="ko" className="ko block text-muted text-[12.5px] leading-[1.7] mt-1">유학생에게 들은 이야기와 간판 읽는 법. 페이지를 넘기며 읽는 읽을거리 두 편이에요.</span></p>
+            <p className="text-[15px] leading-[1.9]">釜山外大の日本人留学生に、よく行くお店と、韓国語をはじめたころの話を聞きました。
+              <span lang="ko" className="ko block text-muted text-[12.5px] leading-[1.7] mt-1">부산외대 일본인 유학생에게 자주 가는 가게와 한국어를 시작했을 무렵의 이야기를 들었어요.</span></p>
             <ol className="mt-4 flex flex-col gap-1.5 text-[13px]">
               {ARTICLES.map((a, i) => <li key={a.id} className="flex gap-2"><span className="font-mincho font-extrabold text-blue">{String(i + 1).padStart(2, '0')}</span><span><span className="font-bold">{a.ja}</span><span lang="ko" className="ko block text-[11px] text-muted">{a.ko}</span></span></li>)}
             </ol>
