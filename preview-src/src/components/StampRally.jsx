@@ -109,8 +109,7 @@ export default function StampRally({ reduce, onPostcard, onVisible }) {
               </h2>
               {/* 学生の声（本人の言葉そのまま） */}
               <blockquote className="relative m-0 mt-3">
-                <span aria-hidden className="absolute -left-2 -top-6 font-mincho font-extrabold text-blue/20 text-[72px] leading-none select-none">“</span>
-                <p className="relative font-mincho font-extrabold text-[clamp(17px,1.6vw,22px)] leading-[1.55]">{lang === 'ko' ? HELLO.quote.ko : HELLO.quote.ja.split(/(?<=、)/).map((x, k) => <span key={k} className="inline-block">{x}</span>)}</p>
+                                <p className="relative font-mincho font-extrabold text-[clamp(17px,1.6vw,22px)] leading-[1.55]"><span className="text-blue">“</span>{lang === 'ko' ? HELLO.quote.ko : HELLO.quote.ja.split(/(?<=、)/).map((x, k) => <span key={k} className="inline-block">{x}</span>)}<span className="text-blue">”</span></p>
                 <footer className="text-[11px] text-muted mt-1">— {t(HELLO.who.ja, HELLO.who.ko)}</footer>
               </blockquote>
             </div>
