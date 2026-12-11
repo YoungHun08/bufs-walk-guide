@@ -100,8 +100,8 @@ export default function StampRally({ reduce, onPostcard, onVisible }) {
             </span>
           </figure>
           {/* 名前と、学生の声 */}
-          <div className="mt-5 md:mt-6 grid grid-cols-[auto_1fr] gap-x-4 md:gap-x-5 items-start">
-            <span aria-hidden className="font-mincho font-extrabold leading-[.8] text-[40px] md:text-[clamp(52px,5.4vw,78px)] text-transparent [-webkit-text-stroke:1.5px_#1f4fd6]">01</span>
+          <div className="mt-5 md:mt-6 grid md:grid-cols-[auto_1fr] gap-x-5 items-start">
+            <span aria-hidden className="hidden md:block font-mincho font-extrabold leading-[.8] text-[clamp(52px,5.4vw,78px)] text-transparent [-webkit-text-stroke:1.5px_#1f4fd6]">01</span>
             <div className="min-w-0">
               <h2 id="feature-title" className="m-0">
                 {lang === 'ko' ? <span className="block font-mincho font-extrabold text-[clamp(22px,2.3vw,32px)] leading-tight">{HELLO.sign}</span> : <JaName text={HELLO.reading} className="block font-mincho font-extrabold text-[clamp(22px,2.3vw,32px)] leading-tight" />}
