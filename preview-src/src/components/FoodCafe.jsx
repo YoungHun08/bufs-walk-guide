@@ -47,7 +47,9 @@ function CardPhoto({ p, load, reduce, onSrc }) {
     const to = sign ? 'inset(0% 0% 0% 0%)' : 'inset(0% 0% 0% 100%)';
     if (reduce) gsap.set(el, { clipPath: to }); else gsap.to(el, { clipPath: to, duration: 0.6, ease: 'power3.inOut' });
   }, [sign]);
-  const cur = sign && set?.sign ? set.sign : set?.main;
+  // 看板の写真は、料理の写真と別の本物の写真があるときだけ（仮の白い写真のときは切り替えを出さない）
+  const hasSign = !!(set?.sign && !set.sign.blank && set.sign.name !== set.main?.name);
+  const cur = sign && hasSign ? set.sign : set?.main;
   const [, t] = useTT();
 
   // 写真がない・読み込めないときは、その場所の地図で
@@ -56,10 +58,10 @@ function CardPhoto({ p, load, reduce, onSrc }) {
     <div className="relative w-full h-full bg-paper2 overflow-hidden">
       {!set && <span className="absolute inset-0 grid place-items-center text-[12px] text-muted">{err ? t('写真を読み込めませんでした', '사진을 불러오지 못했어요') : load ? t('写真を読み込み中…', '사진을 불러오는 중…') : ''}</span>}
       {set?.main && <img src={photoSrc(set.main, 1100)} alt="" draggable="false" className="absolute inset-0 w-full h-full object-cover" />}
-      {set?.sign && <div ref={signRef} className="absolute inset-0" style={{ clipPath: 'inset(0% 0% 0% 100%)' }}><img src={photoSrc(set.sign, 1100)} alt="" draggable="false" className="w-full h-full object-cover" /></div>}
+      {hasSign && <div ref={signRef} className="absolute inset-0" style={{ clipPath: 'inset(0% 0% 0% 100%)' }}><img src={photoSrc(set.sign, 1100)} alt="" draggable="false" className="w-full h-full object-cover" /></div>}
       {cur && <span aria-hidden className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-black/50 to-transparent" />}
       {cur && <div className="absolute inset-x-0 bottom-0 px-3 py-2"><Credit authors={cur.authors} dark /></div>}
-      {set?.sign && (
+      {hasSign && (
         <button type="button" onClick={() => setSign(!sign)} aria-pressed={sign}
           className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-paper/95 pl-2.5 pr-3.5 min-h-[44px] shadow-paper hover:bg-white">
           <IconSign className="w-4 h-4" />

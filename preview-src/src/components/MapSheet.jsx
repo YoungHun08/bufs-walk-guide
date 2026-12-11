@@ -103,13 +103,18 @@ export default function MapSheet({ mode, onClose, onGoto, reduce }) {
     return () => { alive = false; off(); window.removeEventListener('keydown', k); };
   }, []);
 
+  // 分類を変えたら、その分類に入らない場所の選択（ピンの強調と説明）は外す
+  useEffect(() => {
+    if (selected && !visible(byId(selected))) setSelected(null);
+  }, [filter]);
+
   // ピンの表示・強調を更新し、選んだ場所の説明を開く
   useEffect(() => {
     const { g, map, info, markers } = st.current;
     if (!map) return;
     ALL.forEach(p => {
       const m = markers[p.id];
-      const show = visible(p) || p.id === selected;
+      const show = visible(p);
       if (show && !m.getMap()) m.setMap(map);
       if (!show && m.getMap()) m.setMap(null);
       m.setHtml(pinHtml(p, { active: p.id === selected, order: filter === 'walk' ? walk.indexOf(p.id) + 1 || null : null }));

@@ -74,15 +74,17 @@ function FoodSignStage({ p, reduce, onMainSrc }) {
     gsap.to(el, { clipPath: to, duration: 0.7, ease: 'power3.inOut' });
   }, [sign, reduce, set]);
   useEffect(() => { if (set?.main) onMainSrc(photoSrc(set.main, 300)); }, [set]);
-  const cur = sign && set?.sign ? set.sign : set?.main;
+  // 看板の写真は、料理の写真と別の本物の写真があるときだけ（仮の白い写真のときは切り替えを出さない）
+  const hasSign = !!(set?.sign && !set.sign.blank && set.sign.name !== set.main?.name);
+  const cur = sign && hasSign ? set.sign : set?.main;
   return (
     <div ref={ref} className="relative overflow-hidden bg-ink aspect-[4/5] md:aspect-[5/4]">
       {status !== 'ok' && <Loading status={status} />}
       {set?.main && <div className="absolute inset-0"><Img ph={set.main} /></div>}
-      {set?.sign && <div ref={signRef} className="absolute inset-0" style={{ clipPath: 'inset(0% 0% 0% 100%)' }} aria-hidden={!sign}><Img ph={set.sign} /></div>}
+      {hasSign && <div ref={signRef} className="absolute inset-0" style={{ clipPath: 'inset(0% 0% 0% 100%)' }} aria-hidden={!sign}><Img ph={set.sign} /></div>}
       <Shade />
       <NamePlate p={p} />
-      {set?.sign && (
+      {hasSign && (
         <button type="button" onClick={() => setSign(!sign)} aria-pressed={sign}
           className="absolute right-3 top-3 z-30 inline-flex items-center gap-2 rounded-full bg-paper/95 pl-3 pr-4 min-h-[48px] shadow-paper hover:bg-white">
           <IconSign className="w-5 h-5" />

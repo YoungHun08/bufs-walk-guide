@@ -149,12 +149,14 @@ export function SlideControls({ cur, n, onPrev, onNext, onDot, prevLabel = '前�
           {pad(cur + 1)} <span className="text-muted font-normal">/</span> {pad(n)}
         </span>
         <button type="button" onClick={onNext} disabled={cur === n - 1} aria-label={nextLabel}
-          className="w-11 h-11 grid place-items-center rounded-full border border-ink/20 bg-paper hover:border-ink disabled:opacity-30 disabled:hover:border-ink/20 transition-opacity"><IconRight className="w-5 h-5" /></button>
+          className={`${next ? 'max-md:hidden' : ''} w-11 h-11 grid place-items-center rounded-full border border-ink/20 bg-paper hover:border-ink disabled:opacity-30 disabled:hover:border-ink/20 transition-opacity`}><IconRight className="w-5 h-5" /></button>
       </div>
-      {/* 次に何が来るか：次の場所の名前（押しても次へ進む） */}
+      {/* 次の場所の名前。スマホでは右の矢印とひとつにまとめた「次へ」ボタン（枠つき）、PC では矢印のとなりの文字 */}
       {next && (
-        <button type="button" onClick={onNext} className="group min-w-0 text-left leading-tight min-h-[44px] pr-1" aria-label={lang === 'ko' ? `다음은 ${next.ko}` : `次は${next.ja}`}>
-          <span className="block text-[13px] md:text-[14px] font-bold [word-break:keep-all]">{lang === 'ko' ? '다음은 ' : '次は'}<span className="font-mincho font-extrabold mx-0.5">{lang === 'ko' ? next.ko : next.ja}</span><span className="inline-block transition-transform group-hover:translate-x-0.5">→</span></span>
+        <button type="button" onClick={onNext} aria-label={lang === 'ko' ? `다음은 ${next.ko}` : `次は${next.ja}`}
+          className="group min-w-0 max-md:flex-1 max-md:flex max-md:items-center max-md:justify-between max-md:gap-2 max-md:rounded-full max-md:border max-md:border-ink/25 max-md:bg-paper max-md:pl-4 max-md:pr-3 max-md:py-1.5 text-left leading-tight min-h-[44px] md:pr-1">
+          <span className="min-w-0 block text-[13px] md:text-[14px] font-bold [word-break:keep-all] [overflow-wrap:anywhere]">{lang === 'ko' ? '다음은 ' : '次は'}<span className="font-mincho font-extrabold mx-0.5">{lang === 'ko' ? next.ko : next.ja}</span><span className="hidden md:inline-block transition-transform group-hover:translate-x-0.5">→</span></span>
+          <IconRight className="md:hidden shrink-0 w-5 h-5" />
         </button>
       )}
       <span className="hidden lg:flex gap-1.5" aria-hidden>
