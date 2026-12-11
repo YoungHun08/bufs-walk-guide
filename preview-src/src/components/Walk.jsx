@@ -4,7 +4,7 @@ import { Flip } from 'gsap/Flip';
 import Bi from './Bi.jsx';
 import Credit from './Credit.jsx';
 import { IconLeft, IconRight, IconX, IconMap, IconExt, IconStamp } from './Icons.jsx';
-import { byId, noOf, routeUrl, KIND, kindIcon } from '../data.js';
+import { byId, noOf, routeUrl, placeUrl, KIND, kindIcon } from '../data.js';
 import NoPhoto from './NoPhoto.jsx';
 import JaName from './JaName.jsx';
 import { loadPhotoList, photoSrc, pickBy } from '../google.js';
@@ -163,13 +163,17 @@ export function Postcard({ onClose, onMapWalk, onGoto, reduce }) {
               <button type="button" onClick={onMapWalk} className="inline-flex items-center justify-center gap-2 rounded-full bg-ink text-paper min-h-[52px] px-5 hover:bg-blue">
                 <IconMap className="w-5 h-5" /><Bi ja="選んだ場所を地図で見る" ko="고른 곳 지도에서 보기" className="text-[14px] font-bold leading-tight text-left" />
               </button>
+              {/* 歩く道順はカカオマップ（Google マップは韓国では徒歩の道案内に対応していない）。1 か所だけなら Google マップのお店のページも */}
               <a href={routeUrl(list)} target="_blank" rel="noopener" className="inline-flex items-center justify-center gap-2 rounded-full border border-ink/25 min-h-[52px] px-5 hover:border-ink">
-                {/* 1 か所だけ：Google マップでその場所を開く ／ 2 か所以上：選んだ順の道案内を開く */}
-                {list.length === 1
-                  ? <Bi ja="Google マップで場所を見る" ko="구글 지도에서 위치 보기" className="text-[13px] font-bold leading-tight text-left" />
-                  : <Bi ja="実際の道順は Google マップで" ko="실제 길 안내는 구글 지도에서" className="text-[13px] font-bold leading-tight text-left" />}
+                <Bi ja={list.length === 1 ? 'カカオマップで道順を見る' : '歩く道順をカカオマップで見る'} ko={list.length === 1 ? '카카오맵에서 길 찾기' : '걷는 길 안내는 카카오맵에서'} className="text-[13px] font-bold leading-tight text-left" />
                 <IconExt className="w-4 h-4" />
               </a>
+              {list.length === 1 && (
+                <a href={placeUrl(list[0])} target="_blank" rel="noopener" className="inline-flex items-center justify-center gap-2 rounded-full border border-ink/25 min-h-[52px] px-5 hover:border-ink">
+                  <Bi ja="Google マップでお店を見る" ko="구글 지도에서 가게 보기" className="text-[13px] font-bold leading-tight text-left" />
+                  <IconExt className="w-4 h-4" />
+                </a>
+              )}
             </div>
           ) : (
             <p className="mt-5 text-[15px] leading-relaxed">{t('気になる場所で「行きたい」を押すと、ここに集まります。', '마음에 드는 곳에서 ‘가고 싶어요’를 누르면 여기에 모여요.')}</p>

@@ -204,9 +204,19 @@ export const byId = id => ALL.find(p => p.id === id);
 export const noOf = p => String(p.no).padStart(2, '0');
 
 // 実際の道は Google マップで（このサイトでは所要時間を出さない）
+// Google マップ：その場所の「お店のページ」を開く（座標ではなく Google の場所 ID で。名前・住所・写真がそろって出る）
+// Google マップに載っていない店（ハロー・サムギョプサルは南山洞の店が Google マップになく、名前で探すと別の支店が出る）は、
+// 名前では探さず、その場所の座標にピンを立てる。
+export const placeUrl = p => {
+  const enc = encodeURIComponent;
+  if (p.gpid) return `https://www.google.com/maps/search/?api=1&query=${enc(p.sign)}&query_place_id=${p.gpid}`;
+  return `https://www.google.com/maps/search/?api=1&query=${enc(`${p.lat},${p.lng}`)}`;
+};
+// 歩く道順：Google マップは韓国では徒歩の道案内ができない（2026年12月に確認）ので、カカオマップの徒歩ルートで開く。
+// 選んだ順に、出発 → 経由 → 到着。6 か所まで（確かめた数）。
 export const routeUrl = list => {
-  const q = p => encodeURIComponent(`${p.lat},${p.lng}`);
-  if (list.length === 1) return `https://www.google.com/maps/search/?api=1&query=${q(list[0])}`;
-  const mids = list.slice(1, -1).map(q).join('%7C');
-  return `https://www.google.com/maps/dir/?api=1&origin=${q(list[0])}&destination=${q(list[list.length - 1])}${mids ? `&waypoints=${mids}` : ''}`;
+  const pt = p => `${encodeURIComponent(p.sign)},${p.lat},${p.lng}`;
+  const l = list.slice(0, 6);
+  if (l.length === 1) return `https://map.kakao.com/link/to/${pt(l[0])}`;
+  return `https://map.kakao.com/link/by/walk/${l.map(pt).join('/')}`;
 };

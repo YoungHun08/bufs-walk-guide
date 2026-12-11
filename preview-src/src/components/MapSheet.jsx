@@ -225,7 +225,7 @@ export default function MapSheet({ mode, onClose, onGoto, reduce }) {
           </button>
           {mode.walk && walkList.length > 0 && (
             <a href={routeUrl(walkList)} target="_blank" rel="noopener" className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-ink/25 min-h-[56px] px-4 hover:border-ink">
-              <Bi ja="道順" ko="길 안내" className="text-[13px] font-bold leading-tight" /><IconExt className="w-4 h-4" />
+              <Bi ja="歩く道順（カカオマップ）" ko="걷는 길 안내 (카카오맵)" className="text-[13px] font-bold leading-tight" /><IconExt className="w-4 h-4" />
             </a>
           )}
         </div>

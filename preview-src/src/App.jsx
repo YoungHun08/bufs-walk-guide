@@ -143,7 +143,7 @@ function Inner() {
             </div>
             <div>
               <dt className="font-bold text-ink">{t('地図 — Google マップ', '지도 — 구글 지도')}</dt>
-              <dd className="m-0 mt-1">{t('Google Maps Platform を使っています。', 'Google Maps Platform을 사용해요.')} <a className="underline" href="https://maps.google.com/help/terms_maps/" target="_blank" rel="noopener">{t('Google マップ利用規約', '구글 지도 이용약관')}</a> · <a className="underline" href="https://policies.google.com/privacy" target="_blank" rel="noopener">{t('Google プライバシーポリシー', '구글 개인정보처리방침')}</a></dd>
+              <dd className="m-0 mt-1">{t('Google Maps Platform を使っています。歩く道順は、韓国の徒歩ルートに対応しているカカオマップで開きます（Google マップは韓国では徒歩の道案内ができないため）。', 'Google Maps Platform을 사용해요. 걷는 길 안내는 한국 도보 경로를 지원하는 카카오맵으로 열어요 (구글 지도는 한국에서 도보 길 안내가 되지 않아서).')} <a className="underline" href="https://maps.google.com/help/terms_maps/" target="_blank" rel="noopener">{t('Google マップ利用規約', '구글 지도 이용약관')}</a> · <a className="underline" href="https://policies.google.com/privacy" target="_blank" rel="noopener">{t('Google プライバシーポリシー', '구글 개인정보처리방침')}</a></dd>
             </div>
             <div>
               <dt className="font-bold text-ink">{t('載せていないもの・距離', '싣지 않은 것·거리')}</dt>
