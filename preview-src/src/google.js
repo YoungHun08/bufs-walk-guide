@@ -15,7 +15,7 @@ export function loadMaps() {
       const cb = '__ydMapsReady';
       window[cb] = () => resolve(window.google.maps);
       const s = document.createElement('script');
-      s.src = `https://maps.googleapis.com/maps/api/js?key=${GOOGLE_KEY}&v=weekly&language=ja&region=KR&callback=${cb}&loading=async`;
+      s.src = `https://maps.googleapis.com/maps/api/js?key=${GOOGLE_KEY}&v=weekly&language=${document.documentElement.lang === 'ko' ? 'ko' : 'ja'}&region=KR&callback=${cb}&loading=async`;
       s.async = true;
       s.onerror = () => reject(new Error('load'));
       document.head.appendChild(s);
