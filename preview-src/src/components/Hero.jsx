@@ -200,7 +200,7 @@ function A2Left() {
   );
 }
 
-// 2-右：3 文字を見くらべる ＋ メニューを指さして、ひとこと
+// 2-右：3 文字を見くらべる
 const SYL = [
   { k: '삼', ja: 'サム', m: '3' },
   { k: '겹', ja: 'ギョプ', m: '重なり' },
@@ -226,11 +226,6 @@ function A2Right() {
       </div>
       <p className="mt-[6%] text-[13px] leading-[1.75]">「3枚に重なった肉」で、豚バラ肉のこと。看板にこの3文字があれば、サムギョプサルの店です。
         <span lang="ko" className="ko block text-[11.5px] text-muted leading-snug mt-0.5">‘세 겹으로 된 고기’, 돼지 뱃살이에요. 간판에 이 세 글자가 있으면 삼겹살집이에요.</span></p>
-      <div className="mt-[6%] bg-[#f8f4ec] border border-ink/15 px-[5%] py-[4%]">
-        <p className="text-[11.5px] font-bold">メニューを指さして、ひとこと。<span lang="ko" className="ko font-normal text-muted ml-1.5">메뉴판을 가리키며 한마디</span></p>
-        <p lang="ko" className="ko font-extrabold text-[clamp(22px,2.2vw,30px)] leading-tight mt-1.5">이걸로 주세요.</p>
-        <p className="text-[12.5px] mt-0.5">これをお願いします。</p>
-      </div>
       <ToCard id={HELLO.id} className="mt-auto" />
     </Page>
   );
@@ -256,7 +251,7 @@ const pageLabel = id => ({
   a1l: { no: '01', ja: '留学生の行きつけ', ko: '유학생의 단골집' },
   a1r: { no: '01', ja: '韓国語をはじめたころ', ko: '한국어를 시작했을 무렵' },
   a2l: { no: '02', ja: '看板の『삼겹살』を探してみよう', ko: '간판에서 ‘삼겹살’ 찾기' },
-  a2r: { no: '02', ja: 'メニューを指さして、ひとこと', ko: '메뉴판을 가리키며 한마디' },
+  a2r: { no: '02', ja: '『삼겹살』の 3 文字', ko: '‘삼겹살’ 세 글자' },
 }[id] || { ja: '', ko: '' });
 
 export default function Hero({ onMap, reduce, onVisible }) {
