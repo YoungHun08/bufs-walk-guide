@@ -162,7 +162,7 @@ export function Postcard({ onClose, onMapWalk, onGoto, reduce }) {
         className="yd-postcard relative w-full md:max-w-[1000px] max-h-[94vh] overflow-y-auto bg-[#fbf8f1] outline-none rounded-t-2xl md:rounded-none">
         {/* 消印：スマホでも見えるよう、切手の右上にかかる位置に押す */}
         {list.length > 0 && (
-          <div ref={mark} className="yd-postmark absolute z-10 right-[66px] top-2.5 md:right-[96px] md:top-8 pointer-events-none" aria-hidden>
+          <div ref={mark} className="yd-postmark absolute z-10 right-[64px] top-0 md:right-[96px] md:top-8 pointer-events-none" aria-hidden>
             <span>寄り道</span><b>{date}</b><span>BUFS · 南山洞</span>
           </div>
         )}
@@ -173,7 +173,7 @@ export function Postcard({ onClose, onMapWalk, onGoto, reduce }) {
             {/* 見出し：いま何か所選んでいるか ＋ 17 か所ぶんのスタンプ */}
             <h2 className="m-0 font-mincho font-extrabold text-[clamp(22px,2.4vw,30px)] leading-tight pr-12">行きたい場所 <span className="text-blue">{list.length}</span>件
               <span lang="ko" className="ko block font-sans font-bold text-muted text-[13px] mt-0.5">가고 싶은 곳 {list.length}곳</span></h2>
-            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <div className="mt-5 md:mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5">
               <StampRow walk={walk} reduce={reduce} />
               <span className="text-[11px] font-bold text-muted">スタンプ {list.length} / {ALL.length}<span lang="ko" className="ko font-normal"> · 도장</span></span>
             </div>
