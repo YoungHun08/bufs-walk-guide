@@ -4,10 +4,11 @@ import { Flip } from 'gsap/Flip';
 import Bi from './Bi.jsx';
 import Credit from './Credit.jsx';
 import { IconLeft, IconRight, IconX, IconMap, IconExt, IconStamp } from './Icons.jsx';
-import { byId, noOf, routeUrl, KIND, kindIcon } from '../data.js';
+import { byId, noOf, routeUrl, placeUrl, KIND, kindIcon, ROUTE_MAX } from '../data.js';
+import PaperName from './PaperName.jsx';
 import NoPhoto from './NoPhoto.jsx';
 import JaName from './JaName.jsx';
-import { loadPhotoList, photoSrc, pickBy } from '../google.js';
+import { loadPhotoList, photoSrc, pickBy, PHOTOS_ON } from '../google.js';
 import { useWalk } from '../walk.jsx';
 import { useLang } from '../lang.jsx';
 
@@ -74,7 +75,9 @@ function Stamp({ p, i, n, onMove, onRemove, onGoto }) {
       <div className="yd-stamp relative">
         <div className="yd-stamp-in">
         <div className="relative aspect-[4/5] overflow-hidden bg-paper2">
-          {ph ? <img src={photoSrc(ph, 1100)} alt="" className="absolute inset-0 w-full h-full object-cover" />
+          {/* ふだん（写真を読み込まない表示）は、カードと同じ看板の名前の紙 */}
+          {p.gpid && !PHOTOS_ON ? <PaperName p={p} stamp frame={false} />
+            : ph ? <img src={photoSrc(ph, 1100)} alt="" className="absolute inset-0 w-full h-full object-cover" />
             : (!p.gpid || phErr) ? <NoPhoto p={p} bare failed={!!p.gpid} kvView={typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches ? p.kv?.stampNarrow : p.kv?.stamp} /> : null}
           <span className="absolute z-10 left-1.5 top-1.5 w-6 h-6 rounded-full grid place-items-center" style={{ background: KIND[p.type].color }} dangerouslySetInnerHTML={{ __html: kindIcon(p.type, 13) }} />
           {/* 青いスタンプ（保存したしるし） */}
@@ -94,12 +97,13 @@ function Stamp({ p, i, n, onMove, onRemove, onGoto }) {
         {onGoto && <button type="button" onClick={() => onGoto(p.id)} className="mt-1.5 text-[12px] font-bold text-blue underline underline-offset-2 text-left leading-snug">{t('この場所のカードを見る', '이 장소 카드 보기')}</button>}
         </div>
       </div>
-      <div className="mt-2 flex items-center justify-center gap-1">
-        {!one && <>
-          <button type="button" onClick={() => onMove(p.id, -1)} disabled={i === 0} aria-label={t(`${p.reading}を前へ`, `${p.sign} 앞으로`)} className="w-11 h-11 grid place-items-center rounded-full border border-ink/15 disabled:opacity-25 hover:border-ink"><IconLeft className="w-4 h-4" /></button>
-          <button type="button" onClick={() => onMove(p.id, 1)} disabled={i === n - 1} aria-label={t(`${p.reading}を後ろへ`, `${p.sign} 뒤로`)} className="w-11 h-11 grid place-items-center rounded-full border border-ink/15 disabled:opacity-25 hover:border-ink"><IconRight className="w-4 h-4" /></button>
-        </>}
-        <button type="button" onClick={() => onRemove(p.id)} aria-label={t(`${p.reading}を行きたい場所から外す`, `${p.sign} 가고 싶은 곳에서 빼기`)} className="w-11 h-11 grid place-items-center rounded-full border border-ink/15 hover:border-ink"><IconX className="w-4 h-4" /></button>
+      {/* 並べ替え（左）と、リストから外す（右）を分けて置く */}
+      <div className={`mt-2 flex items-center gap-1 ${one ? 'justify-center' : 'justify-between'}`}>
+        {!one && <span className="inline-flex items-center gap-1">
+          <button type="button" onClick={() => onMove(p.id, -1)} disabled={i === 0} aria-label={t(`${p.reading}を前へ`, `${p.sign} 앞으로`)} className="w-10 h-10 grid place-items-center rounded-full border border-ink/15 disabled:opacity-25 hover:border-ink"><IconLeft className="w-4 h-4" /></button>
+          <button type="button" onClick={() => onMove(p.id, 1)} disabled={i === n - 1} aria-label={t(`${p.reading}を後ろへ`, `${p.sign} 뒤로`)} className="w-10 h-10 grid place-items-center rounded-full border border-ink/15 disabled:opacity-25 hover:border-ink"><IconRight className="w-4 h-4" /></button>
+        </span>}
+        <button type="button" onClick={() => onRemove(p.id)} aria-label={t(`${p.reading}を行きたい場所から外す`, `${p.sign} 가고 싶은 곳에서 빼기`)} className="inline-flex items-center gap-1 h-10 px-2.5 rounded-full text-[12px] font-bold text-muted hover:text-ink hover:bg-ink/5"><IconX className="w-3.5 h-3.5" />{t('外す', '빼기')}</button>
       </div>
     </li>
   );
@@ -138,10 +142,39 @@ export function Postcard({ onClose, onMapWalk, onGoto, reduce }) {
     return () => window.removeEventListener('keydown', k);
   }, []);
 
-  // 並べ替え・削除はなめらかに
-  const capture = () => { if (!reduce && grid.current) flip.current = Flip.getState(grid.current.querySelectorAll('.yd-stamp-wrap')); };
+  // 並べ替え・削除はなめらかに。
+  // 削除は「消える → 残りが詰まる → はがきの高さがゆっくり変わる」の順。新しく出てくるボタンや文はふわっと出す
+  const busy = useRef(false);
+  const head = useRef(null);
+  const capture = (absolute = true) => {
+    if (reduce || !grid.current || !card.current) return;
+    flip.current = {
+      state: Flip.getState(grid.current.querySelectorAll('.yd-stamp-wrap')),
+      h: card.current.offsetHeight,
+      absolute,
+      seen: new Set(card.current.querySelectorAll('[data-appear]')),
+    };
+  };
+  const doRemove = id => {
+    if (busy.current) return;
+    const el = grid.current?.querySelector(`[data-flip-id="${id}"]`);
+    if (reduce || !el) return remove(id);
+    busy.current = true;
+    el.style.pointerEvents = 'none';
+    const last = list.length === 1;
+    const tl = gsap.timeline({ onComplete: () => { capture(false); remove(id); busy.current = false; } });
+    tl.to(el, { opacity: 0, scale: 0.88, y: 18, rotate: -3, duration: 0.3, ease: 'power2.in' });
+    if (last) tl.to([mark.current, head.current].filter(Boolean), { opacity: 0, duration: 0.25 }, 0);
+  };
   useLayoutEffect(() => {
-    if (flip.current) { Flip.from(flip.current, { duration: 0.45, ease: 'power2.inOut', absolute: true, onLeave: els => gsap.to(els, { opacity: 0, scale: 0.6, duration: 0.3 }) }); flip.current = null; }
+    const f = flip.current;
+    if (!f || !card.current) return;
+    flip.current = null;
+    const h = card.current.offsetHeight; // 新しい並びでの高さ（Flip が動かしはじめる前に測る）
+    Flip.from(f.state, { duration: 0.45, ease: 'power2.inOut', absolute: f.absolute });
+    if (Math.abs(h - f.h) > 1) gsap.fromTo(card.current, { height: f.h, overflow: 'hidden' }, { height: h, duration: 0.45, ease: 'power2.inOut', clearProps: 'height,overflow' });
+    const fresh = [...card.current.querySelectorAll('[data-appear]')].filter(e => !f.seen.has(e));
+    if (fresh.length) gsap.from(fresh, { opacity: 0, y: 8, duration: 0.35, delay: 0.2, ease: 'power2.out', clearProps: 'opacity,transform' });
   }, [walk]);
 
   return (
@@ -159,24 +192,30 @@ export function Postcard({ onClose, onMapWalk, onGoto, reduce }) {
           {/* 見出し：選んだ数を、選んでいる言語で 1 回だけ */}
           <h2 className="m-0 font-mincho font-extrabold text-[clamp(22px,2.4vw,30px)] leading-tight pr-14 md:pr-48">{t(<>行きたい場所 <span className="text-blue">{list.length}</span>件</>, <>가고 싶은 곳 <span className="text-blue">{list.length}</span>곳</>)}</h2>
           {list.length ? (
-            <div className="mt-4 flex flex-col sm:flex-row sm:flex-wrap gap-2">
+            <div ref={head} className="mt-4 flex flex-col sm:flex-row sm:flex-wrap gap-2">
               <button type="button" onClick={onMapWalk} className="inline-flex items-center justify-center gap-2 rounded-full bg-ink text-paper min-h-[52px] px-5 hover:bg-blue">
                 <IconMap className="w-5 h-5" /><Bi ja="選んだ場所を地図で見る" ko="고른 곳 지도에서 보기" className="text-[14px] font-bold leading-tight text-left" />
               </button>
+              {/* 歩く道順はカカオマップ（Google マップは韓国では徒歩の道案内に対応していない）。1 か所だけなら Google マップのお店のページも */}
               <a href={routeUrl(list)} target="_blank" rel="noopener" className="inline-flex items-center justify-center gap-2 rounded-full border border-ink/25 min-h-[52px] px-5 hover:border-ink">
-                {/* 1 か所だけ：Google マップでその場所を開く ／ 2 か所以上：選んだ順の道案内を開く */}
-                {list.length === 1
-                  ? <Bi ja="Google マップで場所を見る" ko="구글 지도에서 위치 보기" className="text-[13px] font-bold leading-tight text-left" />
-                  : <Bi ja="実際の道順は Google マップで" ko="실제 길 안내는 구글 지도에서" className="text-[13px] font-bold leading-tight text-left" />}
+                <Bi ja={list.length === 1 ? 'カカオマップで道順を見る' : '歩く道順をカカオマップで見る'} ko={list.length === 1 ? '카카오맵에서 길 찾기' : '걷는 길 안내는 카카오맵에서'} className="text-[13px] font-bold leading-tight text-left" />
                 <IconExt className="w-4 h-4" />
               </a>
+              {list.length === 1 && (
+                <a data-appear href={placeUrl(list[0])} target="_blank" rel="noopener" className="inline-flex items-center justify-center gap-2 rounded-full border border-ink/25 min-h-[52px] px-5 hover:border-ink">
+                  <Bi ja="Google マップで場所を見る" ko="구글 지도에서 위치 보기" className="text-[13px] font-bold leading-tight text-left" />
+                  <IconExt className="w-4 h-4" />
+                </a>
+              )}
+              {/* カカオマップに渡すのは上から ROUTE_MAX か所まで（このサイトでの決まり） */}
+              {list.length > ROUTE_MAX && <p data-appear className="basis-full text-[12px] text-muted leading-snug">{t(`カカオマップには、リストの上から${ROUTE_MAX}か所まで表示されます。`, `카카오맵에는 목록 위에서부터 최대 ${ROUTE_MAX}곳까지 표시돼요.`)}</p>}
             </div>
           ) : (
-            <p className="mt-5 text-[15px] leading-relaxed">{t('気になる場所で「行きたい」を押すと、ここに集まります。', '마음에 드는 곳에서 ‘가고 싶어요’를 누르면 여기에 모여요.')}</p>
+            <p data-appear className="mt-5 text-[15px] leading-relaxed">{t('気になる場所で「行きたい」を押すと、ここに集まります。', '마음에 드는 곳에서 ‘가고 싶어요’를 누르면 여기에 모여요.')}</p>
           )}
-          <ol ref={grid} className={`mt-6 grid gap-x-4 gap-y-4 ${list.length === 1 ? 'grid-cols-1 w-[66%] max-w-[270px] md:w-[300px] md:max-w-none' : 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4'}`}>
+          <ol ref={grid} className={`mt-6 grid gap-x-4 gap-y-4 ${list.length === 1 ? 'grid-cols-1 w-[66%] max-w-[270px] md:w-[300px] md:max-w-none' : list.length === 2 ? 'grid-cols-2 md:grid-cols-[repeat(2,260px)]' : list.length === 3 ? 'grid-cols-2 sm:grid-cols-3 md:grid-cols-[repeat(3,240px)]' : 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4'}`}>
             {list.map((p, i) => (
-              <Stamp key={p.id} p={p} i={i} n={list.length} onGoto={onGoto} onMove={(id, d) => { capture(); move(id, d); }} onRemove={id => { capture(); remove(id); }} />
+              <Stamp key={p.id} p={p} i={i} n={list.length} onGoto={onGoto} onMove={(id, d) => { capture(); move(id, d); }} onRemove={doRemove} />
             ))}
           </ol>
         </div>

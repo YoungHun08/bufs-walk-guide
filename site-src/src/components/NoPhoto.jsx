@@ -5,6 +5,7 @@ import { STYLE } from './MapSheet.jsx';
 import { KIND, kindIcon } from '../data.js';
 import { whenIdle } from '../busy.js';
 import { useLang } from '../lang.jsx';
+import PaperName from './PaperName.jsx';
 
 // 写真がまだない場所の代わり。
 //  - p.kv があればカカオマップのロードビュー（Google より新しい）、だめなら p.sv の Google ストリートビュー
@@ -18,14 +19,18 @@ import { useLang } from '../lang.jsx';
 const pool = new Map();   // key → { node, kind, inst, busy }
 
 // kvView：ロードビューの向き・広さをこの枠だけ変える（例：縦長の切手）
-export default function NoPhoto({ p, small = false, bare = false, failed = false, mapOnly = false, kvView = null, chipTop = false, noChip = false }) {
+// placeholder：ロードビュー・地図が本当に見えるまでのあいだに置くもの（省くと看板の名前の紙。灰色の四角を見せない）
+// onReady(kind)：本当に見えたとき（表紙で、ロードビューが出たときだけ出典と撮影時期を出すため）
+export default function NoPhoto({ p, small = false, bare = false, failed = false, mapOnly = false, kvView = null, chipTop = false, noChip = false, placeholder, onReady }) {
   const box = useRef(null);
   const target = useRef(null);
   const key = `${p.id}|${small ? 's' : ''}${bare ? 'b' : ''}${failed ? 'f' : ''}${mapOnly ? 'm' : ''}${kvView ? `v${kvView.pan}` : ''}`;
   const free = () => { const e = pool.get(key); return e && !e.busy ? e : null; };
   const [state, setState] = useState(() => (free() ? 'ok' : 'idle')); // idle | ok | err
   const [kind, setKind] = useState(() => free()?.kind ?? null);       // 'kv' | 'sv' | 'map'
+  const [shown, setShown] = useState(() => !!free()?.ready);          // 中身（景色・地図）が描けたか
   const mine = useRef(null);
+  useEffect(() => { if (shown && kind) onReady?.(kind); }, [shown, kind]);
 
   // 取っておいたものがあれば、画面に出る前に付け替える
   useLayoutEffect(() => {
@@ -33,7 +38,7 @@ export default function NoPhoto({ p, small = false, bare = false, failed = false
     if (!e || !target.current) return;
     e.busy = true; mine.current = e;
     target.current.appendChild(e.node);
-    setKind(e.kind); setState('ok');
+    setKind(e.kind); setState('ok'); if (e.ready) setShown(true); else e.onReady = () => setShown(true);
     requestAnimationFrame(() => { try { e.kind === 'kv' ? e.inst.relayout() : e.inst.setCenter?.(e.inst.getCenter()); } catch {} });
     return () => { e.busy = false; e.node.remove(); mine.current = null; };
   }, [key]);
@@ -46,9 +51,14 @@ export default function NoPhoto({ p, small = false, bare = false, failed = false
       const node = document.createElement('div');
       node.style.cssText = 'position:absolute;inset:0';
       target.current.appendChild(node);
-      const inst = build(node);
+      const e = { node, kind: kindName, inst: null, busy: true, ready: false };
+      // 描けたら紙をどける（ロードビューは init のあと少し待つ：最初は黒い画面のことがあるため）
+      e.onReady = () => alive && setShown(true);
+      const ready = () => { if (e.ready) return; e.ready = true; e.onReady?.(); };
+      const inst = build(node, ready);
+      e.inst = inst;
       node.__view = inst;   // 確認用（向きの調整）
-      const e = { node, kind: kindName, inst, busy: true };
+      if (kindName !== 'kv') ready();
       if (!pool.has(key)) pool.set(key, e);
       mine.current = e;
       setKind(kindName); setState('ok');
@@ -75,11 +85,11 @@ export default function NoPhoto({ p, small = false, bare = false, failed = false
       if (p.kv && !failed && !mapOnly) {
         loadKakao().then(k => {
           if (!alive || !target.current) return;
-          make('kv', node => {
+          make('kv', (node, ready) => {
             const rv = new k.maps.Roadview(node);
             rv.setPanoId(p.kv.pano, new k.maps.LatLng(p.kv.lat, p.kv.lng));
             const v = kvView ? { ...p.kv, ...kvView } : p.kv;
-            k.maps.event.addListener(rv, 'init', () => rv.setViewpoint({ pan: v.pan ?? 0, tilt: v.tilt ?? 0, zoom: v.zoom ?? 0 }));
+            k.maps.event.addListener(rv, 'init', () => { rv.setViewpoint({ pan: v.pan ?? 0, tilt: v.tilt ?? 0, zoom: v.zoom ?? 0 }); setTimeout(ready, 350); });
             return rv;
           });
         }).catch(() => { if (alive) google(); });
@@ -100,7 +110,7 @@ export default function NoPhoto({ p, small = false, bare = false, failed = false
   const { lang } = useLang();
   const t = (ja, ko) => (lang === 'ko' ? ko : ja);
   return (
-    <div ref={box} className="yd-kv absolute inset-0 overflow-hidden bg-[repeating-linear-gradient(135deg,#ebe4d6_0_12px,#e5ddcd_12px_24px)]">
+    <div ref={box} className="yd-kv absolute inset-0 overflow-hidden bg-white">
       <div ref={target} className="absolute inset-0" />
       {/* 地図・ストリートビューを指で動かさないための覆い（下の Google 表記は押せるように空ける） */}
       {state === 'ok' && <div className="absolute inset-x-0 top-0 bottom-7 z-[5]" aria-hidden />}
@@ -110,18 +120,12 @@ export default function NoPhoto({ p, small = false, bare = false, failed = false
           <span className="yd-pin" style={{ '--c': KIND[p.type].color, width: 36, height: 36 }} dangerouslySetInnerHTML={{ __html: kindIcon(p.type, 18) }} />
         </span>
       )}
-      {state !== 'ok' && bare && (
-        <span className="absolute inset-0 grid place-items-center">
-          <span className="yd-pin" style={{ '--c': KIND[p.type].color, width: 28, height: 28, marginBottom: 0 }} dangerouslySetInnerHTML={{ __html: kindIcon(p.type, 14) }} />
-        </span>
-      )}
-      {state !== 'ok' && !bare && (
-        <span className="absolute inset-0 grid place-items-center text-center px-6">
-          <span className={`${small ? 'text-[12px]' : 'text-[13px]'} font-bold text-muted leading-snug`}>{failed ? t('写真を読み込めませんでした', '사진을 불러오지 못했어요') : t('写真は撮影予定', '사진 촬영 예정')}</span>
-        </span>
-      )}
+      {/* 見えるまでは紙（読み込めなかったときも、そのまま紙で完成した見た目に）。見えたらふわっと消える */}
+      <div aria-hidden className={`absolute inset-0 z-[6] transition-opacity duration-500 ${shown ? 'opacity-0 pointer-events-none' : ''}`}>
+        {placeholder !== undefined ? placeholder : mapOnly ? <span className="absolute inset-0 bg-paper2" /> : <PaperName p={p} stamp={bare} frame={false} />}
+      </div>
       {/* 何を見せているかの説明 */}
-      {state === 'ok' && !bare && !noChip && (
+      {state === 'ok' && shown && !bare && !noChip && (
         <span className={`absolute z-[5] right-2 ${chipTop === 'always' ? 'top-2' : chipTop ? 'top-11 md:top-2' : small ? 'bottom-8' : 'bottom-9'} max-w-[70%] bg-paper/95 text-ink border border-ink/20 px-2 py-1 leading-tight pointer-events-none`}>
           {kind === 'kv' ? (
             <span className="block text-[11px] font-bold">{t(`カカオマップ ロードビュー（${p.kv.date}）`, `카카오맵 로드뷰 (${p.kv.dateKo})`)}</span>
@@ -130,7 +134,7 @@ export default function NoPhoto({ p, small = false, bare = false, failed = false
           ) : failed ? (
             <span className="block text-[11px] font-bold">{t('写真の代わりに地図で', '사진 대신 지도로 보여 줘요')}</span>
           ) : (
-            <span className="block text-[11px] font-bold">{t('写真は撮影予定・場所はここ', '사진 촬영 예정 · 위치는 여기')}</span>
+            <span className="block text-[11px] font-bold">{t('場所はここ', '위치는 여기')}</span>
           )}
         </span>
       )}

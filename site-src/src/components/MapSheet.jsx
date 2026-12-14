@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import Bi from './Bi.jsx';
 import { IconBack, IconExt } from './Icons.jsx';
-import { ALL, STATION, KIND, kindIcon, noOf, byId, routeUrl, straight, fmt, BUFS_POINT } from '../data.js';
+import { ALL, STATION, KIND, kindIcon, noOf, byId, routeUrl, straight, fmt, BUFS_POINT, ROUTE_MAX } from '../data.js';
 import { loadMaps, onMapsAuthFailure } from '../google.js';
 import { nameParts } from './JaName.jsx';
 import { useWalk } from '../walk.jsx';
@@ -50,7 +50,7 @@ function htmlMarkerClass(g) {
 
 const pinHtml = (p, { active, order }) => {
   const size = active ? 46 : 36;
-  return `<span class="yd-pin ${active ? 'is-active' : ''}" style="--c:${KIND[p.type].color};width:${size}px;height:${size}px">${kindIcon(p.type, active ? 22 : 18)}<b>${noOf(p)}</b>${order ? `<i>${order}</i>` : ''}</span>`;
+  return `<span class="yd-pin ${active ? 'is-active' : ''}" style="--c:${KIND[p.type].color};width:${size}px;height:${size}px">${kindIcon(p.type, active ? 22 : 18)}${order ? `<b class="is-sub">No.${noOf(p)}</b><i>${order}</i>` : `<b>${noOf(p)}</b>`}</span>`;
 };
 
 const PAGES = new Proxy({}, { get: () => true }); // すべての場所に誌面がある
@@ -199,7 +199,12 @@ export default function MapSheet({ mode, onClose, onGoto, reduce }) {
               </button>
             ))}
           </div>
-          {filter === 'walk' && <p className="mt-1 inline-block bg-paper/95 px-2 py-1 text-[11px] text-muted shadow-paper pointer-events-auto">{t('青い数字は選んだ順です（道順ではありません）', '파란 숫자는 고른 순서예요 (길 순서 아님)')}</p>}
+          {filter === 'walk' && (
+            <p className="mt-1 inline-flex flex-col gap-0.5 max-w-[760px] bg-paper/95 px-3 py-2 text-[12px] text-ink/80 leading-snug shadow-paper pointer-events-auto">
+              <span><span className="inline-grid place-items-center w-5 h-5 mr-1 rounded-full bg-blue text-white text-[11px] font-bold align-[-4px]">1</span>{t('青い丸の数字はリストの順番です（No.は場所の番号）。実際の道順はカカオマップで確認できます。', '파란 동그라미 숫자는 목록의 순서예요 (No.는 장소 번호). 실제 경로는 카카오맵에서 확인할 수 있어요.')}</span>
+              {walkList.length > ROUTE_MAX && <span className="text-muted">{t(`カカオマップには、リストの上から${ROUTE_MAX}か所まで表示されます。`, `카카오맵에는 목록 위에서부터 최대 ${ROUTE_MAX}곳까지 표시돼요.`)}</span>}
+            </p>
+          )}
         </div>
         {/* 地図（Google マップのロゴと出典は地図の下端に出る。下のボタンとは重ならない） */}
         <div className="relative flex-1 min-h-0">
@@ -225,7 +230,7 @@ export default function MapSheet({ mode, onClose, onGoto, reduce }) {
           </button>
           {mode.walk && walkList.length > 0 && (
             <a href={routeUrl(walkList)} target="_blank" rel="noopener" className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-ink/25 min-h-[56px] px-4 hover:border-ink">
-              <Bi ja="道順" ko="길 안내" className="text-[13px] font-bold leading-tight" /><IconExt className="w-4 h-4" />
+              <Bi ja="歩く道順（カカオマップ）" ko="걷는 길 안내 (카카오맵)" className="text-[13px] font-bold leading-tight" /><IconExt className="w-4 h-4" />
             </a>
           )}
         </div>
