@@ -102,7 +102,7 @@ export default function StampRally({ reduce, onPostcard, onVisible }) {
             <div className="relative bg-white p-2 md:p-2.5 pb-2 shadow-[0_18px_36px_-18px_rgba(0,0,0,.55)]" style={{ transform: 'rotate(-1.2deg)' }}>
               <span aria-hidden className="absolute -top-3 left-[18%] w-20 h-6 bg-[#e9dcc0]/85 shadow-sm z-10" style={{ transform: 'rotate(-5deg)' }} />
               <span aria-hidden className="absolute -top-3 right-[14%] w-16 h-6 bg-[#e9dcc0]/85 shadow-sm z-10" style={{ transform: 'rotate(4deg)' }} />
-              <div className="relative w-full aspect-[4/3] md:aspect-[2/1] overflow-hidden bg-paper2">
+              <div className="relative w-full aspect-[4/3] md:aspect-[9/4] overflow-hidden bg-paper2">
                 <NoPhoto p={HELLO} noChip onReady={k => setKvOn(k === 'kv')} placeholder={<CoverPaper />} kvView={typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches ? HELLO.kv.featureNarrow : HELLO.kv.feature} />
               </div>
               {/* 写真では上の階の黄色い看板が先に目に入るので、探すのは 1 階の看板だと添える。出典と撮影時期はそのまま読めるように */}
