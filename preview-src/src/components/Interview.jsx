@@ -1,8 +1,7 @@
-import { useContext } from 'react';
-import { useLang } from '../lang.jsx';
-import { NavCtx } from '../nav.jsx';
+import { useLang, pageUrl } from '../lang.jsx';
+import LangSwitch from './LangSwitch.jsx';
 
-// 02 インタビュー：釜山外大の日本人留学生 1 名への取材（2026年11月、日本語）。
+// インタビューのページ（interview.html）：釜山外大の日本人留学生 1 名への取材（2026年11月、日本語）。
 // 回答はすべて要約（本人の言葉そのままは表紙の一文だけ）。掲載は本人の同意ずみ。
 // 釜山外大から遠い場所（西面のカフェ・海雲台）は、話としては載せるが、おすすめの場所には入れていない。
 const QA = [
@@ -35,14 +34,23 @@ const QA = [
 export default function Interview() {
   const { lang } = useLang();
   const t = (ja, ko) => (lang === 'ko' ? ko : ja);
-  const { goPlace } = useContext(NavCtx);
   return (
-    <section id="interview" className="scroll-mt-20 mx-auto max-w-[1360px] px-4 md:px-8 pb-16 md:pb-24" aria-labelledby="interview-title">
+    <>
+    {/* 上の帯：サイトに戻る ・ 言語の切り替え */}
+    <header className="sticky top-0 z-30 bg-paper/90 backdrop-blur border-b border-rule">
+      <div className="mx-auto max-w-[1360px] h-[60px] md:h-[68px] px-3 sm:px-4 md:px-8 flex items-center justify-between gap-3">
+        <a href={pageUrl('./')} className="shrink-0 font-mincho font-extrabold text-[22px] sm:text-[24px] md:text-[28px] leading-none">寄り道</a>
+        <nav className="flex items-center gap-1.5 whitespace-nowrap">
+          <a href={pageUrl('./')} className="hidden sm:inline-flex items-center px-2.5 min-h-[44px] rounded-full hover:bg-paper2 text-[13px] font-bold">{t('← 街をのぞく', '← 동네 둘러보기')}</a>
+          <LangSwitch />
+        </nav>
+      </div>
+    </header>
+    <main id="interview" className="mx-auto max-w-[1360px] px-4 md:px-8 pt-10 md:pt-14 pb-20 md:pb-28" aria-labelledby="interview-title">
       <header className="border-t-2 border-ink pt-5 mb-10 md:mb-14 flex items-end justify-between gap-2">
-        <h2 id="interview-title" className="flex items-baseline gap-4">
-          <span className="font-mincho font-extrabold text-blue text-[clamp(28px,3vw,40px)] leading-none">02</span>
-          <span className="font-mincho font-extrabold text-[clamp(28px,3.2vw,44px)] leading-tight">{t('留学生に聞く', '유학생에게 묻다')}</span>
-        </h2>
+        <h1 id="interview-title" className="flex items-baseline gap-4">
+          <span className="font-mincho font-extrabold text-[clamp(30px,3.6vw,52px)] leading-tight">{t('留学生に聞く', '유학생에게 묻다')}</span>
+        </h1>
         <p className="text-[12px] font-bold tracking-[.3em] text-muted">INTERVIEW</p>
       </header>
 
@@ -81,15 +89,21 @@ export default function Interview() {
                 <p className="mt-3 font-mincho font-bold text-[16px] md:text-[18px] leading-[1.85] text-ink [text-wrap:pretty]">{t(x.a.ja, x.a.ko)}</p>
                 {x.note && <p className="mt-3 inline-block text-[12px] text-muted leading-snug border-l-2 border-ink/20 pl-2.5">{t(x.note.ja, x.note.ko)}</p>}
                 {x.place && (
-                  <button type="button" onClick={() => goPlace(x.place)} className="group mt-3 inline-flex items-center gap-1.5 text-[13px] font-bold text-blue underline underline-offset-4 decoration-blue/40 hover:decoration-blue">
+                  <a href={pageUrl('./', { place: x.place })} className="group mt-3 inline-flex items-center gap-1.5 text-[13px] font-bold text-blue underline underline-offset-4 decoration-blue/40 hover:decoration-blue">
                     {t('この店のカードを見る', '이 가게 카드 보기')}<span aria-hidden className="transition-transform group-hover:translate-x-0.5">→</span>
-                  </button>
+                  </a>
                 )}
               </div>
             </li>
           ))}
         </ol>
       </div>
-    </section>
+      {/* 最後：サイトへ */}
+      <div className="mt-14 md:mt-20 pt-8 border-t border-dashed border-ink/25 flex flex-wrap items-center justify-between gap-4">
+        <p className="font-mincho font-bold text-[16px] md:text-[18px]">{t('この話から、18 か所の寄り道が生まれました。', '이 이야기에서 18곳의 寄り道가 시작됐어요.')}</p>
+        <a href={pageUrl('./')} className="inline-flex items-center gap-2 rounded-full bg-ink text-paper min-h-[52px] px-6 text-[14px] font-bold hover:bg-blue">{t('街をのぞく', '동네 둘러보기')}<span aria-hidden>→</span></a>
+      </div>
+    </main>
+    </>
   );
 }
