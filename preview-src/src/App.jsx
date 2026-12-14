@@ -122,8 +122,11 @@ function Inner() {
             </div>
             <div className="md:col-span-8 md:border-l md:border-ink/15 md:pl-10">
               <p className="font-mincho font-bold text-[17px] md:text-[clamp(18px,1.6vw,21px)] leading-[1.9] text-ink [text-wrap:pretty]">{t(
-                'お話を聞いたのは、釜山外大で学ぶ日本人留学生ひとりです。韓国語を学びはじめたころは、まわりの人たちが助けてくれて、そのおかげで友だちもたくさんできたそうです。',
-                '이야기를 들려준 사람은 부산외대에서 공부하는 일본인 유학생 한 명이에요. 한국어를 배우기 시작했을 무렵 주변 사람들이 도와준 덕분에 친구도 많이 생겼대요.')}</p>
+                'お話を聞いたのは、釜山外大で学ぶ日本人留学生ひとりです。インタビューの内容は、別のページにまとめました。',
+                '이야기를 들려준 사람은 부산외대에서 공부하는 일본인 유학생 한 명이에요. 인터뷰 내용은 별도 페이지에 정리했어요.')}</p>
+              <a href={pageUrl('./interview.html')} className="mt-5 inline-flex items-center gap-2 rounded-full border border-ink/25 min-h-[48px] px-5 text-[14px] font-bold hover:border-ink">
+                {t('インタビューを読む', '인터뷰 읽기')}<span aria-hidden>→</span>
+              </a>
               <p className="mt-5 text-[12.5px] text-muted leading-relaxed">{t(
                 '留学生の言葉は、この留学生 1 名へのインタビューによるものです。表紙のインタビューは、ご本人の言葉をそのまま掲載しています。その他のインタビュー内容は、要約して紹介しています。このサイトへの掲載について、ご本人の同意を得ています。',
                 '유학생의 말은 이 유학생 1명과의 인터뷰에서 가져왔어요. 표지의 인터뷰는 본인이 한 말을 그대로 실었고, 그 밖의 인터뷰 내용은 요약해서 소개했어요. 이 사이트에 싣는 것은 본인 동의를 받았어요.')}</p>

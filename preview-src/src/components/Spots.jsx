@@ -7,6 +7,7 @@ import { IconMap, IconHeartPlus, IconCheck } from './Icons.jsx';
 import { ALL, KIND, kindIcon, noOf } from '../data.js';
 import { loadPhotoList, photoSrc, pickBy, PHOTOS_ON } from '../google.js';
 import PaperName from './PaperName.jsx';
+import { Distances } from './Spread.jsx';
 import { useWalk } from '../walk.jsx';
 import { flyToTray } from '../fly.js';
 import { useNav } from '../nav.jsx';
@@ -79,6 +80,7 @@ function Caption({ p, on, reduce, onMap, onMore, src }) {
         <h4 className="font-mincho font-extrabold text-[clamp(22px,2.6vw,36px)] leading-[1.25] mt-2">{lang === 'ko' ? p.sign : p.reading}</h4>
         {lang === 'ja' && <p className="text-[13px] font-bold mt-1"><span className="text-muted font-normal text-[12px] mr-1">看板</span><span lang="ko" className="ko">{p.sign}</span></p>}
         <p className="font-mincho font-bold text-[17px] md:text-[clamp(18px,1.6vw,22px)] leading-snug mt-1.5">{t(p.reason.ja, p.reason.ko)}</p>
+        <div className="mt-3 max-w-[420px]"><Distances p={p} compact short /></div>
       </div>
       <div className="md:col-span-4 mt-4 md:mt-0 flex gap-2">
         <button ref={btn} type="button" onClick={toggle} aria-pressed={inWalk}
@@ -151,7 +153,7 @@ export default function Spots({ onMap, reduce }) {
         className="yd-track relative flex gap-3 md:gap-6 overflow-x-auto snap-x snap-mandatory -mx-4 px-4 md:mx-0 md:px-0 scroll-px-4 md:scroll-px-0 outline-none">
         {LIST.map((p, i) => (
           <figure key={p.id} id={`place-${p.id}`} data-card={i} tabIndex={-1} aria-roledescription={tt('スライド', '슬라이드')} aria-label={`${i + 1} / ${LIST.length} ${tt(p.reading, p.sign)}`}
-            className="yd-card relative snap-start shrink-0 w-[86%] md:w-full aspect-[4/3] md:aspect-auto md:h-[min(500px,54vh)] overflow-hidden bg-paper2 outline-none m-0">
+            className={`yd-card relative snap-start shrink-0 w-[86%] md:w-full aspect-[4/3] md:aspect-auto ${PHOTOS_ON ? 'md:h-[min(500px,54vh)]' : 'md:h-[min(300px,34vh)]'} overflow-hidden bg-paper2 outline-none m-0`}>
             <SpotPhoto p={p} load={Math.abs(i - cur) <= 1} onSrc={onSrc} />
           </figure>
         ))}
