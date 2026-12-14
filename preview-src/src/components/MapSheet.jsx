@@ -200,7 +200,7 @@ export default function MapSheet({ mode, onClose, onGoto, reduce }) {
             ))}
           </div>
           {filter === 'walk' && (
-            <p className="mt-1 inline-flex flex-col gap-0.5 max-w-[560px] bg-paper/95 px-3 py-2 text-[12px] text-ink/80 leading-snug shadow-paper pointer-events-auto">
+            <p className="mt-1 inline-flex flex-col gap-0.5 max-w-[760px] bg-paper/95 px-3 py-2 text-[12px] text-ink/80 leading-snug shadow-paper pointer-events-auto">
               <span><span className="inline-grid place-items-center w-5 h-5 mr-1 rounded-full bg-blue text-white text-[11px] font-bold align-[-4px]">1</span>{t('青い丸の数字はリストの順番です（No.は場所の番号）。実際の道順はカカオマップで確認できます。', '파란 동그라미 숫자는 목록의 순서예요 (No.는 장소 번호). 실제 경로는 카카오맵에서 확인할 수 있어요.')}</span>
               {walkList.length > ROUTE_MAX && <span className="text-muted">{t(`カカオマップには、リストの上から${ROUTE_MAX}か所まで表示されます。`, `카카오맵에는 목록 위에서부터 최대 ${ROUTE_MAX}곳까지 표시돼요.`)}</span>}
             </p>
