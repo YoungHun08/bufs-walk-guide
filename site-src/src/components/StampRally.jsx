@@ -8,7 +8,7 @@ import { ALL, HELLO, KIND, noOf } from '../data.js';
 import { useWalk } from '../walk.jsx';
 import { useNav } from '../nav.jsx';
 import { scrollToId } from '../scroll.js';
-import { useLang } from '../lang.jsx';
+import { useLang, pageUrl } from '../lang.jsx';
 
 // ================= いちばん上：雑誌の表紙（左）＋ 今号の特集（右） =================
 // スタンプは「行きたい場所」の中に移した（Walk.jsx）
@@ -75,6 +75,13 @@ export default function StampRally({ reduce, onPostcard, onVisible }) {
                   </li>
                 ))}
               </ul>
+              {/* 取材のページへ：このサイトの出発点になったインタビュー */}
+              <a href={pageUrl('./interview.html')} className="group mt-5 pt-3 border-t border-ink/20 block">
+                <span className="block text-[10px] font-bold tracking-[.28em] text-muted">INTERVIEW</span>
+                <span className="mt-1 inline-flex items-baseline gap-1.5 font-mincho font-extrabold text-[15px] md:text-[17px] leading-snug group-hover:text-blue transition-colors">
+                  {t('留学生に聞いた、5つの質問', '유학생에게 물은 다섯 가지')}<span aria-hidden className="text-blue transition-transform group-hover:translate-x-0.5">→</span>
+                </span>
+              </a>
             </div>
           </div>
 

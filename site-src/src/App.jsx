@@ -1,11 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import FoodCafe from './components/FoodCafe.jsx';
 import { NavCtx } from './nav.jsx';
 import Bi from './components/Bi.jsx';
 import { IconMap, IconHeartPlus } from './components/Icons.jsx';
-import { useLang, useT } from './lang.jsx';
+import { useLang, useT, pageUrl } from './lang.jsx';
 import StampRally from './components/StampRally.jsx';
 import Spots from './components/Spots.jsx';
+import LangSwitch from './components/LangSwitch.jsx';
 import MapSheet from './components/MapSheet.jsx';
 import { WalkTray, Postcard } from './components/Walk.jsx';
 import { WalkProvider, useWalk } from './walk.jsx';
@@ -14,19 +15,6 @@ import { ALL } from './data.js';
 import { scrollToEl, scrollToId } from './scroll.js';
 
 // 言語の切り替え：両方の言語の名前を出し、選んでいるほうを黒く塗る
-function LangSwitch() {
-  const { lang, setLang } = useLang();
-  const opt = (v, label, l) => (
-    <button type="button" lang={l} onClick={() => setLang(v)} aria-pressed={lang === v}
-      className={`px-2.5 sm:px-3 min-h-[36px] rounded-full text-[12.5px] sm:text-[13px] font-bold transition-colors ${lang === v ? 'bg-ink text-paper' : 'text-ink/70 hover:text-ink'}`}>{label}</button>
-  );
-  return (
-    <div role="group" aria-label="言語 / 언어" className="shrink-0 inline-flex items-center p-[3px] rounded-full border border-ink/25 bg-paper">
-      {opt('ja', '日本語', 'ja')}{opt('ko', '한국어', 'ko')}
-    </div>
-  );
-}
-
 function Header({ onMapAll, onPostcard }) {
   const { walk } = useWalk();
   const t = useT();
@@ -38,6 +26,8 @@ function Header({ onMapAll, onPostcard }) {
           <span className="font-mincho font-extrabold text-[22px] sm:text-[24px] md:text-[28px] leading-none">寄り道</span>
         </a>
         <nav className="flex items-center gap-1 sm:gap-1.5 whitespace-nowrap">
+          {/* インタビューは別のページ */}
+          <a href={pageUrl('./interview.html')} className="hidden md:inline-flex items-center px-2.5 min-h-[44px] rounded-full hover:bg-paper2 text-[13px] font-bold">{t('インタビュー', '인터뷰')}</a>
           <button type="button" onClick={() => go('sec-foodcafe')} className="hidden md:block px-2.5 min-h-[44px] rounded-full hover:bg-paper2 text-[13px] font-bold">{t('街をのぞく', '동네 둘러보기')}</button>
           {/* 地図：スマホはアイコンだけ */}
           <button type="button" onClick={onMapAll} aria-label={t('地図', '지도')} className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 min-h-[44px] min-w-[44px] justify-center rounded-full hover:bg-paper2">
@@ -91,6 +81,16 @@ function Inner() {
     setMap(null); setCard(false);
     if (ALL.some(x => x.id === id)) setFocus({ id, n: Date.now() });
   };
+  // インタビューのページから「この店のカードを見る」で来たとき（?place=hello）：そのカードを開く
+  useEffect(() => {
+    const q = new URLSearchParams(location.search);
+    const id = q.get('place');
+    if (!id) return;
+    q.delete('place');
+    history.replaceState(null, '', location.pathname + (q.toString() ? `?${q}` : '') + location.hash);
+    const tm = setTimeout(() => gotoPlace(id), 500);
+    return () => clearTimeout(tm);
+  }, []);
 
   return (
     <NavCtx.Provider value={{ goPlace: gotoPlace, focus }}>
@@ -122,8 +122,11 @@ function Inner() {
             </div>
             <div className="md:col-span-8 md:border-l md:border-ink/15 md:pl-10">
               <p className="font-mincho font-bold text-[17px] md:text-[clamp(18px,1.6vw,21px)] leading-[1.9] text-ink [text-wrap:pretty]">{t(
-                'お話を聞いたのは、釜山外大で学ぶ日本人留学生ひとりです。韓国語を学びはじめたころは、まわりの人たちが助けてくれて、そのおかげで友だちもたくさんできたそうです。',
-                '이야기를 들려준 사람은 부산외대에서 공부하는 일본인 유학생 한 명이에요. 한국어를 배우기 시작했을 무렵 주변 사람들이 도와준 덕분에 친구도 많이 생겼대요.')}</p>
+                'お話を聞いたのは、釜山外大で学ぶ日本人留学生ひとりです。インタビューの内容は、別のページにまとめました。',
+                '이야기를 들려준 사람은 부산외대에서 공부하는 일본인 유학생 한 명이에요. 인터뷰 내용은 별도 페이지에 정리했어요.')}</p>
+              <a href={pageUrl('./interview.html')} className="mt-5 inline-flex items-center gap-2 rounded-full border border-ink/25 min-h-[48px] px-5 text-[14px] font-bold hover:border-ink">
+                {t('インタビューを読む', '인터뷰 읽기')}<span aria-hidden>→</span>
+              </a>
               <p className="mt-5 text-[12.5px] text-muted leading-relaxed">{t(
                 '留学生の言葉は、この留学生 1 名へのインタビューによるものです。表紙のインタビューは、ご本人の言葉をそのまま掲載しています。その他のインタビュー内容は、要約して紹介しています。このサイトへの掲載について、ご本人の同意を得ています。',
                 '유학생의 말은 이 유학생 1명과의 인터뷰에서 가져왔어요. 표지의 인터뷰는 본인이 한 말을 그대로 실었고, 그 밖의 인터뷰 내용은 요약해서 소개했어요. 이 사이트에 싣는 것은 본인 동의를 받았어요.')}</p>

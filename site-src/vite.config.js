@@ -5,5 +5,7 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   base: './',
   plugins: [react()],
-  build: { outDir: 'dist', assetsDir: 'assets', chunkSizeWarningLimit: 1200 }
+  build: { outDir: 'dist', assetsDir: 'assets', chunkSizeWarningLimit: 1200,
+    // トップ（index.html）と、インタビューのページ（interview.html）
+    rollupOptions: { input: { main: 'index.html', interview: 'interview.html' } } }
 });
