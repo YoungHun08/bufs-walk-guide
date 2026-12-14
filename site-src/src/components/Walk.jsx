@@ -146,7 +146,8 @@ export function Postcard({ onClose, onMapWalk, onGoto, reduce }) {
   // 削除は「消える → 残りが詰まる → はがきの高さがゆっくり変わる」の順。新しく出てくるボタンや文はふわっと出す
   const busy = useRef(false);
   const head = useRef(null);
-  const capture = (absolute = true) => {
+  // absolute は使わない：true だと動いている間、切手が枠から外れて、はがきの高さが一瞬つぶれる（画面が跳ねる）
+  const capture = (absolute = false) => {
     if (reduce || !grid.current || !card.current) return;
     flip.current = {
       state: Flip.getState(grid.current.querySelectorAll('.yd-stamp-wrap')),
@@ -171,7 +172,7 @@ export function Postcard({ onClose, onMapWalk, onGoto, reduce }) {
     if (!f || !card.current) return;
     flip.current = null;
     const h = card.current.offsetHeight; // 新しい並びでの高さ（Flip が動かしはじめる前に測る）
-    Flip.from(f.state, { duration: 0.45, ease: 'power2.inOut', absolute: f.absolute });
+    Flip.from(f.state, { duration: 0.45, ease: 'power2.inOut', absolute: f.absolute, zIndex: 5 });
     if (Math.abs(h - f.h) > 1) gsap.fromTo(card.current, { height: f.h, overflow: 'hidden' }, { height: h, duration: 0.45, ease: 'power2.inOut', clearProps: 'height,overflow' });
     const fresh = [...card.current.querySelectorAll('[data-appear]')].filter(e => !f.seen.has(e));
     if (fresh.length) gsap.from(fresh, { opacity: 0, y: 8, duration: 0.35, delay: 0.2, ease: 'power2.out', clearProps: 'opacity,transform' });
@@ -215,7 +216,7 @@ export function Postcard({ onClose, onMapWalk, onGoto, reduce }) {
           )}
           <ol ref={grid} className={`mt-6 grid gap-x-4 gap-y-4 ${list.length === 1 ? 'grid-cols-1 w-[66%] max-w-[270px] md:w-[300px] md:max-w-none' : list.length === 2 ? 'grid-cols-2 md:grid-cols-[repeat(2,260px)]' : list.length === 3 ? 'grid-cols-2 sm:grid-cols-3 md:grid-cols-[repeat(3,240px)]' : 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4'}`}>
             {list.map((p, i) => (
-              <Stamp key={p.id} p={p} i={i} n={list.length} onGoto={onGoto} onMove={(id, d) => { capture(); move(id, d); }} onRemove={doRemove} />
+              <Stamp key={p.id} p={p} i={i} n={list.length} onGoto={onGoto} onMove={(id, d) => { capture(false); move(id, d); }} onRemove={doRemove} />
             ))}
           </ol>
         </div>
