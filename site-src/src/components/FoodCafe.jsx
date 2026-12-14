@@ -150,7 +150,7 @@ function Card(props) {
           <p className="flex items-center gap-1.5 text-[11px] font-bold text-muted">
             <span className="w-4 h-4 rounded-full grid place-items-center" style={{ background: KIND[p.type].color }} dangerouslySetInnerHTML={{ __html: kindIcon(p.type, 10) }} />
             No.{noOf(p)} · {t(KIND[p.type].ja, KIND[p.type].ko)}
-            {p.pick !== 'student' && <span className="ml-auto border border-ink/30 px-1.5 py-px text-[10px]">{t('制作者のおすすめ', '제작자 추천')}</span>}
+            {p.pick !== 'student' && <span className="ml-auto border border-ink/30 px-1.5 py-px text-[10px]">{p.interview ? t('インタビューに登場', '인터뷰에 나온 곳') : t('制作者のおすすめ', '제작자 추천')}</span>}
           </p>
           {/* 日本語の店名を大きく、その下に韓国語の看板名 */}
           <h4 className="font-mincho font-extrabold text-[28px] md:text-[clamp(30px,2.8vw,42px)] leading-[1.25] mt-2 md:mt-4 [text-wrap:balance]">{lang === 'ko' ? p.sign : p.reading}</h4>
