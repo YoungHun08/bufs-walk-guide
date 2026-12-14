@@ -32,7 +32,7 @@ export const kindIcon = (type, size = 18, stroke = '#fff') =>
 
 // ---- 留学生の行きつけ（表紙を開いた最初のページ）----
 export const HELLO = {
-  id: 'hello', no: 1, type: 'food', pick: 'student',
+  id: 'hello', no: 1, naver: '1370800023', type: 'food', pick: 'student',
   sign: '헬로우 삼겹살', reading: 'ハロー・サムギョプサル',
   // 写真の代わり：カカオマップのロードビュー（2025年11月9日撮影、店の正面）
   kv: { pano: 1202533631, lat: 35.266897, lng: 129.090355, pan: 165, tilt: 0, zoom: -2, stamp: { pan: 186, zoom: -1 }, stampNarrow: { pan: 200, zoom: -2 }, cardNarrow: { pan: 177 }, feature: { pan: 180, zoom: -3 }, featureNarrow: { pan: 188, tilt: -4, zoom: -3 }, sign: { pan: 188, tilt: 2, zoom: 0 }, date: '2025年11月', dateKo: '2025년 11월' },
@@ -52,7 +52,7 @@ export const HELLO = {
 
 // ---- この試作で誌面をつくる 2 か所 ----
 export const GUPOCHON = {
-  id: 'gupochon', no: 3, type: 'food', pick: 'editor', scene: 'foodSign',
+  id: 'gupochon', no: 3, naver: '11571808', type: 'food', pick: 'editor', scene: 'foodSign',
   sign: '구포촌국수', reading: 'クポチョン・ククス',
   reason: { ja: '煮干しだしの一杯で、ほっとする。', ko: '멸치 육수 한 그릇으로 한숨 돌리기.' },
   lead: { ja: 'ミョルチククス（煮干しだしの麺）の専門店。看板の「국수」は麺のことです。', ko: '멸치 육수로 끓인 국수 전문점이에요.' },
@@ -71,7 +71,7 @@ export const GUPOCHON = {
 };
 
 export const SELLAS = {
-  id: 'sellas', no: 9, type: 'cafe', pick: 'editor', scene: 'cafe',
+  id: 'sellas', no: 9, naver: '1853991691', type: 'cafe', pick: 'editor', scene: 'cafe',
   sign: '셀라스', reading: 'セラス',
   reason: { ja: 'クロワッサンで、ひと休み。', ko: '크루아상과 함께 잠깐 쉬어가기.' },
   lead: { ja: 'パンがずらりと並ぶベーカリーカフェ。店内のほかにテラス席もあります。', ko: '빵이 가득 진열된 베이커리 카페. 실내 말고 테라스 자리도 있어요.' },
@@ -94,7 +94,7 @@ export const COVER_PHOTO = { gpid: 'ChIJ9SDOYEr5IBURJUMErOuy4-s', want: [{ i: 6,
 // lead：公式情報で確認できた内容だけ。photoPick がないときは Google マップの 1 枚目の写真を使う。
 const mini = o => ({ pick: 'editor', later: true, ...o });
 export const OTHERS = [
-  mini({ id: 'hwangga', no: 4, type: 'food', sign: '황가추어탕', reading: 'ファンガ・チュオタン',
+  mini({ id: 'hwangga', no: 4, naver: '1387878213', type: 'food', sign: '황가추어탕', reading: 'ファンガ・チュオタン',
     reason: { ja: '体があたたまるスープ。', ko: '몸이 따뜻해지는 추어탕.' },
     lead: { ja: 'チュオタン（ドジョウのスープ）の店。辛口の「オルクン チュオタン」もあります。', ko: '추어탕집. 얼큰추어탕도 있어요.' },
     postcard: { ja: 'チュオタンで温まる', ko: '추어탕으로 몸 녹이기' },
@@ -108,7 +108,7 @@ export const OTHERS = [
     addr: { ko: '부산 금정구 금샘로 478', ja: '釜山市金井区 クムセム路478' },
     src: { ja: '韓国観光公社「대한민국 구석구석」', ko: '한국관광공사 「대한민국 구석구석」' },
     gpid: 'ChIJg1juKT-RaDURZsIsqdjqKmk', lat: 35.265663, lng: 129.085641 }),
-  mini({ id: 'coffeemoms', no: 10, type: 'cafe', sign: '커피맘스', reading: 'コーヒーマムス',
+  mini({ id: 'coffeemoms', no: 10, naver: '1726970709', type: 'cafe', sign: '커피맘스', reading: 'コーヒーマムス',
     reason: { ja: 'ロースタリーのコーヒー。', ko: '로스터리 카페의 커피.' },
     lead: { ja: 'エスプレッソとアメリカーノが主なメニューのロースタリーカフェ。', ko: '에스프레소·아메리카노가 주요 메뉴인 로스터리 카페.' },
     postcard: { ja: 'ロースタリーの一杯', ko: '로스터리 커피 한 잔' },
@@ -145,14 +145,14 @@ export const OTHERS = [
     src: { ja: '釜山広域市（2025年11月）', ko: '부산광역시 (2025년 11월)' },
     photoPick: { main: [{ i: 3, a: 'HD Kim' }] }, gpid: 'ChIJWyOTUgCXaDURIVSd8zW81uk', approx: true, lat: 35.278087, lng: 129.054047 }),
   // ---- 2026-12 追加（出典：金井区「한눈에 보는 금정맛집」、韓国観光公社、釜山広域市）----
-  mini({ id: 'iraira', no: 6, type: 'food', sign: '이랴이랴', reading: 'イリャイリャ（南山店）',
+  mini({ id: 'iraira', no: 6, naver: '13036248', type: 'food', sign: '이랴이랴', reading: 'イリャイリャ（南山店）',
     reason: { ja: '牛カルビを、塩か味付けで焼く。', ko: '소갈빗살을 소금·양념으로 굽는 집.' },
     lead: { ja: '牛カルビ（갈빗살）の塩焼き・味付け焼きと、牛バラ入りスンドゥブ鍋が主なメニュー。', ko: '소갈빗살 소금·양념구이와 우삼겹순두부전골이 주요 메뉴.' },
     postcard: { ja: '牛カルビを焼く', ko: '소갈빗살 굽기' },
     addr: { ko: '부산 금정구 중앙대로 1975', ja: '釜山市金井区 中央大路1975（南山洞）' },
     src: { ja: '金井区文化観光「한눈에 보는 금정맛집」', ko: '금정구 문화관광 「한눈에 보는 금정맛집」' },
     photoPick: { main: [{ i: 2, a: 'K M' }] }, gpid: 'ChIJQwBQwkGRaDURh-9VbgCL6CU', lat: 35.260711, lng: 129.091106 }),
-  mini({ id: 'qingdao', no: 7, type: 'food', sign: '칭따오중식요리집', reading: 'チンタオ中華料理店',
+  mini({ id: 'qingdao', no: 7, naver: '1207533514', type: 'food', sign: '칭따오중식요리집', reading: 'チンタオ中華料理店',
     reason: { ja: '韓国式の中華で、チャジャン麺。', ko: '한국식 중식, 짜장면 한 그릇.' },
     lead: { ja: '海鮮の大皿チャジャン麺（해물쟁반짜장）と、牛肉入りチャンポン（차돌짬뽕）が主なメニュー。', ko: '해물쟁반짜장과 차돌짬뽕이 주요 메뉴인 중식당.' },
     postcard: { ja: 'チャジャン麺を食べる', ko: '짜장면 먹기' },
@@ -167,7 +167,7 @@ export const OTHERS = [
     src: { ja: '金井区文化観光「한눈에 보는 금정맛집」（ブルーリボン）', ko: '금정구 문화관광 「한눈에 보는 금정맛집」 (블루리본)' },
     lat: 35.259848, lng: 129.092213 }), // Google マップに店がないので、住所の位置
   // インタビューに出てきた店（留学生が韓国に来て最初に行った店）。おすすめではないので「インタビューに登場」と表示
-  mini({ id: 'hoho', no: 2, type: 'food', interview: true, sign: '호호감자탕', reading: 'ホホ・カムジャタン',
+  mini({ id: 'hoho', no: 2, naver: '1087783622', type: 'food', interview: true, sign: '호호감자탕', reading: 'ホホ・カムジャタン',
     reason: { ja: '留学生が、韓国で最初に入ったお店。', ko: '유학생이 한국에 와서 처음 가 본 가게.' },
     lead: { ja: 'カムジャタン（豚の背骨とじゃがいもの鍋）の店。インタビューした留学生が、韓国に来て最初に行ったお店です。ここで青唐辛子をかじってみたら辛すぎて、もう二度と食べないと決めたそうです。', ko: '감자탕집. 인터뷰한 유학생이 한국에 와서 처음 가 본 가게예요. 여기서 풋고추를 먹어 봤는데 너무 매워서, 다시는 안 먹기로 했대요.' },
     postcard: { ja: 'カムジャタンを食べる', ko: '감자탕 먹기' },
@@ -175,14 +175,14 @@ export const OTHERS = [
     src: { ja: '日本人留学生へのインタビュー／住所：カカオマップ「호호감자탕 남산점」', ko: '일본인 유학생 인터뷰 / 주소: 카카오맵 「호호감자탕 남산점」' },
     mapLink: { url: 'https://place.map.kakao.com/217374823', ja: 'カカオマップで見る', ko: '카카오맵에서 보기' },
     gpid: 'ChIJmXcXqj-RaDURhkQwr-aEioA', lat: 35.2668353, lng: 129.0893756 }),
-  mini({ id: 'farm471', no: 12, type: 'cafe', sign: '더팜471', reading: 'ザ・ファーム471',
+  mini({ id: 'farm471', no: 12, naver: 'search:더팜471', type: 'cafe', sign: '더팜471', reading: 'ザ・ファーム471',
     reason: { ja: '梵魚寺の森を眺めるカフェ。', ko: '범어사 숲이 보이는 카페.' },
     lead: { ja: '手作りバニラビーンズラテと塩パンが主なメニュー。梵魚寺の森の眺めが特徴として紹介されています。', ko: '수제 바닐라빈 라떼와 소금빵이 주요 메뉴. 범어사 숲 뷰로 소개돼 있어요.' },
     postcard: { ja: '森を見ながらラテ', ko: '숲 보며 라떼' },
     addr: { ko: '부산 금정구 하마2길 28-17', ja: '釜山市金井区 ハマ2ギル28-17（青龍洞）' },
     src: { ja: '金井区文化観光「한눈에 보는 금정맛집」', ko: '금정구 문화관광 「한눈에 보는 금정맛집」' },
     photoPick: { main: [{ i: 5, a: 'Park H. Y ULB' }] }, gpid: 'ChIJm1BP7zGRaDURDi8MVKaRc1o', lat: 35.277681, lng: 129.076951 }),
-  mini({ id: 'ops', no: 13, type: 'cafe', sign: '옵스', reading: 'オプス',
+  mini({ id: 'ops', no: 13, naver: '16609198', type: 'cafe', sign: '옵스', reading: 'オプス',
     reason: { ja: '釜山を代表するパン屋。', ko: '부산을 대표하는 빵집.' },
     lead: { ja: 'オレンジソボロパンとプルーンデニッシュが主なメニュー。「釜山代表の製菓店」として紹介されています。', ko: '오렌지소보로빵과 푸룬데니쉬가 주요 메뉴. 부산 대표 제과점으로 소개돼 있어요.' },
     postcard: { ja: 'パンを買う', ko: '빵 사기' },
@@ -230,4 +230,12 @@ export const routeUrl = list => {
   const l = list.slice(0, ROUTE_MAX);
   if (l.length === 1) return `https://map.kakao.com/link/to/${pt(l[0])}`;
   return `https://map.kakao.com/link/by/walk/${l.map(pt).join('/')}`;
+};
+
+// 営業時間・メニュー・値段は、このサイトには書かない（変わる情報なので）。NAVER マップのお店のページで見てもらう。
+// naver：お店のページの番号（영훈さんが NAVER マップで住所を確かめて選んだもの）。'search:名前' はページが一つに決まらなかった店（検索結果を開く）
+export const naverUrl = p => {
+  if (!p.naver) return null;
+  if (p.naver.startsWith('search:')) return `https://map.naver.com/p/search/${encodeURIComponent(p.naver.slice(7))}`;
+  return `https://map.naver.com/p/entry/place/${p.naver}`;
 };
