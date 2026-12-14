@@ -54,6 +54,15 @@ export default function Interview() {
         <p className="text-[12px] font-bold tracking-[.3em] text-muted">INTERVIEW</p>
       </header>
 
+      {/* いちばん大事な一言（本人の言葉そのまま。表紙と同じ一文） */}
+      <figure className="mb-12 md:mb-16 grid md:grid-cols-12 gap-4 md:gap-10 items-end">
+        <blockquote lang="ja" className="md:col-span-9 font-mincho font-extrabold text-[clamp(28px,3.4vw,50px)] leading-[1.35] tracking-tight [text-wrap:balance]">
+          <span className="text-blue">“</span>サムギョプサルがおいしくて、<br className="hidden md:block" />何度も通いました。<span className="text-blue">”</span>
+        </blockquote>
+        <figcaption className="md:col-span-3 text-[12.5px] text-muted leading-relaxed md:pb-3">
+          {t('— 釜山外大の日本人留学生。この一文だけは、ご本人の言葉そのままです。', '— 부산외대 일본인 유학생. 이 한 문장만은 본인이 한 말 그대로예요.')}
+        </figcaption>
+      </figure>
       <div className="grid md:grid-cols-12 gap-8 md:gap-10">
         {/* 左：だれに、いつ、どこで、何語で */}
         <aside className="md:col-span-4">
