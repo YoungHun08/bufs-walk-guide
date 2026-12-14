@@ -6,6 +6,7 @@ import { IconMap, IconHeartPlus } from './components/Icons.jsx';
 import { useLang, useT } from './lang.jsx';
 import StampRally from './components/StampRally.jsx';
 import Spots from './components/Spots.jsx';
+import Interview from './components/Interview.jsx';
 import MapSheet from './components/MapSheet.jsx';
 import { WalkTray, Postcard } from './components/Walk.jsx';
 import { WalkProvider, useWalk } from './walk.jsx';
@@ -38,6 +39,7 @@ function Header({ onMapAll, onPostcard }) {
           <span className="font-mincho font-extrabold text-[22px] sm:text-[24px] md:text-[28px] leading-none">寄り道</span>
         </a>
         <nav className="flex items-center gap-1 sm:gap-1.5 whitespace-nowrap">
+          <button type="button" onClick={() => go('interview')} className="hidden md:block px-2.5 min-h-[44px] rounded-full hover:bg-paper2 text-[13px] font-bold">{t('インタビュー', '인터뷰')}</button>
           <button type="button" onClick={() => go('sec-foodcafe')} className="hidden md:block px-2.5 min-h-[44px] rounded-full hover:bg-paper2 text-[13px] font-bold">{t('街をのぞく', '동네 둘러보기')}</button>
           {/* 地図：スマホはアイコンだけ */}
           <button type="button" onClick={onMapAll} aria-label={t('地図', '지도')} className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 min-h-[44px] min-w-[44px] justify-center rounded-full hover:bg-paper2">
@@ -97,10 +99,12 @@ function Inner() {
       <Header onMapAll={() => openMap(null, null)} onPostcard={() => setCard(true)} />
       <main className={walk.length ? 'pb-28' : ''}>
         <StampRally reduce={reduce} onPostcard={() => setCard(true)} onVisible={setTopVis} />
+        {/* 02 インタビュー：サイトの出発点になった取材（回答は要約） */}
+        <Interview />
         <section id="places" className="scroll-mt-20 mx-auto max-w-[1360px] px-4 md:px-8 pb-10">
           <header className="border-t-2 border-ink pt-5 mb-10 md:mb-14 flex items-end justify-between gap-2">
             <h2 className="flex items-baseline gap-4">
-              <span className="font-mincho font-extrabold text-blue text-[clamp(28px,3vw,40px)] leading-none">02</span>
+              <span className="font-mincho font-extrabold text-blue text-[clamp(28px,3vw,40px)] leading-none">03</span>
               <span className="font-mincho font-extrabold text-[clamp(28px,3.2vw,44px)] leading-tight">{t('街をのぞく', '동네 둘러보기')}</span>
             </h2>
             <p className="text-[12px] font-bold tracking-[.3em] text-muted">TOWN</p>
