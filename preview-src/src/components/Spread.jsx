@@ -212,7 +212,7 @@ export function InfoCard({ p, onMap, reduce, mainSrc }) {
       <div className="flex items-center justify-between gap-3">
         {p.pick === 'student'
           ? <span className="inline-block border-2 border-blue text-blue text-[11px] font-bold px-2 py-0.5">{t('留学生のおすすめ', '유학생 추천')}</span>
-          : <span className="inline-block border border-ink/40 text-[11px] font-bold px-2 py-0.5">{t('制作者のおすすめ', '제작자 추천')}</span>}
+          : <span className="inline-block border border-ink/40 text-[11px] font-bold px-2 py-0.5">{p.interview ? t('インタビューに登場', '인터뷰에 나온 곳') : t('制作者のおすすめ', '제작자 추천')}</span>}
         <span className="inline-flex items-center gap-1.5 text-[12px] text-muted font-bold">
           <span className="w-5 h-5 rounded-full grid place-items-center" style={{ background: KIND[p.type].color }} dangerouslySetInnerHTML={{ __html: kindIcon(p.type, 12) }} />
           No.{noOf(p)} · {t(KIND[p.type].ja, KIND[p.type].ko)}
