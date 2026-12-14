@@ -51,7 +51,7 @@ export default function Interview() {
         <aside className="md:col-span-4">
           <div className="md:sticky md:top-28">
             <p className="font-mincho font-extrabold text-[clamp(22px,2.2vw,30px)] leading-snug">
-              {t('釜山外大で学ぶ、日本人留学生に聞きました。', '부산외대에서 공부하는 일본인 유학생에게 물었어요.')}
+              {t(<>釜山外大で学ぶ、<br />日本人留学生に<br className="md:hidden" />聞きました。</>, <>부산외대에서 공부하는<br />일본인 유학생에게 물었어요.</>)}
             </p>
             <span aria-hidden className="block w-10 h-[3px] bg-blue mt-5" />
             <dl className="mt-6 grid grid-cols-[auto,1fr] gap-x-5 gap-y-2.5 text-[13.5px] leading-snug">
