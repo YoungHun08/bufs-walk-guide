@@ -1,5 +1,6 @@
 import { useLang, pageUrl } from '../lang.jsx';
 import LangSwitch from './LangSwitch.jsx';
+import { ALL } from '../data.js';
 
 // インタビューのページ（interview.html）：釜山外大の日本人留学生 1 名への取材（2026年11月、日本語）。
 // 回答はすべて要約（本人の言葉そのままは表紙の一文だけ）。掲載は本人の同意ずみ。
@@ -109,7 +110,7 @@ export default function Interview() {
       </div>
       {/* 最後：サイトへ */}
       <div className="mt-14 md:mt-20 pt-8 border-t border-dashed border-ink/25 flex flex-wrap items-center justify-between gap-4">
-        <p className="font-mincho font-bold text-[16px] md:text-[18px]">{t('この話から、18 か所の寄り道が生まれました。', '이 이야기에서 18곳의 寄り道가 시작됐어요.')}</p>
+        <p className="font-mincho font-bold text-[16px] md:text-[18px]">{t(`この話から、${ALL.length} か所の寄り道が生まれました。`, `이 이야기에서 ${ALL.length}곳의 寄り道가 시작됐어요.`)}</p>
         <a href={pageUrl('./')} className="inline-flex items-center gap-2 rounded-full bg-ink text-paper min-h-[52px] px-6 text-[14px] font-bold hover:bg-blue">{t('街をのぞく', '동네 둘러보기')}<span aria-hidden>→</span></a>
       </div>
     </main>

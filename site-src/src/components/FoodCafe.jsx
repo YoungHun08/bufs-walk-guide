@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import gsap from 'gsap';
 import Bi from './Bi.jsx';
 import Credit from './Credit.jsx';
-import { InfoCard, Distances } from './Spread.jsx';
+import { InfoCard, Distances, NaverLink } from './Spread.jsx';
 import NoPhoto from './NoPhoto.jsx';
 import { IconRight, IconMap, IconHeartPlus, IconCheck, IconSign, IconX } from './Icons.jsx';
 import { ALL, KIND, kindIcon, noOf, straight, fmt } from '../data.js';
@@ -168,6 +168,8 @@ function Card(props) {
           )}
           {/* PC：南山駅・釜山外大からの直線距離（説明のすぐ下。ボタンだけをいちばん下にそろえる） */}
           {!voiceInPhoto && !view && <div className="hidden md:block mt-4 pt-3 border-t border-ink/10"><Distances p={p} compact /></div>}
+          {/* 営業時間・メニューは NAVER マップで（このサイトには書かない） */}
+          <NaverLink p={p} className="mt-3 self-start" />
           <div className="md:mt-auto md:pt-5">
           <div className="mt-4 md:mt-0 flex gap-1.5">
             <button ref={btn} type="button" onClick={toggle} aria-pressed={inWalk}

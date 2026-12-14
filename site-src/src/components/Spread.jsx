@@ -3,7 +3,7 @@ import gsap from 'gsap';
 import Bi from './Bi.jsx';
 import Credit from './Credit.jsx';
 import { IconSign, IconMap, IconHeartPlus, IconCheck, IconExt } from './Icons.jsx';
-import { KIND, kindIcon, noOf, straight, fmt, BUFS_POINT } from '../data.js';
+import { KIND, kindIcon, noOf, straight, fmt, BUFS_POINT, naverUrl } from '../data.js';
 import { loadPhotoList, photoSrc, pickBy } from '../google.js';
 import { useWalk } from '../walk.jsx';
 import { flyToTray } from '../fly.js';
@@ -196,6 +196,20 @@ function SingleStage({ p, reduce, onMainSrc }) {
 }
 
 // ---- 右側：行くかどうかを決めるための情報 ----
+// NAVER マップで営業時間・メニューを見る（外のページ）
+export function NaverLink({ p, className = '' }) {
+  const [, t] = useTT();
+  const url = naverUrl(p);
+  if (!url) return null;
+  return (
+    <a href={url} target="_blank" rel="noopener" className={`group inline-flex items-center gap-1.5 text-[13px] font-bold underline underline-offset-4 decoration-ink/25 hover:decoration-ink ${className}`}>
+      <span aria-hidden className="w-[18px] h-[18px] rounded-[4px] bg-[#03c75a] text-white text-[11px] font-extrabold grid place-items-center leading-none no-underline">N</span>
+      {t('NAVER マップで営業時間・メニューを見る', '네이버 지도에서 영업시간·메뉴 보기')}
+      <span aria-hidden className="text-muted">↗</span>
+    </a>
+  );
+}
+
 export function InfoCard({ p, onMap, reduce, mainSrc }) {
   const { has, add, remove, trayTarget, setPulse } = useWalk();
   const [lang, t] = useTT();
@@ -233,6 +247,7 @@ export function InfoCard({ p, onMap, reduce, mainSrc }) {
         {/* 住所は現地の表記（韓国語）がそのまま使える。日本語のときは読み方を下に */}
         <dd className="py-2.5 text-[14px]"><span lang="ko" className="ko text-[16px] font-bold">{p.addr.ko}</span>{lang === 'ja' && <span className="block text-[11px] text-muted">{p.addr.ja}</span>}</dd>
       </dl>
+      <NaverLink p={p} />
       {/* 操作：どの誌面でも同じ並び */}
       <div className="flex gap-2">
         <button ref={btn} type="button" onClick={toggle} aria-pressed={inWalk}
