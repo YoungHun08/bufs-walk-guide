@@ -84,7 +84,7 @@ function Caption({ p, on, reduce, onMap, onMore, src }) {
         <button ref={btn} type="button" onClick={toggle} aria-pressed={inWalk}
           className={`flex-[1.2] min-h-[52px] inline-flex items-center justify-center gap-1.5 rounded-full px-3 ${inWalk ? 'bg-ink text-paper' : 'bg-blue text-white hover:bg-blue-dark'}`}>
           {inWalk ? <IconCheck className="w-5 h-5" /> : <IconHeartPlus className="w-5 h-5" />}
-          <span className="text-[14px] font-bold leading-tight">{inWalk ? t('リストに追加済み', '담았어요') : t('行きたい', '가고 싶어요')}</span>
+          <span className="text-[14px] font-bold leading-tight">{inWalk ? t('保存済み', '담았어요') : t('行きたい', '가고 싶어요')}</span>
         </button>
         <button type="button" onClick={() => onMap(p.id, `place-${p.id}`)} className="flex-1 min-h-[52px] inline-flex items-center justify-center gap-1.5 rounded-full border border-ink/25 px-3 hover:border-ink">
           <IconMap className="w-5 h-5" /><Bi ja="地図" ko="지도" className="text-[14px] font-bold leading-tight text-left" />

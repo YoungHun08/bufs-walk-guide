@@ -173,7 +173,7 @@ function Card(props) {
             <button ref={btn} type="button" onClick={toggle} aria-pressed={inWalk}
               className={`flex-[1.4] min-w-0 min-h-[52px] inline-flex items-center justify-center gap-1.5 rounded-full px-3 whitespace-nowrap ${inWalk ? 'bg-ink text-paper' : 'bg-blue text-white hover:bg-blue-dark'}`}>
               {inWalk ? <IconCheck className="w-5 h-5" /> : <IconHeartPlus className="w-5 h-5" />}
-              <span className="text-[14px] font-bold leading-tight">{inWalk ? t('リストに追加済み', '담았어요') : t('行きたい', '가고 싶어요')}</span>
+              <span className="text-[14px] font-bold leading-tight">{inWalk ? t('保存済み', '담았어요') : t('行きたい', '가고 싶어요')}</span>
             </button>
             <button type="button" onClick={() => onMap(p.id, `place-${p.id}`)} className={light}>
               <IconMap className="w-[18px] h-[18px]" /><Bi ja="地図" ko="지도" className="text-[13px] font-bold leading-tight text-left" />
