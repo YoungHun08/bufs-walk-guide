@@ -106,16 +106,15 @@ function StudentSticker() {
   );
 }
 
-// 小さな位置の案内（写真がない店）：小さな地図 ＋ 南山駅からの直線距離
+// 小さな位置の案内（写真がない店）：小さな地図 ＋ 南山駅・釜山外大からの直線距離
 function MiniPlace({ p }) {
   const [, t] = useTT();
   return (
     <div className="flex flex-col gap-2">
       {/* 地図の下の Google 表記がつぶれない大きさに（スマホも PC も、横いっぱい） */}
       <div className="relative w-full h-[112px] md:h-[108px] shrink-0 overflow-hidden rounded-md border border-ink/10"><NoPhoto p={p} bare mapOnly /></div>
-      <p className="text-[12px] leading-snug text-ink/80">
-        <b className="font-bold">{t(`南山駅から約${fmt(straight(p))}`, `남산역에서 약 ${fmt(straight(p))}`)}</b><span className="text-muted">{t('（直線距離）', ' (직선거리)')}</span>
-      </p>
+      {/* 距離はほかのカードと同じ形で、南山駅と釜山外大の両方から */}
+      <Distances p={p} compact short />
     </div>
   );
 }
@@ -167,14 +166,14 @@ function Card(props) {
             <p className="hidden md:block text-[13.5px] leading-[1.7] text-ink/80 mt-3">
               <span className="line-clamp-3">{t(leadWithoutGloss(p, p.lead.ja, !PHOTOS_ON && !!p.gpid), p.lead.ko)}</span></p>
           )}
+          {/* PC：南山駅・釜山外大からの直線距離（説明のすぐ下。ボタンだけをいちばん下にそろえる） */}
+          {!voiceInPhoto && !view && <div className="hidden md:block mt-4 pt-3 border-t border-ink/10"><Distances p={p} compact /></div>}
           <div className="md:mt-auto md:pt-5">
-            {/* PC：南山駅・釜山外大からの直線距離 */}
-            {!voiceInPhoto && !view && <div className="hidden md:block mb-3 pt-3 border-t border-ink/10"><Distances p={p} compact /></div>}
           <div className="mt-4 md:mt-0 flex gap-1.5">
             <button ref={btn} type="button" onClick={toggle} aria-pressed={inWalk}
               className={`flex-[1.4] min-w-0 min-h-[52px] inline-flex items-center justify-center gap-1.5 rounded-full px-3 whitespace-nowrap ${inWalk ? 'bg-ink text-paper' : 'bg-blue text-white hover:bg-blue-dark'}`}>
               {inWalk ? <IconCheck className="w-5 h-5" /> : <IconHeartPlus className="w-5 h-5" />}
-              <span className="text-[14px] font-bold leading-tight">{inWalk ? t('入れました', '담았어요') : t('行きたい', '가고 싶어요')}</span>
+              <span className="text-[14px] font-bold leading-tight">{inWalk ? t('リストに追加済み', '담았어요') : t('行きたい', '가고 싶어요')}</span>
             </button>
             <button type="button" onClick={() => onMap(p.id, `place-${p.id}`)} className={light}>
               <IconMap className="w-[18px] h-[18px]" /><Bi ja="地図" ko="지도" className="text-[13px] font-bold leading-tight text-left" />

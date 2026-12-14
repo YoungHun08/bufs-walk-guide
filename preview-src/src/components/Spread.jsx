@@ -238,7 +238,7 @@ export function InfoCard({ p, onMap, reduce, mainSrc }) {
         <button ref={btn} type="button" onClick={toggle} aria-pressed={inWalk}
           className={`flex-1 min-h-[56px] inline-flex items-center justify-center gap-2 rounded-full px-4 transition-colors ${inWalk ? 'bg-ink text-paper' : 'bg-blue text-white hover:bg-blue-dark'}`}>
           {inWalk ? <IconCheck className="w-5 h-5" /> : <IconHeartPlus className="w-5 h-5" />}
-          <span className="text-[15px] font-bold leading-tight">{inWalk ? t('入れました', '담았어요') : t('行きたい', '가고 싶어요')}</span>
+          <span className="text-[15px] font-bold leading-tight">{inWalk ? t('リストに追加済み', '담았어요') : t('行きたい', '가고 싶어요')}</span>
         </button>
         <button type="button" onClick={() => onMap(p.id, `place-${p.id}`)}
           className="flex-1 min-h-[56px] inline-flex items-center justify-center gap-2 rounded-full border border-ink/25 bg-paper px-4 hover:border-ink">

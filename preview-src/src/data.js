@@ -23,7 +23,7 @@ export const straight = (p, from = STATION) => {
 export const fmt = m => (m >= 1000 ? `${(m / 1000).toFixed(1)}km` : `${m}m`);
 
 export const KIND = {
-  food: { color: '#ea580c', ja: '食べる', ko: '맛집', icon: '<path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M13 3l-2 7M18 4l-4 6"/>' },
+  food: { color: '#ea580c', ja: 'ごはん', ko: '식당', icon: '<path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M13 3l-2 7M18 4l-4 6"/>' },
   cafe: { color: '#4a2c12', ja: 'カフェ', ko: '카페', icon: '<path d="M5 9h11v4a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M9 3.5v2.5M12 3.5v2.5"/>' },
   spot: { color: '#15803d', ja: '名所', ko: '명소', icon: '<path d="M3 19l6-10 4 6 2.5-3.5L21 19z"/>' }
 };
@@ -38,7 +38,7 @@ export const HELLO = {
   kv: { pano: 1202533631, lat: 35.266897, lng: 129.090355, pan: 165, tilt: 0, zoom: -2, stamp: { pan: 186, zoom: -1 }, stampNarrow: { pan: 200, zoom: -2 }, cardNarrow: { pan: 177 }, feature: { pan: 180, zoom: -3 }, featureNarrow: { pan: 188, tilt: -4, zoom: -3 }, sign: { pan: 188, tilt: 2, zoom: 0 }, date: '2025年11月', dateKo: '2025년 11월' },
   quote: { ja: 'サムギョプサルがおいしくて、何度も通いました。', ko: '삼겹살이 맛있어서 여러 번 찾았어요.' },
   who: { ja: '釜山外大の日本人留学生（インタビューより）', ko: '부산외대 일본인 유학생 (인터뷰에서)' },
-  reason: { ja: '留学生が通いつめた、サムギョプサルの店。', ko: '유학생이 몇 번이고 찾은 삼겹살집.' },
+  reason: { ja: '釜山外大の留学生が何度も足を運んだお店。', ko: '부산외대 유학생이 여러 번 찾은 삼겹살집.' },
   lead: { ja: 'インタビューした日本人留学生が、サムギョプサルがおいしくて何度も通ったという店。通ううちに、お店からサービスをしてもらうこともあったそうです。南山駅のすぐ近くです。', ko: '인터뷰한 일본인 유학생이 삼겹살이 맛있어서 여러 번 찾았다는 가게. 다니는 동안 가게에서 서비스를 받기도 했대요. 남산역 바로 근처예요.' },
   // 本（誌面）のページに載せる、インタビューの要約（引用ではないので「」は付けない）
   // 表紙＝学生の声（引用）、カード＝外観と一言、誌面＝この話、と分けて同じ文を繰り返さない
@@ -47,7 +47,6 @@ export const HELLO = {
   addr: { ko: '부산 금정구 남산로 17 1층', ja: '釜山市金井区 ナムサン路17 1階' },
   src: { ja: '日本人留学生へのインタビュー／住所：カカオマップ「헬로우삼겹살 남산점」', ko: '일본인 유학생 인터뷰 / 주소: 카카오맵 「헬로우삼겹살 남산점」' },
   mapLink: { url: 'https://place.map.kakao.com/1762054216', ja: 'カカオマップで見る', ko: '카카오맵에서 보기' },
-  shot: { ja: '撮影予定：焼き台のサムギョプサル（人が写らないように）', ko: '촬영 예정: 불판 위 삼겹살' },
   lat: 35.266804, lng: 129.090354
 };
 
@@ -123,15 +122,15 @@ export const OTHERS = [
     addr: { ko: '부산 금정구 금샘로 379', ja: '釜山市金井区 クムセム路379（久瑞洞）' },
     src: { ja: '金井区文化観光', ko: '금정구 문화관광' },
     photoPick: { main: [{ i: 4, a: '금정사계(GEUMJEONGSAGYE)' }] }, gpid: 'ChIJ4SoAj-eRaDURI0tQg6S1Mas', lat: 35.257037, lng: 129.084328 }),
-  mini({ id: 'bufs', no: 13, type: 'spot', sign: '부산외국어대학교', reading: 'プサン外国語大学',
+  mini({ id: 'bufs', no: 13, type: 'spot', sign: '부산외국어대학교', signBreak: ['부산외국어', '대학교'], reading: 'プサン外国語大学',
     reason: { ja: '芝生広場の向こうに、山の稜線。', ko: '잔디광장 너머로 이어지는 산 능선.' },
-    lead: { ja: '芝生広場から、会東水源地のあいだに昇る朝日が見られると大学が紹介しています。', ko: '잔디광장에서 회동수원지 사이로 떠오르는 일출을 볼 수 있다고 대학이 소개했어요.' },
+    lead: { ja: '大学によると、芝生広場からは会東水源地の方向に昇る朝日が見られます。', ko: '대학에 따르면 잔디광장에서 회동수원지 사이로 떠오르는 일출을 볼 수 있어요.' },
     postcard: { ja: '芝生広場で朝日', ko: '잔디광장 일출' },
     addr: { ko: '부산 금정구 금샘로485번길 65', ja: '釜山市金井区 クムセム路485番ギル65（南山洞）' },
     src: { ja: '釜山外国語大学（メトロ新聞 2023年12月）', ko: '부산외국어대학교 (메트로신문 2023년 12월)' },
     gpid: 'ChIJ9SDOYEr5IBURJUMErOuy4-s', photoPick: { main: [{ i: 6, a: 'Seung won Jeong (Alexandroseikof)' }, { i: 4 }] },
     lat: 35.267387, lng: 129.078766 }),
-  mini({ id: 'yosan', no: 15, type: 'spot', sign: '요산김정한문학관', reading: 'ヨサン キム・ジョンハン文学館',
+  mini({ id: 'yosan', no: 15, type: 'spot', sign: '요산김정한문학관', signBreak: ['요산', '김정한문학관'], reading: 'ヨサン キム・ジョンハン文学館',
     reason: { ja: '作家の家と、壁画の道。', ko: '작가의 생가와 벽화 골목.' },
     lead: { ja: '小説家・金廷漢の文学館と生家。近くの約664mは壁画が並ぶ「ヨサン文学路」。', ko: '소설가 김정한의 문학관과 생가. 근처 약 664m는 벽화가 있는 요산문학로.' },
     postcard: { ja: '壁画の道を歩く', ko: '벽화길 걷기' },
@@ -166,7 +165,7 @@ export const OTHERS = [
     postcard: { ja: 'ケバブを食べる', ko: '케밥 먹기' },
     addr: { ko: '부산 금정구 금단로 123-9', ja: '釜山市金井区 クムダン路123-9（南山洞）' },
     src: { ja: '金井区文化観光「한눈에 보는 금정맛집」（ブルーリボン）', ko: '금정구 문화관광 「한눈에 보는 금정맛집」 (블루리본)' },
-    lat: 35.259848, lng: 129.092213 }), // Google マップに店がないので、住所の位置。写真は撮影予定
+    lat: 35.259848, lng: 129.092213 }), // Google マップに店がないので、住所の位置
   mini({ id: 'farm471', no: 11, type: 'cafe', sign: '더팜471', reading: 'ザ・ファーム471',
     reason: { ja: '梵魚寺の森を眺めるカフェ。', ko: '범어사 숲이 보이는 카페.' },
     lead: { ja: '手作りバニラビーンズラテと塩パンが主なメニュー。梵魚寺の森の眺めが特徴として紹介されています。', ko: '수제 바닐라빈 라떼와 소금빵이 주요 메뉴. 범어사 숲 뷰로 소개돼 있어요.' },
@@ -174,7 +173,7 @@ export const OTHERS = [
     addr: { ko: '부산 금정구 하마2길 28-17', ja: '釜山市金井区 ハマ2ギル28-17（青龍洞）' },
     src: { ja: '金井区文化観光「한눈에 보는 금정맛집」', ko: '금정구 문화관광 「한눈에 보는 금정맛집」' },
     photoPick: { main: [{ i: 5, a: 'Park H. Y ULB' }] }, gpid: 'ChIJm1BP7zGRaDURDi8MVKaRc1o', lat: 35.277681, lng: 129.076951 }),
-  mini({ id: 'ops', no: 12, type: 'cafe', sign: '옵스', reading: 'オプス（クソゴールド店）',
+  mini({ id: 'ops', no: 12, type: 'cafe', sign: '옵스', reading: 'オプス',
     reason: { ja: '釜山を代表するパン屋。', ko: '부산을 대표하는 빵집.' },
     lead: { ja: 'オレンジソボロパンとプルーンデニッシュが主なメニュー。「釜山代表の製菓店」として紹介されています。', ko: '오렌지소보로빵과 푸룬데니쉬가 주요 메뉴. 부산 대표 제과점으로 소개돼 있어요.' },
     postcard: { ja: 'パンを買う', ko: '빵 사기' },
@@ -215,10 +214,11 @@ export const placeUrl = p => {
   return `https://www.google.com/maps/search/?api=1&query=${enc(`${p.lat},${p.lng}`)}`;
 };
 // 歩く道順：Google マップは韓国では徒歩の道案内ができない（2026年12月に確認）ので、カカオマップの徒歩ルートで開く。
-// 選んだ順に、出発 → 経由 → 到着。6 か所まで（確かめた数）。
+// 選んだ順に、出発 → 経由 → 到着。このサイトでは 6 か所まで渡す（動くのを確かめた数。7 か所目からは画面で知らせる）。
+export const ROUTE_MAX = 6;
 export const routeUrl = list => {
   const pt = p => `${encodeURIComponent(p.sign)},${p.lat},${p.lng}`;
-  const l = list.slice(0, 6);
+  const l = list.slice(0, ROUTE_MAX);
   if (l.length === 1) return `https://map.kakao.com/link/to/${pt(l[0])}`;
   return `https://map.kakao.com/link/by/walk/${l.map(pt).join('/')}`;
 };

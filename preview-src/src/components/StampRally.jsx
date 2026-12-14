@@ -16,6 +16,20 @@ import { useLang } from '../lang.jsx';
 // 特集はハロー・サムギョプサル：店の外観（カカオマップのロードビュー）と、留学生の声（引用）をひとつ。
 const short = p => (p.id === 'qingdao' ? 'チンタオ 中華料理店' : p.reading.split('（')[0]);
 
+// ロードビューが出るまでの紙：店の看板名と、青い「寄り道」の消印（灰色の四角を見せない）
+function CoverPaper() {
+  return (
+    <div className="absolute inset-0 bg-[#fbf8f1] grid place-items-center overflow-hidden">
+      <span aria-hidden className="absolute inset-3 border border-ink/15" />
+      <p lang="ko" className="ko relative font-extrabold text-ink tracking-tight leading-none text-[clamp(34px,4.4vw,64px)]">{HELLO.sign.replace(' ', '')}</p>
+      <span aria-hidden className="absolute right-[7%] bottom-[10%] w-[74px] h-[74px] rounded-full border-[2.5px] border-blue text-blue bg-white/70 grid place-content-center text-center outline outline-[1.5px] outline-blue -outline-offset-[8px]" style={{ transform: 'rotate(-12deg)' }}>
+        <span className="font-mincho font-extrabold text-[14px] leading-none">寄り道</span>
+        <span className="text-[10px] font-bold leading-tight mt-1">No.01</span>
+      </span>
+    </div>
+  );
+}
+
 export default function StampRally({ reduce, onPostcard, onVisible }) {
   const { goPlace } = useNav();
   const { lang } = useLang();
@@ -24,6 +38,8 @@ export default function StampRally({ reduce, onPostcard, onVisible }) {
   const counts = ['food', 'cafe', 'spot'].map(k => [k, ALL.filter(p => p.type === k).length]);
   // 表紙・特集・台紙のどこかが見えているあいだは、下の「行きたい場所」バーを隠す（ボタンと重ならないように）
   const sec = useRef(null);
+  // ロードビューが本当に見えてから、出典と撮影時期を出す（見えるまでは店の名前の紙）
+  const [kvOn, setKvOn] = useState(false);
   useEffect(() => {
     const el = sec.current; if (!el) return;
     const io = new IntersectionObserver(([e]) => onVisible?.(e.isIntersecting && e.boundingClientRect.bottom > window.innerHeight * 0.35), { threshold: [0, 0.1, 0.25, 0.5, 0.75, 1] });
@@ -87,7 +103,7 @@ export default function StampRally({ reduce, onPostcard, onVisible }) {
               <span aria-hidden className="absolute -top-3 left-[18%] w-20 h-6 bg-[#e9dcc0]/85 shadow-sm z-10" style={{ transform: 'rotate(-5deg)' }} />
               <span aria-hidden className="absolute -top-3 right-[14%] w-16 h-6 bg-[#e9dcc0]/85 shadow-sm z-10" style={{ transform: 'rotate(4deg)' }} />
               <div className="relative w-full aspect-[4/3] md:aspect-[2/1] overflow-hidden bg-paper2">
-                <NoPhoto p={HELLO} noChip kvView={typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches ? HELLO.kv.featureNarrow : HELLO.kv.feature} />
+                <NoPhoto p={HELLO} noChip onReady={k => setKvOn(k === 'kv')} placeholder={<CoverPaper />} kvView={typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches ? HELLO.kv.featureNarrow : HELLO.kv.feature} />
               </div>
               {/* 写真では上の階の黄色い看板が先に目に入るので、探すのは 1 階の看板だと添える。出典と撮影時期はそのまま読めるように */}
               <figcaption className="pt-2 px-0.5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
@@ -96,7 +112,7 @@ export default function StampRally({ reduce, onPostcard, onVisible }) {
                     ? <>1층의 ‘<span className="text-blue">헬로우삼겹살</span>’ 간판을 찾으세요.</>
                     : <>目印は、1階の『<span lang="ko" className="ko text-blue">헬로우삼겹살</span>』の看板です。</>}
                 </span>
-                <span className="text-[10.5px] text-muted whitespace-nowrap">{t(`カカオマップ ロードビュー（${HELLO.kv.date}）`, `카카오맵 로드뷰 (${HELLO.kv.dateKo})`)}</span>
+                <span className={`text-[11px] text-muted whitespace-nowrap transition-opacity duration-500 ${kvOn ? '' : 'opacity-0'}`} aria-hidden={!kvOn}>{t(`カカオマップ ロードビュー（${HELLO.kv.date}）`, `카카오맵 로드뷰 (${HELLO.kv.dateKo})`)}</span>
               </figcaption>
             </div>
             {/* 青い丸シール（写真の左上の角にかける） */}

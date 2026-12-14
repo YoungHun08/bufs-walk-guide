@@ -84,7 +84,7 @@ function Caption({ p, on, reduce, onMap, onMore, src }) {
         <button ref={btn} type="button" onClick={toggle} aria-pressed={inWalk}
           className={`flex-[1.2] min-h-[52px] inline-flex items-center justify-center gap-1.5 rounded-full px-3 ${inWalk ? 'bg-ink text-paper' : 'bg-blue text-white hover:bg-blue-dark'}`}>
           {inWalk ? <IconCheck className="w-5 h-5" /> : <IconHeartPlus className="w-5 h-5" />}
-          <span className="text-[14px] font-bold leading-tight">{inWalk ? t('入れました', '담았어요') : t('行きたい', '가고 싶어요')}</span>
+          <span className="text-[14px] font-bold leading-tight">{inWalk ? t('リストに追加済み', '담았어요') : t('行きたい', '가고 싶어요')}</span>
         </button>
         <button type="button" onClick={() => onMap(p.id, `place-${p.id}`)} className="flex-1 min-h-[52px] inline-flex items-center justify-center gap-1.5 rounded-full border border-ink/25 px-3 hover:border-ink">
           <IconMap className="w-5 h-5" /><Bi ja="地図" ko="지도" className="text-[14px] font-bold leading-tight text-left" />
@@ -144,7 +144,7 @@ export default function Spots({ onMap, reduce }) {
       <div className="flex items-end justify-between gap-3 mb-5">
         <h3 className="font-mincho font-extrabold text-[clamp(24px,2.6vw,34px)] leading-none">{tt('散歩の写真帖', '산책 사진첩')}</h3>
         <span className="inline-flex items-center gap-2 text-[11px] font-bold tracking-[.25em] text-muted">
-          <span className="w-6 h-6 rounded-full grid place-items-center" style={{ background: KIND.spot.color }} dangerouslySetInnerHTML={{ __html: kindIcon('spot', 13) }} />SEE</span>
+          <span className="w-6 h-6 rounded-full grid place-items-center" style={{ background: KIND.spot.color }} dangerouslySetInnerHTML={{ __html: kindIcon('spot', 13) }} /><span className="tracking-normal text-[13px] text-ink">{tt(KIND.spot.ja, KIND.spot.ko)} {LIST.length}</span></span>
       </div>
       {/* 写真（スマホは次の写真の端が少し見える） */}
       <div ref={track} onScroll={onScroll} tabIndex={0} aria-label={`${tt('名所', '명소')} ${cur + 1} / ${LIST.length}`}

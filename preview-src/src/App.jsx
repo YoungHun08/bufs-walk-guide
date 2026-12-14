@@ -112,28 +112,37 @@ function Inner() {
         </section>
       </main>
       <footer className="border-t border-rule">
-        <div className="mx-auto max-w-[1360px] px-4 md:px-8 py-10 pb-32 text-[12.5px] text-muted leading-relaxed grid md:grid-cols-12 gap-6 md:gap-10">
-          <div className="md:col-span-5">
-            <p className="font-mincho font-extrabold text-ink text-[20px]">寄り道</p>
-            <p className="mt-2">{t('釜山外国語大学 IT プロジェクト（2026）', '부산외국어대학교 IT 프로젝트 (2026)')}</p>
-            {/* 取材後記：読みものをなくしたので、留学生の話の残りはここに一度だけ */}
-            <div className="mt-5 border-l-2 border-blue pl-4">
-              <p className="font-bold text-ink">{t('取材後記', '취재 후기')}</p>
-              <p className="mt-1 text-ink/80">{t(
+        {/* 取材後記：サイトの最後の読みもの。出典とは分けて、雑誌の最終ページのように */}
+        <section className="mx-auto max-w-[1360px] px-4 md:px-8 pt-14 md:pt-20 pb-12 md:pb-16" aria-labelledby="afterword">
+          <div className="grid md:grid-cols-12 gap-6 md:gap-10 items-start">
+            <div className="md:col-span-4">
+              <p className="text-[10px] font-bold tracking-[.28em] text-muted">AFTERWORD</p>
+              <h2 id="afterword" className="mt-2 font-mincho font-extrabold text-[clamp(26px,2.6vw,36px)] leading-tight">{t('取材後記', '취재 후기')}</h2>
+              <span aria-hidden className="block w-10 h-[3px] bg-blue mt-4" />
+            </div>
+            <div className="md:col-span-8 md:border-l md:border-ink/15 md:pl-10">
+              <p className="font-mincho font-bold text-[17px] md:text-[clamp(18px,1.6vw,21px)] leading-[1.9] text-ink [text-wrap:pretty]">{t(
                 'お話を聞いたのは、釜山外大で学ぶ日本人留学生ひとりです。韓国語を学びはじめたころは、まわりの人たちが助けてくれて、そのおかげで友だちもたくさんできたそうです。',
                 '이야기를 들려준 사람은 부산외대에서 공부하는 일본인 유학생 한 명이에요. 한국어를 배우기 시작했을 무렵 주변 사람들이 도와준 덕분에 친구도 많이 생겼대요.')}</p>
+              <p className="mt-5 text-[12.5px] text-muted leading-relaxed">{t(
+                '留学生の言葉は、この留学生 1 名へのインタビューによるものです。表紙のインタビューは、ご本人の言葉をそのまま掲載しています。その他のインタビュー内容は、要約して紹介しています。このサイトへの掲載について、ご本人の同意を得ています。',
+                '유학생의 말은 이 유학생 1명과의 인터뷰에서 가져왔어요. 표지의 인터뷰는 본인이 한 말을 그대로 실었고, 그 밖의 인터뷰 내용은 요약해서 소개했어요. 이 사이트에 싣는 것은 본인 동의를 받았어요.')}</p>
             </div>
-            <p className="mt-4">{t(
-              '留学生の言葉は、この留学生 1 名へのインタビューによるものです。表紙の「」内は本人の言葉そのまま、ほかの文章は要約です。このサイトへの掲載について、本人の同意を得ています。',
-              '유학생의 말은 이 유학생 1명과의 인터뷰에서 가져왔어요. 표지의 따옴표 안은 본인이 한 말을 그대로 옮긴 것이고, 나머지 글은 요약이에요. 이 사이트에 싣는 것은 본인 동의를 받았어요.')}</p>
+          </div>
+        </section>
+        <div className="mx-auto max-w-[1360px] px-4 md:px-8"><span aria-hidden className="block border-t border-dashed border-ink/25" /></div>
+        <div className="mx-auto max-w-[1360px] px-4 md:px-8 py-10 pb-32 text-[12.5px] text-muted leading-relaxed grid md:grid-cols-12 gap-6 md:gap-10">
+          <div className="md:col-span-3">
+            <p className="font-mincho font-extrabold text-ink text-[20px]">寄り道</p>
+            <p className="mt-2">{t('釜山外国語大学 IT プロジェクト（2026）', '부산외국어대학교 IT 프로젝트 (2026)')}</p>
           </div>
           {/* 出典：どこから来た写真・地図かを分けて書く */}
-          <dl className="md:col-span-7 grid sm:grid-cols-2 gap-x-8 gap-y-4">
+          <dl className="md:col-span-9 grid sm:grid-cols-2 gap-x-10 gap-y-5">
             <div>
               <dt className="font-bold text-ink">{t('写真 — Google マップ', '사진 — 구글 지도')}</dt>
               <dd className="m-0 mt-1">{t(
-                '「街をのぞく」のカードの写真は、Google マップに投稿された写真を Google Maps Platform（Places API）で、発表のときだけその場で読み込んで表示しています（保存していません）。Google の規約に沿って、撮影者名と Google の表示を各写真に付けています。表紙には写真を使っていません。',
-                '‘동네 둘러보기’ 카드 사진은 구글 지도에 올라온 사진을 Google Maps Platform(Places API)으로 발표 때만 그 자리에서 불러와 보여 줘요(저장하지 않아요). 구글 약관에 따라 촬영자 이름과 구글 표시를 각 사진에 붙였어요. 표지에는 사진을 쓰지 않았어요.')}</dd>
+                '「街をのぞく」のカードの写真は、Google マップに投稿された写真を Google Maps Platform（Places API）で、発表のときだけその場で読み込んで表示しています（保存していません）。Google の規約に沿って、撮影者名と Google の表示を各写真に付けています。ふだんは写真の代わりに看板の名前を表示しています。',
+                '‘동네 둘러보기’ 카드 사진은 구글 지도에 올라온 사진을 Google Maps Platform(Places API)으로 발표 때만 그 자리에서 불러와 보여 줘요(저장하지 않아요). 구글 약관에 따라 촬영자 이름과 구글 표시를 각 사진에 붙였어요. 평소에는 사진 대신 간판 이름을 보여 줘요.')}</dd>
             </div>
             <div>
               <dt className="font-bold text-ink">{t('店の外観・通り — カカオマップ ロードビュー', '가게 외관·거리 — 카카오맵 로드뷰')}</dt>

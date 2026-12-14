@@ -30,9 +30,9 @@ export function loadMaps() {
 // 写真（Places API）を読み込むのは、アドレスの最後に ?photos=on を付けたときだけ。
 // ふだん（修正の確認など）は白い紙を写真の代わりに置き、Places API へは一度も問い合わせない（発表のために回数を残す）。
 export const PHOTOS_ON = typeof location !== 'undefined' && /[?&]photos=on(&|$)/.test(location.search);
+// 仮の写真は文字のない白い紙（画面では看板の名前の紙 PaperName を代わりに出す。ここは「行きたい」で飛ぶ小さなカードなどに使う）
 const BLANK = 'data:image/svg+xml,' + encodeURIComponent(
-  "<svg xmlns='http://www.w3.org/2000/svg' width='1600' height='1000' viewBox='0 0 1600 1000'><rect width='1600' height='1000' fill='#fff'/>" +
-  "<text x='800' y='512' text-anchor='middle' font-family='sans-serif' font-size='30' letter-spacing='8' fill='#d6d0c4'>PHOTO</text></svg>");
+  "<svg xmlns='http://www.w3.org/2000/svg' width='1600' height='1000' viewBox='0 0 1600 1000'><rect width='1600' height='1000' fill='#fff'/></svg>");
 const BLANK_LIST = Array.from({ length: 10 }, (_, i) => ({ name: `blank-${i}`, w: 1600, h: 1000, authors: [], blank: true }));
 
 const cache = new Map();
