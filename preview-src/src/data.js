@@ -52,7 +52,7 @@ export const HELLO = {
 
 // ---- この試作で誌面をつくる 2 か所 ----
 export const GUPOCHON = {
-  id: 'gupochon', no: 2, type: 'food', pick: 'editor', scene: 'foodSign',
+  id: 'gupochon', no: 3, type: 'food', pick: 'editor', scene: 'foodSign',
   sign: '구포촌국수', reading: 'クポチョン・ククス',
   reason: { ja: '煮干しだしの一杯で、ほっとする。', ko: '멸치 육수 한 그릇으로 한숨 돌리기.' },
   lead: { ja: 'ミョルチククス（煮干しだしの麺）の専門店。看板の「국수」は麺のことです。', ko: '멸치 육수로 끓인 국수 전문점이에요.' },
@@ -94,14 +94,14 @@ export const COVER_PHOTO = { gpid: 'ChIJ9SDOYEr5IBURJUMErOuy4-s', want: [{ i: 6,
 // lead：公式情報で確認できた内容だけ。photoPick がないときは Google マップの 1 枚目の写真を使う。
 const mini = o => ({ pick: 'editor', later: true, ...o });
 export const OTHERS = [
-  mini({ id: 'hwangga', no: 3, type: 'food', sign: '황가추어탕', reading: 'ファンガ・チュオタン',
+  mini({ id: 'hwangga', no: 4, type: 'food', sign: '황가추어탕', reading: 'ファンガ・チュオタン',
     reason: { ja: '体があたたまるスープ。', ko: '몸이 따뜻해지는 추어탕.' },
     lead: { ja: 'チュオタン（ドジョウのスープ）の店。辛口の「オルクン チュオタン」もあります。', ko: '추어탕집. 얼큰추어탕도 있어요.' },
     postcard: { ja: 'チュオタンで温まる', ko: '추어탕으로 몸 녹이기' },
     addr: { ko: '부산 금정구 금샘로 560', ja: '釜山市金井区 クムセム路560（南山洞）' },
     src: { ja: '金井区文化観光', ko: '금정구 문화관광' },
     photoPick: { main: [{ i: 1, a: 'Marsopla Kim' }] }, gpid: 'ChIJ-wmJKgCRaDURf7vz-S0Em8g', lat: 35.272288, lng: 129.085297 }),
-  mini({ id: 'neuru', no: 4, type: 'food', sign: '느루한정식', reading: 'ヌル・ハンジョンシク',
+  mini({ id: 'neuru', no: 5, type: 'food', sign: '느루한정식', reading: 'ヌル・ハンジョンシク',
     reason: { ja: '韓定食をひと膳。', ko: '한정식 한 상.' },
     lead: { ja: 'セットメニュー中心の韓定食。化学調味料を使わない店として紹介されています。', ko: '세트 메뉴 중심의 한정식. 화학조미료를 쓰지 않는 곳으로 소개돼 있어요.' },
     postcard: { ja: '韓定食をひと膳', ko: '한정식 한 상' },
@@ -145,21 +145,21 @@ export const OTHERS = [
     src: { ja: '釜山広域市（2025年11月）', ko: '부산광역시 (2025년 11월)' },
     photoPick: { main: [{ i: 3, a: 'HD Kim' }] }, gpid: 'ChIJWyOTUgCXaDURIVSd8zW81uk', approx: true, lat: 35.278087, lng: 129.054047 }),
   // ---- 2026-12 追加（出典：金井区「한눈에 보는 금정맛집」、韓国観光公社、釜山広域市）----
-  mini({ id: 'iraira', no: 5, type: 'food', sign: '이랴이랴', reading: 'イリャイリャ（南山店）',
+  mini({ id: 'iraira', no: 6, type: 'food', sign: '이랴이랴', reading: 'イリャイリャ（南山店）',
     reason: { ja: '牛カルビを、塩か味付けで焼く。', ko: '소갈빗살을 소금·양념으로 굽는 집.' },
     lead: { ja: '牛カルビ（갈빗살）の塩焼き・味付け焼きと、牛バラ入りスンドゥブ鍋が主なメニュー。', ko: '소갈빗살 소금·양념구이와 우삼겹순두부전골이 주요 메뉴.' },
     postcard: { ja: '牛カルビを焼く', ko: '소갈빗살 굽기' },
     addr: { ko: '부산 금정구 중앙대로 1975', ja: '釜山市金井区 中央大路1975（南山洞）' },
     src: { ja: '金井区文化観光「한눈에 보는 금정맛집」', ko: '금정구 문화관광 「한눈에 보는 금정맛집」' },
     photoPick: { main: [{ i: 2, a: 'K M' }] }, gpid: 'ChIJQwBQwkGRaDURh-9VbgCL6CU', lat: 35.260711, lng: 129.091106 }),
-  mini({ id: 'qingdao', no: 6, type: 'food', sign: '칭따오중식요리집', reading: 'チンタオ中華料理店',
+  mini({ id: 'qingdao', no: 7, type: 'food', sign: '칭따오중식요리집', reading: 'チンタオ中華料理店',
     reason: { ja: '韓国式の中華で、チャジャン麺。', ko: '한국식 중식, 짜장면 한 그릇.' },
     lead: { ja: '海鮮の大皿チャジャン麺（해물쟁반짜장）と、牛肉入りチャンポン（차돌짬뽕）が主なメニュー。', ko: '해물쟁반짜장과 차돌짬뽕이 주요 메뉴인 중식당.' },
     postcard: { ja: 'チャジャン麺を食べる', ko: '짜장면 먹기' },
     addr: { ko: '부산 금정구 범어천로31번길 42', ja: '釜山市金井区 汎魚川路31番ギル42（南山洞）' },
     src: { ja: '金井区文化観光「한눈에 보는 금정맛집」', ko: '금정구 문화관광 「한눈에 보는 금정맛집」' },
     photoPick: { main: [{ i: 3, a: '이용우' }] }, gpid: 'ChIJQWKMUj6RaDUR-Uw7x6pY6R0', lat: 35.267017, lng: 129.089885 }),
-  mini({ id: 'cappadocia', no: 7, type: 'food', sign: '카파도키아', reading: 'カッパドキア',
+  mini({ id: 'cappadocia', no: 8, type: 'food', sign: '카파도키아', reading: 'カッパドキア',
     reason: { ja: '外大の町で、トルコ料理。', ko: '외대 동네에서 튀르키예 음식.' },
     lead: { ja: 'ケバブとピザが主なメニューのトルコ料理店。', ko: '케밥과 피자가 주요 메뉴인 튀르키예 음식점.' },
     postcard: { ja: 'ケバブを食べる', ko: '케밥 먹기' },
@@ -167,7 +167,7 @@ export const OTHERS = [
     src: { ja: '金井区文化観光「한눈에 보는 금정맛집」（ブルーリボン）', ko: '금정구 문화관광 「한눈에 보는 금정맛집」 (블루리본)' },
     lat: 35.259848, lng: 129.092213 }), // Google マップに店がないので、住所の位置
   // インタビューに出てきた店（留学生が韓国に来て最初に行った店）。おすすめではないので「インタビューに登場」と表示
-  mini({ id: 'hoho', no: 8, type: 'food', interview: true, sign: '호호감자탕', reading: 'ホホ・カムジャタン',
+  mini({ id: 'hoho', no: 2, type: 'food', interview: true, sign: '호호감자탕', reading: 'ホホ・カムジャタン',
     reason: { ja: '留学生が、韓国で最初に入ったお店。', ko: '유학생이 한국에 와서 처음 가 본 가게.' },
     lead: { ja: 'カムジャタン（豚の背骨とじゃがいもの鍋）の店。インタビューした留学生が、韓国に来て最初に行ったお店です。ここで青唐辛子をかじってみたら辛すぎて、もう二度と食べないと決めたそうです。', ko: '감자탕집. 인터뷰한 유학생이 한국에 와서 처음 가 본 가게예요. 여기서 풋고추를 먹어 봤는데 너무 매워서, 다시는 안 먹기로 했대요.' },
     postcard: { ja: 'カムジャタンを食べる', ko: '감자탕 먹기' },
