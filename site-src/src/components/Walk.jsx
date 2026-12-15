@@ -71,9 +71,9 @@ function Stamp({ p, i, n, onMove, onRemove, onGoto }) {
   const [lang, t] = useTT();
   const one = n === 1;
   return (
-    <li data-flip-id={p.id} className="yd-stamp-wrap list-none">
-      <div className="yd-stamp relative">
-        <div className="yd-stamp-in">
+    <li data-flip-id={p.id} className="yd-stamp-wrap list-none flex flex-col">
+      <div className="yd-stamp relative flex-1 flex flex-col">
+        <div className="yd-stamp-in flex-1">
         <div className="relative aspect-[4/5] overflow-hidden bg-paper2">
           {/* ふだん（写真を読み込まない表示）は、カードと同じ看板の名前の紙 */}
           {p.gpid && !PHOTOS_ON ? <PaperName p={p} stamp frame={false} />
@@ -172,7 +172,7 @@ export function Postcard({ onClose, onMapWalk, onGoto, reduce }) {
     if (!f || !card.current) return;
     flip.current = null;
     const h = card.current.offsetHeight; // 新しい並びでの高さ（Flip が動かしはじめる前に測る）
-    Flip.from(f.state, { duration: 0.45, ease: 'power2.inOut', absolute: f.absolute, zIndex: 5 });
+    Flip.from(f.state, { duration: 0.45, ease: 'power2.inOut', absolute: f.absolute, zIndex: 5, scale: false, simple: true });
     if (Math.abs(h - f.h) > 1) gsap.fromTo(card.current, { height: f.h, overflow: 'hidden' }, { height: h, duration: 0.45, ease: 'power2.inOut', clearProps: 'height,overflow' });
     const fresh = [...card.current.querySelectorAll('[data-appear]')].filter(e => !f.seen.has(e));
     if (fresh.length) gsap.from(fresh, { opacity: 0, y: 8, duration: 0.35, delay: 0.2, ease: 'power2.out', clearProps: 'opacity,transform' });
